@@ -10,11 +10,11 @@ import { priceOrder, type CartItem } from "@/lib/pricing";
 const pk = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
 const stripePromise = pk ? loadStripe(pk) : null;
 const money = (n: number) => `$${n.toFixed(2)}`;
-const inp = "w-full rounded-xl border border-ink/15 bg-white/80 px-4 py-3 outline-none focus:border-gold";
+const inp = "w-full min-w-0 rounded-xl border border-ink/15 bg-white/80 px-4 py-3 outline-none focus:border-gold";
 type Buyer = { name: string; email: string };
 
 const Row = ({ l, v, big, hot }: { l: string; v: string; big?: boolean; hot?: boolean }) => (
-  <div className={`flex justify-between ${big ? "mt-2 border-t border-ink/10 pt-2 text-lg font-semibold" : ""} ${hot ? "text-terra" : ""}`}><span>{l}</span><span>{v}</span></div>
+  <div className={`flex justify-between gap-2 ${big ? "mt-2 border-t border-ink/10 pt-2 text-lg font-semibold" : ""} ${hot ? "text-terra" : ""}`}><span>{l}</span><span className="shrink-0">{v}</span></div>
 );
 
 function Bundle({ count }: { count: number }) {
@@ -43,14 +43,14 @@ function UpsellSuggestions({ inCartIds, onAdd }: { inCartIds: Set<string>; onAdd
   const suggestions = BOOKS.filter((b) => !inCartIds.has(b.id)).slice(0, 2);
   if (!suggestions.length) return null;
   return (
-    <div className="rounded-2xl border border-dashed border-gold/45 bg-amber-50/50 p-4">
+    <div className="rounded-2xl border border-dashed border-gold/45 bg-amber-50/50 p-3.5 sm:p-4">
       <p className="text-xs font-semibold uppercase tracking-wider text-terra">
         ✨ Complete Your Bundle — Unlock 20% OFF Next Time
       </p>
       <div className="mt-3 space-y-2.5">
         {suggestions.map((b) => (
-          <div key={b.id} className="flex items-center gap-3 rounded-xl bg-white/90 p-2.5 shadow-sm">
-            <img src={b.coverImage} alt={b.title} className="h-14 w-11 rounded object-cover" />
+          <div key={b.id} className="flex items-center gap-2.5 rounded-xl bg-white/90 p-2.5 shadow-sm">
+            <img src={b.coverImage} alt={b.title} className="h-14 w-11 shrink-0 rounded object-cover" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{b.title}</p>
               <p className="text-xs text-ink/60">{b.pagesCount} pages · {money(b.price)}</p>
@@ -58,7 +58,7 @@ function UpsellSuggestions({ inCartIds, onAdd }: { inCartIds: Set<string>; onAdd
             <button
               type="button"
               onClick={() => onAdd(b.id)}
-              className="shrink-0 rounded-full bg-ink px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-terra"
+              className="shrink-0 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-terra"
             >
               + Add {money(b.price)}
             </button>
@@ -85,7 +85,7 @@ function StripePay({ buyer, total }: { buyer: Buyer; total: number }) {
     else if (paymentIntent?.status === "succeeded") router.push(`/download?payment_intent=${paymentIntent.id}`);
   }
   return (
-    <form onSubmit={pay} className="space-y-4">
+    <form onSubmit={pay} className="w-full min-w-0 space-y-4">
       <PaymentElement options={{ fields: { billingDetails: { name: "never", email: "never" } } }} />
       {err && <p role="alert" className="text-sm text-terra">{err}</p>}
       <button className="btn w-full" disabled={!stripe || busy || !buyer.name || !buyer.email}>{busy ? "Processing…" : `Pay ${money(total)}`}</button>
@@ -133,19 +133,22 @@ export default function Checkout({ items, setQty, onRate }: { items: CartItem[];
 
   if (!order.count) return <p className="py-10 text-center text-ink/60">Your cart is empty. Add a book above to check out.</p>;
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <div className="space-y-3">
+    <div className="grid w-full gap-6 lg:grid-cols-2">
+      <div className="min-w-0 space-y-3">
         <Bundle count={order.count} />
         {order.lines.map(({ book, qty }) => (
-          <div key={book.id} className="flex items-center gap-3 rounded-2xl bg-white/70 p-3">
-            <img src={book.coverImage} alt="" className="h-16 w-12 rounded object-cover" />
-            <div className="min-w-0 flex-1"><p className="truncate font-semibold">{book.title}</p><p className="text-sm text-ink/60">{money(book.price)}</p></div>
-            <div className="flex items-center gap-2">
+          <div key={book.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/70 p-3">
+            <img src={book.coverImage} alt="" className="h-16 w-12 shrink-0 rounded object-cover" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold">{book.title}</p>
+              <p className="text-sm text-ink/60">{money(book.price)}</p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
               <button aria-label="Fewer" onClick={() => setQty(book.id, qty - 1)} className="size-8 rounded-full border border-ink/20">−</button>
               <span className="w-4 text-center">{qty}</span>
               <button aria-label="More" onClick={() => setQty(book.id, qty + 1)} className="size-8 rounded-full border border-ink/20">+</button>
+              <button onClick={() => setQty(book.id, 0)} className="ml-1 text-xs font-medium text-terra">Remove</button>
             </div>
-            <button onClick={() => setQty(book.id, 0)} className="text-sm text-terra">Remove</button>
           </div>
         ))}
         <UpsellSuggestions inCartIds={new Set(items.map((i) => i.id))} onAdd={(id) => setQty(id, 1)} />
@@ -155,13 +158,13 @@ export default function Checkout({ items, setQty, onRate }: { items: CartItem[];
           {promo && <Row l={`Promo ${promo.code} (${promo.percent}% off)`} v={`−${money(order.promo)}`} hot />}
           <Row l="Total" v={money(order.total)} big />
         </div>
-        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); setApplied(promoInput.trim()); }}>
-          <input className={inp} placeholder="Promo code" value={promoInput} onChange={(e) => setPromoInput(e.target.value)} aria-label="Promo code" />
-          <button className="btn !px-5">Apply</button>
+        <form className="flex w-full gap-2" onSubmit={(e) => { e.preventDefault(); setApplied(promoInput.trim()); }}>
+          <input className={`${inp} flex-1`} placeholder="Promo code" value={promoInput} onChange={(e) => setPromoInput(e.target.value)} aria-label="Promo code" />
+          <button className="btn shrink-0 !px-5">Apply</button>
         </form>
         {promoErr && <p role="alert" className="text-sm text-terra">{promoErr}</p>}
       </div>
-      <div id="pay" className="glass scroll-mt-20 space-y-3 rounded-3xl p-5">
+      <div id="pay" className="glass min-w-0 scroll-mt-20 space-y-3 rounded-3xl p-4 sm:p-5">
         <input className={inp} placeholder="Full name" autoComplete="name" value={buyer.name} onChange={(e) => setBuyer({ ...buyer, name: e.target.value })} />
         <input className={inp} placeholder="Email for your receipt" type="email" autoComplete="email" value={buyer.email} onChange={(e) => setBuyer({ ...buyer, email: e.target.value })} />
         {demo ? <DemoPay buyer={buyer} total={order.total} spec={spec} code={promo?.code ?? ""} />
