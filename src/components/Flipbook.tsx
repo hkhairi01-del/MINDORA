@@ -22,6 +22,11 @@ export default function Flipbook({ book, onClose, onAdd }: { book: Book; onClose
   const [f, setF] = useState(0); // number of sheets already flipped
   const fr = useRef(0);
   const [muted, setMuted] = useState(sound.muted);
+
+  const [sampleEmail, setSampleEmail] = useState("");
+  const [sampleSending, setSampleSending] = useState(false);
+  const [sampleStatus, setSampleStatus] = useState<{ ok?: boolean; text: string } | null>(null);
+
   const go = (d: number) => {
     const n = Math.max(0, Math.min(N, fr.current + d));
     if (n === fr.current) return;
@@ -33,6 +38,34 @@ export default function Flipbook({ book, onClose, onAdd }: { book: Book; onClose
     addEventListener("keydown", h);
     return () => removeEventListener("keydown", h);
   }, [onClose]);
+
+  async function sendSample(e: React.FormEvent) {
+    e.preventDefault();
+    setSampleSending(true);
+    setSampleStatus(null);
+    try {
+      const origin = typeof window !== "undefined" ? window.location.origin : "https://mindora.premium-product.com";
+      const previewHref = pp[0] ? (/^https?:/.test(pp[0]) ? pp[0] : `${origin}${pp[0]}`) : `${origin}/?book=${encodeURIComponent(book.id)}`;
+      const res = await fetch("/api/free-sample", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: sampleEmail,
+          bookTitle: book.title,
+          sampleUrl: previewHref,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not send sample.");
+      setSampleStatus({ ok: true, text: "Sent! Check your inbox for your free sample pages + 20% off code MINDORA20." });
+      setSampleEmail("");
+    } catch (err: unknown) {
+      setSampleStatus({ text: err instanceof Error ? err.message : "Error sending sample." });
+    } finally {
+      setSampleSending(false);
+    }
+  }
+
   const label = f === 0 ? "Cover" : f === N ? "End of preview" : f === 1 ? "Page 1" : `Pages ${2 * f - 2}–${2 * f - 1}`;
   const arrow = "size-10 rounded-full border border-ink/20 transition hover:bg-ink hover:text-white disabled:opacity-30";
 
@@ -70,6 +103,29 @@ export default function Flipbook({ book, onClose, onAdd }: { book: Book; onClose
           <button className={arrow} onClick={() => go(1)} disabled={f === N} aria-label="Next">→</button>
         </div>
         <button className="btn mt-6 w-full sm:w-auto" onClick={() => { onAdd(); onClose(); }}>Add to Cart — ${book.price}</button>
+
+        <form onSubmit={sendSample} className="mx-auto mt-6 max-w-md rounded-2xl border border-ink/10 bg-white/80 p-4 text-left">
+          <p className="text-xs font-semibold uppercase tracking-wider text-terra">Free Sample Pages</p>
+          <p className="mt-0.5 text-xs text-ink/70">Get free sample pages for <b>{book.title}</b> + 20% off code <b>MINDORA20</b>.</p>
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+            <input
+              type="email"
+              required
+              value={sampleEmail}
+              onChange={(e) => setSampleEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="flex-1 rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm outline-none focus:border-gold"
+            />
+            <button type="submit" disabled={sampleSending} className="rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-white transition hover:bg-terra disabled:opacity-50">
+              {sampleSending ? "Sending..." : "Send Free Sample"}
+            </button>
+          </div>
+          {sampleStatus && (
+            <p className={`mt-2 text-xs font-medium ${sampleStatus.ok ? "text-green-700" : "text-red-700"}`}>
+              {sampleStatus.text}
+            </p>
+          )}
+        </form>
       </motion.div>
     </motion.div>
   );
