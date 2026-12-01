@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BOOKS, type Book } from "@/data/books";
 import { priceOrder } from "@/lib/pricing";
@@ -33,6 +33,15 @@ export default function Store() {
   const [cart, setCart] = useState<Record<string, number>>({});
   const [open, setOpen] = useState<Book | null>(null);
   const [rate, setRate] = useState(0); // server-validated promo rate, reported by Checkout
+
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("book");
+    if (id) {
+      const found = BOOKS.find((b) => b.id === id);
+      if (found) setOpen(found);
+    }
+  }, []);
+
   const setQty = (id: string, q: number) => setCart((c) => { const n = { ...c }; if (q <= 0) delete n[id]; else n[id] = Math.min(q, 10); return n; });
   const add = (id: string) => setQty(id, (cart[id] ?? 0) + 1);
   const items = Object.entries(cart).map(([id, qty]) => ({ id, qty }));
