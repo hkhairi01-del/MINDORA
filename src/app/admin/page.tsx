@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { BOOKS, type Book } from "@/data/books";
 
 const CATEGORIES = ["Coloring", "Puzzles", "Activities", "Reading", "Cooking"] as const;
 const inp = "w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm outline-none focus:border-gold";
@@ -31,6 +32,8 @@ async function compressImage(file: File): Promise<string> {
 
 export default function AdminPage() {
   const [password, setPassword] = useState("");
+  const [booksList, setBooksList] = useState<Book[]>(BOOKS);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [id, setId] = useState("");
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
@@ -47,62 +50,138 @@ export default function AdminPage() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok?: boolean; text: string; link?: string } | null>(null);
 
+  useEffect(() => {
+    setBooksList(BOOKS);
+  }, []);
+
   const handleTitleChange = (val: string) => {
     setTitle(val);
-    if (!id) {
+    if (!editingId && !id) {
       setId(val.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""));
     }
   };
 
-  async function publish(e: React.FormEvent) {
-    e.preventDefault();
-    if (!coverFile) return setMsg({ text: "Khtar taswira dyal l-Cover awalan." });
+  function resetForm() {
+    setEditingId(null);
+    setId("");
+    setTitle("");
+    setSubtitle("");
+    setCategory("Coloring");
+    setPrice("8.99");
+    setOriginalPrice("14.99");
+    setPagesCount("24");
+    setAccent("#C2410C");
+    setDriveUrl("");
+    setDescription("");
+    setHighlights("");
+    setCoverFile(null);
+    setPreviewFiles([]);
+  }
+
+  function startEdit(book: Book) {
+    setEditingId(book.id);
+    setId(book.id);
+    setTitle(book.title);
+    setSubtitle(book.subtitle);
+    setCategory(CATEGORIES.includes(book.category as (typeof CATEGORIES)[number]) ? (book.category as (typeof CATEGORIES)[number]) : "Reading");
+    setPrice(String(book.price));
+    setOriginalPrice(String(book.originalPrice));
+    setPagesCount(String(book.pagesCount));
+    setAccent(book.accent || "#C2410C");
+    setDriveUrl("");
+    setDescription(book.description);
+    setHighlights((book.highlights ?? []).join("\n"));
+    setCoverFile(null);
+    setPreviewFiles([]);
+    setMsg({ text: `Editing "${book.title}". Beddel li bghiti w wrrek Save Changes.` });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function handleDelete(book: Book) {
+    if (!password) return setMsg({ text: "Kteb Admin Password lfoq awalan qbel ma t-mseh." });
+    if (!confirm(`Mtiqqen bghiti t-mseh "${book.title}"?`)) return;
     setBusy(true);
     setMsg(null);
     try {
-      const coverBase64 = await compressImage(coverFile);
-      const previewsBase64 = await Promise.all(previewFiles.map((f) => compressImage(f)));
-      const hl = highlights
-        .split("\n")
-        .map((s) => s.trim())
-        .filter(Boolean);
-
-      const res = await fetch("/api/admin/add-book", {
+      const res = await fetch("/api/admin/manage-book", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          password,
-          id,
-          title,
-          subtitle,
-          category,
-          price,
-          originalPrice,
-          pagesCount,
-          accent,
-          driveUrl,
-          description,
-          highlights: hl,
-          coverBase64,
-          previewsBase64,
-        }),
+        body: JSON.stringify({ action: "delete", password, id: book.id }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Delete failed");
+      setBooksList((prev) => prev.filter((b) => b.id !== book.id));
+      if (editingId === book.id) resetForm();
+      setMsg({ ok: true, text: `"${book.title}" t-mseh! Tsena dqiqa bma y-sali Vercel Build.` });
+    } catch (err: unknown) {
+      setMsg({ text: err instanceof Error ? err.message : "Error" });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function publish(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingId && !coverFile) return setMsg({ text: "Khtar taswira dyal l-Cover awalan." });
+    setBusy(true);
+    setMsg(null);
+    try {
+      const coverBase64 = coverFile ? await compressImage(coverFile) : undefined;
+      const previewsBase64 = previewFiles.length > 0 ? await Promise.all(previewFiles.map((f) => compressImage(f))) : undefined;
+      const hl = highlights.split("\n").map((s) => s.trim()).filter(Boolean);
+
+      const endpoint = editingId ? "/api/admin/manage-book" : "/api/admin/add-book";
+      const payload = editingId
+        ? {
+            action: "edit",
+            password,
+            id,
+            title,
+            subtitle,
+            category,
+            price,
+            originalPrice,
+            pagesCount,
+            accent,
+            ...(driveUrl ? { driveUrl } : {}),
+            description,
+            highlights: hl,
+            ...(coverBase64 ? { coverBase64 } : {}),
+            ...(previewsBase64 ? { previewsBase64 } : {}),
+          }
+        : {
+            password,
+            id,
+            title,
+            subtitle,
+            category,
+            price,
+            originalPrice,
+            pagesCount,
+            accent,
+            driveUrl,
+            description,
+            highlights: hl,
+            coverBase64,
+            previewsBase64,
+          };
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Error");
 
       setMsg({
         ok: true,
-        text: "L-ktab t-zad! Tsena dqiqa bma y-salii Vercel Build w ghadi yban f site.",
+        text: editingId
+          ? "L-ktab t-beddel! Tsena dqiqa bma y-salii Vercel Build."
+          : "L-ktab t-zad! Tsena dqiqa bma y-salii Vercel Build w ghadi yban f site.",
         link: data.adsLink,
       });
-      setId("");
-      setTitle("");
-      setSubtitle("");
-      setDriveUrl("");
-      setDescription("");
-      setHighlights("");
-      setCoverFile(null);
-      setPreviewFiles([]);
+      resetForm();
     } catch (err: unknown) {
       setMsg({ text: err instanceof Error ? err.message : "Error" });
     } finally {
@@ -112,8 +191,17 @@ export default function AdminPage() {
 
   return (
     <main className="mx-auto max-w-xl px-4 py-10">
-      <h1 className="font-display text-3xl">MINDORA Admin</h1>
-      <p className="mt-1 text-sm text-ink/60">Zid ktab jdid direct men tel.</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="font-display text-3xl">MINDORA Admin</h1>
+          <p className="mt-1 text-sm text-ink/60">{editingId ? `Editing: ${id}` : "Zid, beddel wla mseh ktob direct men tel."}</p>
+        </div>
+        {editingId && (
+          <button type="button" onClick={resetForm} className="rounded-full border border-ink/20 px-3 py-1.5 text-xs">
+            Cancel Edit
+          </button>
+        )}
+      </div>
 
       <form onSubmit={publish} className="glass mt-6 space-y-4 rounded-3xl p-5">
         <div>
@@ -130,7 +218,7 @@ export default function AdminPage() {
 
         <div>
           <label className="mb-1 block text-xs font-semibold">Folder / Book ID (bla espaces)</label>
-          <input required className={inp} placeholder="Ex: cozy-autumn" value={id} onChange={(e) => setId(e.target.value)} />
+          <input required disabled={Boolean(editingId)} className={inp} placeholder="Ex: cozy-autumn" value={id} onChange={(e) => setId(e.target.value)} />
         </div>
 
         <div>
@@ -167,8 +255,8 @@ export default function AdminPage() {
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-semibold">Google Drive PDF Link</label>
-          <input required className={inp} placeholder="Paste lien dyal Google Drive hna" value={driveUrl} onChange={(e) => setDriveUrl(e.target.value)} />
+          <label className="mb-1 block text-xs font-semibold">Google Drive PDF Link {editingId && "(khallih khawi ila ma-bghitich t-beddlo)"}</label>
+          <input required={!editingId} className={inp} placeholder="Paste lien dyal Google Drive hna" value={driveUrl} onChange={(e) => setDriveUrl(e.target.value)} />
         </div>
 
         <div>
@@ -182,8 +270,8 @@ export default function AdminPage() {
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-semibold">Cover Image (Darouri)</label>
-          <input type="file" accept="image/*" required onChange={(e) => setCoverFile(e.target.files?.[0] ?? null)} className="w-full text-sm" />
+          <label className="mb-1 block text-xs font-semibold">Cover Image {editingId ? "(ikhtiyari ila bghiti t-beddlo)" : "(Darouri)"}</label>
+          <input type="file" accept="image/*" required={!editingId} onChange={(e) => setCoverFile(e.target.files?.[0] ?? null)} className="w-full text-sm" />
         </div>
 
         <div>
@@ -205,9 +293,32 @@ export default function AdminPage() {
         )}
 
         <button disabled={busy} className="btn-gold w-full">
-          {busy ? "Uploading to GitHub..." : "Publish Book"}
+          {busy ? "Saving to GitHub..." : editingId ? "Save Changes" : "Publish Book"}
         </button>
       </form>
+
+      <section className="mt-8 space-y-3">
+        <h2 className="font-display text-xl">Existing Books ({booksList.length})</h2>
+        {booksList.map((book) => (
+          <div key={book.id} className="glass flex items-center justify-between gap-3 rounded-2xl p-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <img src={book.coverImage} alt={book.title} className="h-14 w-11 shrink-0 rounded-lg object-cover border border-ink/10" />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">{book.title}</p>
+                <p className="text-xs text-ink/60">${book.price} · {book.pagesCount}p · {book.id}</p>
+              </div>
+            </div>
+            <div className="flex shrink-0 gap-2">
+              <button type="button" disabled={busy} onClick={() => startEdit(book)} className="rounded-full border border-gold px-3 py-1 text-xs font-medium text-terra hover:bg-gold hover:text-white">
+                Edit
+              </button>
+              <button type="button" disabled={busy} onClick={() => handleDelete(book)} className="rounded-full border border-red-300 px-3 py-1 text-xs font-medium text-red-700 hover:bg-red-600 hover:text-white">
+                Delete
+              </button>
+            </div>
+          </div>
+        ))}
+      </section>
     </main>
   );
 }
