@@ -134,6 +134,10 @@ export default function Store() {
   const order = priceOrder(items, rate);
   const list = BOOKS.filter((b) => tab === "All" || autoCategory(b) === tab);
 
+  const neededForBundle = Math.max(0, 2 - order.count);
+  const bundleUnlocked = order.count >= 2;
+  const bundlePct = Math.min(100, Math.round((order.count / 2) * 100));
+
   const jump = (id: string) => {
     if (id === "checkout" || id === "pay") {
       trackPixel("InitiateCheckout", {
@@ -282,7 +286,22 @@ export default function Store() {
       </section>
 
       <section id="checkout" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-16">
-        <h2 className="mb-6 font-display text-3xl">Your cart</h2>
+        <h2 className="mb-4 font-display text-3xl">Your cart</h2>
+        <div className="glass mb-6 rounded-2xl p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span className="font-medium text-ink">
+              {bundleUnlocked
+                ? "✓ 15% Bundle Discount active on your order!"
+                : neededForBundle === 2
+                  ? "Add 2 books to unlock 15% OFF your bundle"
+                  : "Add 1 more book to unlock 15% OFF your bundle"}
+            </span>
+            <span className="text-xs font-semibold text-terra">{bundlePct}%</span>
+          </div>
+          <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-ink/10">
+            <div className="h-full rounded-full bg-terra transition-all duration-300" style={{ width: `${bundlePct}%` }} />
+          </div>
+        </div>
         <Checkout items={items} setQty={setQty} onRate={setRate} />
       </section>
 
@@ -311,7 +330,12 @@ export default function Store() {
         {order.count > 0 && (
           <motion.div initial={{ y: 90 }} animate={{ y: 0 }} exit={{ y: 90 }} style={{ paddingBottom: "calc(.75rem + env(safe-area-inset-bottom))" }}
             className="glass fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 px-4 pt-3 md:hidden">
-            <div><p className="text-xs text-ink/60">{order.count} {order.count === 1 ? "item" : "items"}</p><p className="text-lg font-semibold">${order.total.toFixed(2)}</p></div>
+            <div>
+              <p className="text-xs text-ink/60">
+                {order.count} {order.count === 1 ? "item" : "items"}{bundleUnlocked ? " · 15% OFF" : ""}
+              </p>
+              <p className="text-lg font-semibold">${order.total.toFixed(2)}</p>
+            </div>
             <button onClick={() => jump("pay")} className="btn-gold">Checkout Now</button>
           </motion.div>
         )}
