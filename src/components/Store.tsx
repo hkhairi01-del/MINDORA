@@ -1,11 +1,25 @@
 "use client";
 import { useEffect, useState } from "react";
+import Script from "next/script";
 import { AnimatePresence, motion } from "framer-motion";
 import { BOOKS, type Book } from "@/data/books";
 import { priceOrder } from "@/lib/pricing";
 import Book3D from "./Book3D";
 import Flipbook from "./Flipbook";
 import Checkout from "./Checkout";
+
+const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "";
+
+type FbqFn = (...args: unknown[]) => void;
+
+function trackPixel(eventName: string, params?: Record<string, unknown>) {
+  if (typeof window === "undefined" || !PIXEL_ID) return;
+  const fbq = (window as unknown as { fbq?: FbqFn }).fbq;
+  if (typeof fbq === "function") {
+    if (params) fbq("track", eventName, params);
+    else fbq("track", eventName);
+  }
+}
 
 const TABS = ["All", "Coloring", "Puzzles", "Activities", "Reading", "Cooking"] as const;
 
@@ -60,10 +74,34 @@ export default function Store() {
   const [rate, setRate] = useState(0);
 
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("book");
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("book");
     if (id) {
       const found = BOOKS.find((b) => b.id === id);
       if (found) setOpen(found);
+    }
+    const pi = params.get("payment_intent");
+    const status = params.get("redirect_status");
+    if (pi && (!status || status === "succeeded")) {
+      const purchaseKey = `mindora_px_purchase_${pi}`;
+      if (!sessionStorage.getItem(purchaseKey)) {
+        sessionStorage.setItem(purchaseKey, "1");
+        fetch(`/api/verify-payment?payment_intent=${encodeURIComponent(pi)}`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => {
+            if (d?.paid) {
+              trackPixel("Purchase", {
+                value: Number(d.total) || 0,
+                currency: "USD",
+                content_type: "product",
+                contents: Array.isArray(d.books)
+                  ? d.books.map((bk: { id: string; qty?: number }) => ({ id: bk.id, quantity: bk.qty ?? 1 }))
+                  : [],
+              });
+            }
+          })
+          .catch(() => {});
+      }
     }
   }, []);
 
@@ -77,15 +115,87 @@ export default function Store() {
 
   const visibleTabs = TABS.filter((t) => t === "All" || BOOKS.some((b) => autoCategory(b) === t));
   const setQty = (id: string, q: number) => setCart((c) => { const n = { ...c }; if (q <= 0) delete n[id]; else n[id] = Math.min(q, 10); return n; });
-  const add = (id: string) => setQty(id, (cart[id] ?? 0) + 1);
+
+  const add = (id: string) => {
+    setQty(id, (cart[id] ?? 0) + 1);
+    const book = BOOKS.find((b) => b.id === id);
+    if (book) {
+      trackPixel("AddToCart", {
+        content_name: book.title,
+        content_ids: [book.id],
+        content_type: "product",
+        value: book.price,
+        currency: "USD",
+      });
+    }
+  };
+
   const items = Object.entries(cart).map(([id, qty]) => ({ id, qty }));
   const order = priceOrder(items, rate);
   const list = BOOKS.filter((b) => tab === "All" || autoCategory(b) === tab);
-  const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  const buyNow = (id: string) => { if (!cart[id]) setQty(id, 1); jump("checkout"); };
+
+  const jump = (id: string) => {
+    if (id === "checkout" || id === "pay") {
+      trackPixel("InitiateCheckout", {
+        value: Number(order.total.toFixed(2)),
+        currency: "USD",
+        num_items: order.count,
+        content_ids: items.map((i) => i.id),
+      });
+    }
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const buyNow = (id: string) => {
+    const book = BOOKS.find((b) => b.id === id);
+    const nextQty = cart[id] ?? 1;
+    if (!cart[id]) setQty(id, 1);
+    if (book) {
+      trackPixel("AddToCart", {
+        content_name: book.title,
+        content_ids: [book.id],
+        content_type: "product",
+        value: book.price,
+        currency: "USD",
+      });
+      trackPixel("InitiateCheckout", {
+        value: Number((book.price * nextQty).toFixed(2)),
+        currency: "USD",
+        num_items: nextQty,
+        content_ids: [book.id],
+      });
+    }
+    document.getElementById("checkout")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <main>
+      {PIXEL_ID && (
+        <>
+          <Script id="meta-pixel" strategy="afterInteractive">
+            {`!function(f,b,e,v,n,t,s)
+            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+            n.queue=[];t=b.createElement(e);t.async=!0;
+            t.src=v;s=b.getElementsByTagName(e)[0];
+            s.parentNode.insertBefore(t,s)}(window, document,'script',
+            'https://connect.facebook.net/en_US/fbevents.js');
+            fbq('init', '${PIXEL_ID}');
+            fbq('track', 'PageView');`}
+          </Script>
+          <noscript>
+            <img
+              height="1"
+              width="1"
+              style={{ display: "none" }}
+              src={`https://www.facebook.com/tr?id=${PIXEL_ID}&ev=PageView&noscript=1`}
+              alt=""
+            />
+          </noscript>
+        </>
+      )}
+
       <div className="bg-ink px-4 py-2 text-center text-xs text-ivory">Instant PDF Download • Buy 2+ Books: Save 15% Today + Unlock 20% OFF Your Next Order!</div>
       <header className="glass sticky top-0 z-30 border-x-0 border-t-0">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
@@ -96,7 +206,7 @@ export default function Store() {
               <span className="mt-0.5 block text-[9px] tracking-[.24em] text-ink/55">THINK · RELAX · DISCOVER</span>
             </div>
           </a>
-          <nav className="flex gap-5 text-sm"><a href="#catalog">Shop</a><a href="#faq">FAQ</a><a href="#checkout">Cart ({order.count})</a></nav>
+          <nav className="flex gap-5 text-sm"><a href="#catalog">Shop</a><a href="#faq">FAQ</a><a href="#checkout" onClick={() => trackPixel("InitiateCheckout", { value: Number(order.total.toFixed(2)), currency: "USD", num_items: order.count })}>Cart ({order.count})</a></nav>
         </div>
       </header>
 
@@ -190,7 +300,8 @@ export default function Store() {
       <div className="hidden md:block">
         <AnimatePresence>
           {order.count > 0 && (
-            <motion.a href="#checkout" initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} className="btn fixed bottom-5 right-5 z-40 shadow-xl">
+            <motion.a href="#checkout" onClick={() => trackPixel("InitiateCheckout", { value: Number(order.total.toFixed(2)), currency: "USD", num_items: order.count })}
+              initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} className="btn fixed bottom-5 right-5 z-40 shadow-xl">
               Cart: {order.count} · ${order.total.toFixed(2)}
             </motion.a>
           )}
