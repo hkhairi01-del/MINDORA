@@ -171,4 +171,28 @@ export const BOOKS: Book[] = [
       "Includes agent badge & certificate",
     ],
   },
+  {
+    id: "the-focused-mind",
+    title: "THE FOCUSED MIND",
+    subtitle: "A Practical Guide to Overcoming Procrastination, Building Better Habits & Mastering Deep Focus",
+    category: "Reading",
+    price: 8.99,
+    originalPrice: 14.99,
+    pagesCount: 245,
+    format: FMT,
+    accent: "#C2410C",
+    coverImage: "/books/the-focused-mind/cover.jpg",
+    previewPages: [
+      "/books/the-focused-mind/page-1.jpg",
+      "/books/the-focused-mind/page-2.jpg",
+      "/books/the-focused-mind/page-3.jpg",
+      "/books/the-focused-mind/page-4.jpg",
+    ],
+    description: "Stop staying busy without making real progress. The Focused Mind is a practical, 9-chapter guide to understanding distraction, breaking the procrastination cycle, mastering digital interruptions, and building a flexible deep-work system that actually fits your everyday life.",
+    highlights: [
+      "245 pages with 9 practical chapters",
+      "Actionable exercises, focus rituals & worksheets",
+      "Read on any device or print at home",
+    ],
+  },
 ];

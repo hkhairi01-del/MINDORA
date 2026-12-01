@@ -9,4 +9,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "screen-free-quest": "https://drive.google.com/uc?export=download&id=1LGooo6tckBVxlU3XO2iatW6Zm5y5Bm2Z",
   "alphabet-adventure": "https://drive.google.com/uc?export=download&id=1yHtE9Iw-r_MoISTSEMbUx54PgQsZyjGO",
   "super-detective": "https://drive.google.com/uc?export=download&id=1A3yt1I-vHhlTE38RqRlW604UmfnPo1Xv",
+  "the-focused-mind": "https://drive.google.com/uc?export=download&id=1mW89gAuDGJsMpM3a_29niNhKW1uqUb5R",
 };
