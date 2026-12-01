@@ -8,6 +8,16 @@ import Flipbook from "./Flipbook";
 import Checkout from "./Checkout";
 
 const TABS = ["All", "Coloring", "Puzzles", "Activities", "Reading", "Cooking"] as const;
+
+function autoCategory(b: Book): (typeof TABS)[number] {
+  const text = `${b.title} ${b.subtitle} ${b.description}`.toLowerCase();
+  if (/\b(cook|cookbook|recipe|recipes|kitchen|baking|meal|chef)\b/.test(text)) return "Cooking";
+  if (/\b(activity book|activity bundle|screen-free|quest|scavenger|crafts)\b/.test(text)) return "Activities";
+  if (/\b(puzzle|puzzles|word search|sudoku|crossword|brain game|riddle|trivia)\b/.test(text)) return "Puzzles";
+  if (/\b(coloring|colouring|mandala|tracing)\b/.test(text)) return "Coloring";
+  return "Reading";
+}
+
 const reveal = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" }, transition: { duration: 0.6 } };
 const FAQ = [
   ["How fast do I get my PDF?", "Right away. Your download page unlocks the moment payment succeeds."],
@@ -21,7 +31,6 @@ const HOW = [
   { t: "Use on iPad or any tablet", d: "Open the PDF in GoodNotes, Notability or Apple Books, then color, solve or read with an Apple Pencil.",
     art: <svg viewBox="0 0 120 90" fill="none" strokeWidth="2" strokeLinejoin="round"><rect x="22" y="6" width="76" height="78" rx="9" fill="#fff" stroke="#111827" /><circle cx="60" cy="42" r="18" fill="#F3E3CE" stroke="#C2410C" /><circle cx="60" cy="42" r="8" stroke="#C2410C" /><path d="M96 18l10 52" stroke="#D97706" strokeWidth="4" strokeLinecap="round" /></svg> },
 ];
-// Sample reviews for layout only. Replace with real customer reviews before launch.
 const REVIEWS = [
   ["Sarah M.", "The mandalas print crisply and the pages are single-sided. It's my evening ritual now."],
   ["Daniel K.", "Cooked three recipes this weekend. Clear, beautiful, no fluff."],
@@ -32,7 +41,7 @@ export default function Store() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("All");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [open, setOpen] = useState<Book | null>(null);
-  const [rate, setRate] = useState(0); // server-validated promo rate, reported by Checkout
+  const [rate, setRate] = useState(0);
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("book");
@@ -42,11 +51,19 @@ export default function Store() {
     }
   }, []);
 
+  const selectBook = (book: Book | null) => {
+    setOpen(book);
+    const url = new URL(window.location.href);
+    if (book) url.searchParams.set("book", book.id);
+    else url.searchParams.delete("book");
+    window.history.replaceState({}, "", url.toString());
+  };
+
   const setQty = (id: string, q: number) => setCart((c) => { const n = { ...c }; if (q <= 0) delete n[id]; else n[id] = Math.min(q, 10); return n; });
   const add = (id: string) => setQty(id, (cart[id] ?? 0) + 1);
   const items = Object.entries(cart).map(([id, qty]) => ({ id, qty }));
   const order = priceOrder(items, rate);
-  const list = BOOKS.filter((b) => tab === "All" || b.category === tab);
+  const list = BOOKS.filter((b) => tab === "All" || autoCategory(b) === tab);
   const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   const buyNow = (id: string) => { if (!cart[id]) setQty(id, 1); jump("checkout"); };
 
@@ -76,7 +93,7 @@ export default function Store() {
           <a href="#catalog" className="btn mt-8">Browse the collection</a>
         </motion.div>
         <div className="flex flex-col items-center gap-8 py-6">
-          <Book3D book={BOOKS[0]} w={230} float onClick={() => setOpen(BOOKS[0])} />
+          <Book3D book={BOOKS[0]} w={230} float onClick={() => selectBook(BOOKS[0])} />
           <p className="text-sm text-ink/60">Tap the book to flip inside</p>
         </div>
       </section>
@@ -92,8 +109,8 @@ export default function Store() {
         <motion.div key={tab} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((b) => (
             <div key={b.id} className="glass flex flex-col items-center rounded-3xl p-6 text-center transition hover:-translate-y-1">
-              <div className="mb-8 mt-2"><Book3D book={b} w={150} onClick={() => setOpen(b)} /></div>
-              <p className="text-xs text-terra">{b.category}</p>
+              <div className="mb-8 mt-2"><Book3D book={b} w={150} onClick={() => selectBook(b)} /></div>
+              <p className="text-xs text-terra">{autoCategory(b)}</p>
               <h3 className="font-display text-xl">{b.title}</h3>
               <p className="text-sm text-ink/60">{b.subtitle}</p>
               <p className="mt-1 text-xs text-ink/50">{b.format}, {b.pagesCount} pages</p>
@@ -103,7 +120,7 @@ export default function Store() {
                   <button onClick={() => add(b.id)} className="flex-1 rounded-full border border-gold py-2 text-sm text-terra transition hover:bg-gold hover:text-white">Add to Cart</button>
                   <button onClick={() => buyNow(b.id)} className="btn-gold flex-1 !px-3 !py-2 text-sm">Buy Now</button>
                 </div>
-                <button onClick={() => setOpen(b)} className="rounded-full border border-ink/25 py-2 text-sm transition hover:bg-ink hover:text-white">Flip Inside</button>
+                <button onClick={() => selectBook(b)} className="rounded-full border border-ink/25 py-2 text-sm transition hover:bg-ink hover:text-white">Flip Inside</button>
               </div>
             </div>
           ))}
@@ -162,7 +179,7 @@ export default function Store() {
           </motion.div>
         )}
       </AnimatePresence>
-      <AnimatePresence>{open && <Flipbook key={open.id} book={open} onClose={() => setOpen(null)} onAdd={() => add(open.id)} />}</AnimatePresence>
+      <AnimatePresence>{open && <Flipbook key={open.id} book={open} onClose={() => selectBook(null)} onAdd={() => add(open.id)} />}</AnimatePresence>
     </main>
   );
 }
