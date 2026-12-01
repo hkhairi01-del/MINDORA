@@ -195,4 +195,28 @@ export const BOOKS: Book[] = [
       "Read on any device or print at home",
     ],
   },
+  {
+    id: "the-focused-mind-2",
+    title: "The Focused Mind 2",
+    subtitle: "Mastering Deep Work, Mental Clarity, Resilience & Better Decisions",
+    category: "Reading",
+    price: 5.99,
+    originalPrice: 14.99,
+    pagesCount: 361,
+    format: FMT,
+    accent: "#C2410C",
+    coverImage: "/books/the-focused-mind-2/cover.jpg",
+    previewPages: [
+      "/books/the-focused-mind-2/page-1.jpg",
+      "/books/the-focused-mind-2/page-2.jpg",
+      "/books/the-focused-mind-2/page-3.jpg",
+      "/books/the-focused-mind-2/page-4.jpg",
+    ],
+    description: "Go beyond basic productivity and master the deeper levels of focus. The Focused Mind 2 is a comprehensive 361-page sequel covering 12 advanced chapters—from staying through cognitive difficulty and clearing mental noise to managing mental energy, building emotional mastery, developing self-trust, and achieving sustainable ambition without burning out.",
+    highlights: [
+      "361 pages across 12 advanced chapters",
+      "Frameworks for deep work, clarity, resilience & decisions",
+      "Includes action plans, protocols & weekly reviews",
+    ],
+  },
 ];
