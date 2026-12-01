@@ -1,0 +1,12 @@
+import "server-only"; // the build fails if any client code imports this file
+// Real PDF locations, keyed by book id. Read ONLY by /api/verify-payment after Stripe confirms payment.
+// Replace any "/pdfs/..." path below with your Google Drive direct-download link:
+// https://drive.google.com/uc?export=download&id=YOUR_GOOGLE_DRIVE_FILE_ID
+export const BOOK_DOWNLOADS: Record<string, string> = {
+  "midnight-clock": "https://drive.google.com/uc?export=download&id=1GzDKbp4hKrazbxH3EjbdLU9U03ePxWyn",
+  "nostalgia-coloring": "https://drive.google.com/uc?export=download&id=1unbTi9cXo7uv2kmgFY-sXgpFYbNKGJO6",
+  "nostalgia-puzzle": "https://drive.google.com/uc?export=download&id=1FK-HO-L4gErvwi4bXEGYVRyeMK9LAHLE",
+  "screen-free-quest": "https://drive.google.com/uc?export=download&id=1LGooo6tckBVxlU3XO2iatW6Zm5y5Bm2Z",
+  "alphabet-adventure": "https://drive.google.com/uc?export=download&id=1yHtE9Iw-r_MoISTSEMbUx54PgQsZyjGO",
+  "super-detective": "https://drive.google.com/uc?export=download&id=1A3yt1I-vHhlTE38RqRlW604UmfnPo1Xv",
+};

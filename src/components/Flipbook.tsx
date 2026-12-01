@@ -1,0 +1,76 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import type { Book } from "@/data/books";
+import { paperFlip, sound } from "@/lib/sound";
+
+// One page face. Spine shadow sits on the spine side; a soft highlight on the outer edge.
+const Face = ({ src, side }: { src: string; side: "front" | "back" }) => (
+  <div className="absolute inset-0 bg-[#FFFDF8]" style={{
+    backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden",
+    transform: side === "back" ? "rotateY(180deg)" : undefined,
+    backgroundImage: src ? `url("${src}")` : undefined, backgroundSize: "cover",
+    boxShadow: "0 2px 8px rgba(0,0,0,.2)" }}>
+    <div className="absolute inset-0" style={{ background: `linear-gradient(${side === "front" ? "to right" : "to left"},rgba(0,0,0,.28),transparent 14%,transparent 90%,rgba(255,255,255,.28))` }} />
+  </div>
+);
+
+export default function Flipbook({ book, onClose, onAdd }: { book: Book; onClose: () => void; onAdd: () => void }) {
+  const pp = book.previewPages;
+  const N = 1 + Math.ceil(pp.length / 2); // sheets: cover + interior pages (2 per sheet)
+  const sheets = Array.from({ length: N }, (_, k): [string, string] => (k === 0 ? [book.coverImage, ""] : [pp[2 * k - 2], pp[2 * k - 1] ?? ""]));
+  const [f, setF] = useState(0); // number of sheets already flipped
+  const fr = useRef(0);
+  const [muted, setMuted] = useState(sound.muted);
+  const go = (d: number) => {
+    const n = Math.max(0, Math.min(N, fr.current + d));
+    if (n === fr.current) return;
+    fr.current = n; setF(n);
+    if (!sound.muted) paperFlip();
+  };
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); if (e.key === "Escape") onClose(); };
+    addEventListener("keydown", h);
+    return () => removeEventListener("keydown", h);
+  }, [onClose]);
+  const label = f === 0 ? "Cover" : f === N ? "End of preview" : f === 1 ? "Page 1" : `Pages ${2 * f - 2}–${2 * f - 1}`;
+  const arrow = "size-10 rounded-full border border-ink/20 transition hover:bg-ink hover:text-white disabled:opacity-30";
+
+  return (
+    <motion.div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-ink/70 p-3 backdrop-blur-sm"
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+      <motion.div role="dialog" aria-label={`${book.title} preview`} className="glass w-full max-w-3xl rounded-3xl p-4 text-center sm:p-6"
+        style={{ background: "#FAF8F5" }} initial={{ scale: 0.92, y: 20 }} animate={{ scale: 1, y: 0 }} onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between text-left">
+          <div><h3 className="font-display text-xl">{book.title}</h3><p className="text-sm text-ink/60">{book.subtitle}</p></div>
+          <div className="flex items-center gap-1">
+            <button onClick={() => { sound.muted = !sound.muted; setMuted(sound.muted); }} aria-pressed={muted} className="rounded-full border border-ink/20 px-3 py-1 text-sm">{muted ? "🔇 Unmute" : "🔊 Mute"}</button>
+            <button onClick={onClose} aria-label="Close preview" className="px-2 text-2xl leading-none">×</button>
+          </div>
+        </div>
+        <motion.div className="relative mx-auto my-8 touch-pan-y select-none" style={{ width: "min(84vw,680px)", aspectRatio: "800/520", perspective: 2000 }}
+          onPanEnd={(_, i) => { if (i.offset.x < -40) go(1); else if (i.offset.x > 40) go(-1); }}>
+          <motion.div className="absolute inset-0" style={{ transformStyle: "preserve-3d" }}
+            animate={{ x: f === 0 ? "-25%" : f === N ? "25%" : "0%" }} transition={{ type: "spring", stiffness: 60, damping: 16 }}>
+            {sheets.map(([front, back], k) => (
+              <motion.div key={k} className="absolute left-1/2 top-0 h-full w-1/2"
+                style={{ transformOrigin: "left center", transformStyle: "preserve-3d", zIndex: k < f ? k : N - k }}
+                initial={false} animate={{ rotateY: k < f ? -180 : 0 }} transition={{ type: "spring", stiffness: 55, damping: 14, mass: 1.1 }}>
+                <Face src={front} side="front" />
+                <Face src={back} side="back" />
+              </motion.div>
+            ))}
+          </motion.div>
+          <button aria-label="Previous page" className="absolute left-0 top-0 z-[60] h-full w-1/4 cursor-w-resize" onClick={() => go(-1)} />
+          <button aria-label="Next page" className="absolute right-0 top-0 z-[60] h-full w-1/4 cursor-e-resize" onClick={() => go(1)} />
+        </motion.div>
+        <div className="flex items-center justify-center gap-4 text-sm">
+          <button className={arrow} onClick={() => go(-1)} disabled={f === 0} aria-label="Previous">←</button>
+          <span className="min-w-36 font-medium">{label}</span>
+          <button className={arrow} onClick={() => go(1)} disabled={f === N} aria-label="Next">→</button>
+        </div>
+        <button className="btn mt-6 w-full sm:w-auto" onClick={() => { onAdd(); onClose(); }}>Add to Cart — ${book.price}</button>
+      </motion.div>
+    </motion.div>
+  );
+}
