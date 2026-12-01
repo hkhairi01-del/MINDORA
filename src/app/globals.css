@@ -6,8 +6,8 @@
   --font-display: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-instrument), system-ui, sans-serif;
 }
-html { scroll-behavior: smooth }
-body { background: var(--color-ivory); color: var(--color-ink); font-family: var(--font-instrument), system-ui, sans-serif }
+html { scroll-behavior: smooth; overflow-x: clip; max-width: 100%; }
+body { background: var(--color-ivory); color: var(--color-ink); font-family: var(--font-instrument), system-ui, sans-serif; overflow-x: clip; max-width: 100%; width: 100%; }
 body::before { content: ""; position: fixed; inset: 0; z-index: -2; background-size: 140% 140%;
   background-image: radial-gradient(40% 40% at 20% 10%, #D9770622, transparent), radial-gradient(35% 35% at 85% 30%, #C2410C1a, transparent), radial-gradient(40% 40% at 50% 95%, #D9770618, transparent);
   animation: mesh 18s ease-in-out infinite alternate }
