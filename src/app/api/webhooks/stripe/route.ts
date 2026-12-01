@@ -1,0 +1,106 @@
+import { NextResponse } from "next/server";
+import crypto from "crypto";
+import { BOOKS } from "@/data/books";
+import { sendDownloadEmail } from "@/server/email";
+import { BOOK_DOWNLOADS } from "@/server/book-downloads";
+
+export const runtime = "nodejs";
+
+function verifyStripeSignature(rawBody: string, sigHeader: string | null, secret: string): boolean {
+  if (!sigHeader || !secret) return false;
+  const parts = sigHeader.split(",").reduce<Record<string, string[]>>((acc, item) => {
+    const [k, v] = item.trim().split("=");
+    if (k && v) acc[k] = [...(acc[k] ?? []), v];
+    return acc;
+  }, {});
+  const timestamp = parts.t?.[0];
+  const signatures = parts.v1 ?? [];
+  if (!timestamp || signatures.length === 0) return false;
+
+  const ageSec = Math.abs(Math.floor(Date.now() / 1000) - Number(timestamp));
+  if (!Number.isFinite(ageSec) || ageSec > 300) return false;
+
+  const signedPayload = `${timestamp}.${rawBody}`;
+  const expected = crypto.createHmac("sha256", secret).update(signedPayload, "utf8").digest("hex");
+  const expectedBuf = Buffer.from(expected, "utf8");
+
+  return signatures.some((sig) => {
+    const sigBuf = Buffer.from(sig, "utf8");
+    return sigBuf.length === expectedBuf.length && crypto.timingSafeEqual(sigBuf, expectedBuf);
+  });
+}
+
+export async function POST(req: Request) {
+  try {
+    const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+    if (!webhookSecret) {
+      return NextResponse.json({ error: "STRIPE_WEBHOOK_SECRET is not set." }, { status: 500 });
+    }
+
+    const rawBody = await req.text();
+    const sig = req.headers.get("stripe-signature");
+
+    if (!verifyStripeSignature(rawBody, sig, webhookSecret)) {
+      return NextResponse.json({ error: "Invalid Stripe signature." }, { status: 400 });
+    }
+
+    const event = JSON.parse(rawBody);
+    if (event?.type === "payment_intent.succeeded") {
+      const pi = event.data?.object ?? {};
+      const email =
+        pi.receipt_email ||
+        pi.charges?.data?.[0]?.billing_details?.email ||
+        pi.metadata?.customer_email ||
+        pi.metadata?.email;
+
+      const name =
+        pi.shipping?.name ||
+        pi.charges?.data?.[0]?.billing_details?.name ||
+        pi.metadata?.customer_name ||
+        undefined;
+
+      const rawItems = pi.metadata?.items || pi.metadata?.books || "";
+      let parsedItems: Array<{ id: string; qty: number }> = [];
+
+      if (typeof rawItems === "string" && rawItems.trim()) {
+        try {
+          const json = JSON.parse(rawItems);
+          if (Array.isArray(json)) {
+            parsedItems = json.map((x) => ({ id: String(x.id), qty: Math.max(1, Number(x.qty) || 1) }));
+          }
+        } catch {
+          parsedItems = rawItems
+            .split(",")
+            .map((part: string) => part.trim())
+            .filter(Boolean)
+            .map((entry: string) => {
+              const [id, q] = entry.split(":");
+              return { id: id.trim(), qty: Math.max(1, Number(q) || 1) };
+            });
+        }
+      }
+
+      const origin = process.env.NEXT_PUBLIC_SITE_URL || "https://mindora.premium-product.com";
+      const booksForEmail = parsedItems
+        .map((it) => {
+          const b = BOOKS.find((bk) => bk.id === it.id);
+          const dl = BOOK_DOWNLOADS[it.id] || `/?book=${encodeURIComponent(it.id)}`;
+          return b ? { title: b.title, qty: it.qty, pdfDownloadUrl: dl } : null;
+        })
+        .filter((x): x is { title: string; qty: number; pdfDownloadUrl: string } => Boolean(x));
+
+      if (email && booksForEmail.length > 0) {
+        await sendDownloadEmail({
+          to: String(email),
+          name: name ? String(name) : undefined,
+          books: booksForEmail,
+          origin,
+        });
+      }
+    }
+
+    return NextResponse.json({ received: true });
+  } catch (err: unknown) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : "Webhook error" }, { status: 400 });
+  }
+}
