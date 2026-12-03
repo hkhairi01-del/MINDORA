@@ -85,6 +85,9 @@ export async function POST(req: Request) {
             'Printable 8.5" x 11" PDF',
             "Print unlimited copies",
           ];
+    const keywords: string[] = Array.isArray(body.keywords)
+      ? body.keywords.map((k: unknown) => String(k).trim()).filter(Boolean)
+      : [];
 
     const newBookEntry = `  {
     id: ${JSON.stringify(id)},
@@ -103,6 +106,9 @@ ${previewPaths.map((p) => `      ${JSON.stringify(p)},`).join("\n")}
     description: ${JSON.stringify(String(body.description || "").trim())},
     highlights: [
 ${highlights.map((h) => `      ${JSON.stringify(h)},`).join("\n")}
+    ],
+    keywords: [
+${keywords.map((k) => `      ${JSON.stringify(k)},`).join("\n")}
     ],
   },
 ];`;
