@@ -16,6 +16,7 @@ export interface Book {
   previewPages: string[];
   description: string;
   highlights: string[];
+  keywords?: string[];
   accent: string;
 }
 
