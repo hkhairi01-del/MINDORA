@@ -45,6 +45,7 @@ export default function AdminPage() {
   const [driveUrl, setDriveUrl] = useState("");
   const [description, setDescription] = useState("");
   const [highlights, setHighlights] = useState("");
+  const [keywords, setKeywords] = useState("");
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [previewFiles, setPreviewFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
@@ -74,6 +75,7 @@ export default function AdminPage() {
     setDriveUrl("");
     setDescription("");
     setHighlights("");
+    setKeywords("");
     setCoverFile(null);
     setPreviewFiles([]);
   }
@@ -91,6 +93,7 @@ export default function AdminPage() {
     setDriveUrl("");
     setDescription(book.description);
     setHighlights((book.highlights ?? []).join("\n"));
+    setKeywords((book.keywords ?? []).join(", "));
     setCoverFile(null);
     setPreviewFiles([]);
     setMsg({ text: `Editing "${book.title}". Beddel li bghiti w wrrek Save Changes.` });
@@ -129,6 +132,7 @@ export default function AdminPage() {
       const coverBase64 = coverFile ? await compressImage(coverFile) : undefined;
       const previewsBase64 = previewFiles.length > 0 ? await Promise.all(previewFiles.map((f) => compressImage(f))) : undefined;
       const hl = highlights.split("\n").map((s) => s.trim()).filter(Boolean);
+      const kw = keywords.split(",").map((s) => s.trim()).filter(Boolean);
 
       const endpoint = editingId ? "/api/admin/manage-book" : "/api/admin/add-book";
       const payload = editingId
@@ -146,6 +150,7 @@ export default function AdminPage() {
             ...(driveUrl ? { driveUrl } : {}),
             description,
             highlights: hl,
+            keywords: kw,
             ...(coverBase64 ? { coverBase64 } : {}),
             ...(previewsBase64 ? { previewsBase64 } : {}),
           }
@@ -162,6 +167,7 @@ export default function AdminPage() {
             driveUrl,
             description,
             highlights: hl,
+            keywords: kw,
             coverBase64,
             previewsBase64,
           };
@@ -267,6 +273,11 @@ export default function AdminPage() {
         <div>
           <label className="mb-1 block text-xs font-semibold">Highlights (ikhtiyari — kol point f ster)</label>
           <textarea rows={3} className={inp} placeholder={"30 relaxing pages\nPrintable 8.5 x 11 PDF\nPrint unlimited copies"} value={highlights} onChange={(e) => setHighlights(e.target.value)} />
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs font-semibold">SEO Keywords / Tags (ferreqhom b fasila ,)</label>
+          <textarea rows={2} className={inp} placeholder="Ex: printable coloring book, relaxing pdf, adult coloring pages, cozy autumn" value={keywords} onChange={(e) => setKeywords(e.target.value)} />
         </div>
 
         <div>
