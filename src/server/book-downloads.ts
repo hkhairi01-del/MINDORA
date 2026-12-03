@@ -11,4 +11,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "super-detective": "https://drive.google.com/uc?export=download&id=1A3yt1I-vHhlTE38RqRlW604UmfnPo1Xv",
   "the-focused-mind": "https://drive.google.com/uc?export=download&id=1mW89gAuDGJsMpM3a_29niNhKW1uqUb5R",
   "the-focused-mind-2": "https://drive.google.com/uc?export=download&id=13u0O_WDyAMeOni1L6Aek_GhIuu3B4sXL",
+  "i-can-do-it": "https://drive.google.com/uc?export=download&id=1MY1m4CPbZCUt7GQdvYKBPnrL8BzMfyl6",
 };
