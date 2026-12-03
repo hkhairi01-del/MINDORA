@@ -91,12 +91,19 @@ export async function POST(req: Request) {
 
     if (action === "edit") {
       let coverImagePath: string | null = null;
+      let backCoverImagePath: string | null = null;
       let previewPagesList: string[] | null = null;
 
       if (body.coverBase64) {
         coverImagePath = `/books/${id}/cover.jpg`;
         const existingCover = await ghGet(`public${coverImagePath}`, token);
         await ghPut(`public${coverImagePath}`, body.coverBase64, `Update cover for ${id}`, token, existingCover?.sha);
+      }
+
+      if (body.backCoverBase64) {
+        backCoverImagePath = `/books/${id}/back-cover.jpg`;
+        const existingBackCover = await ghGet(`public${backCoverImagePath}`, token);
+        await ghPut(`public${backCoverImagePath}`, body.backCoverBase64, `Update back cover for ${id}`, token, existingBackCover?.sha);
       }
 
       if (Array.isArray(body.previewsBase64) && body.previewsBase64.length > 0) {
@@ -111,9 +118,11 @@ export async function POST(req: Request) {
 
       const currentMatch = booksSource.match(blockRegex)?.[0] ?? "";
       const prevCoverMatch = currentMatch.match(/coverImage:\s*["']([^"']+)["']/);
+      const prevBackCoverMatch = currentMatch.match(/backCoverImage:\s*["']([^"']+)["']/);
       const prevPreviewsMatch = currentMatch.match(/preview(?:Pages|Images):\s*\[([\s\S]*?)\]/);
 
       const finalCover = coverImagePath || (prevCoverMatch ? prevCoverMatch[1] : `/books/${id}/cover.jpg`);
+      const finalBackCover = backCoverImagePath || (prevBackCoverMatch ? prevBackCoverMatch[1] : null);
       const finalPreviews = previewPagesList
         ? JSON.stringify(previewPagesList)
         : prevPreviewsMatch
@@ -134,7 +143,7 @@ export async function POST(req: Request) {
     pagesCount: ${Number(body.pagesCount) || 24},
     accent: ${JSON.stringify(body.accent || "#C2410C")},
     coverImage: ${JSON.stringify(finalCover)},
-    previewPages: ${finalPreviews},
+${finalBackCover ? `    backCoverImage: ${JSON.stringify(finalBackCover)},\n` : ""}    previewPages: ${finalPreviews},
     description: ${JSON.stringify(body.description || "")},
     highlights: ${JSON.stringify(hlArray)},
     keywords: ${JSON.stringify(kwArray)},
