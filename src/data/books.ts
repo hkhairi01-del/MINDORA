@@ -134,8 +134,8 @@ export const BOOKS: Book[] = [
     category: "Puzzles",
     price: 5.99,
     originalPrice: 9.99,
+    format: "Printable PDF • 8.5\" x 11\"",
     pagesCount: 17,
-    format: FMT,
     accent: "#B45309",
     coverImage: "/books/super-detective/cover.jpg",
     previewPages: [
@@ -144,13 +144,9 @@ export const BOOKS: Book[] = [
       "/books/super-detective/page-3.jpg",
       "/books/super-detective/page-4.jpg",
     ],
-    description:
-      "Become an Official Kid Detective! Packed with secret cipher code breakers, treehouse I Spy scenes, pirate treasure mazes, symmetry drawing, pixel art, and a Master Detective certificate.",
-    highlights: [
-      "17 detective mission pages",
-      "Secret codes, mazes & I Spy",
-      "Includes agent badge & certificate",
-    ],
+    description: "Become an Official Kid Detective! Packed with secret cipher code breakers, treehouse I Spy scenes, pirate treasure mazes, symmetry drawing, pixel art, and a Master Detective certificate.",
+    highlights: ["17 detective mission pages","Secret codes, mazes & I Spy","Includes agent badge & certificate"],
+    keywords: ["detective activity book for kids pdf","printable spy games for kids","kids code breaker puzzles","printable i spy and mazes","mystery puzzle book for children","secret cipher worksheets kids","printable kids brain teasers"],
   },
   {
     id: "the-focused-mind",
