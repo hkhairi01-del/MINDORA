@@ -91,7 +91,7 @@ export async function POST(req: Request) {
 
     if (action === "edit") {
       let coverImagePath: string | null = null;
-      let previewImagesList: string[] | null = null;
+      let previewPagesList: string[] | null = null;
 
       if (body.coverBase64) {
         coverImagePath = `/books/${id}/cover.jpg`;
@@ -100,10 +100,10 @@ export async function POST(req: Request) {
       }
 
       if (Array.isArray(body.previewsBase64) && body.previewsBase64.length > 0) {
-        previewImagesList = [];
+        previewPagesList = [];
         for (let i = 0; i < body.previewsBase64.length; i++) {
           const pPath = `/books/${id}/page-${i + 1}.jpg`;
-          previewImagesList.push(pPath);
+          previewPagesList.push(pPath);
           const existingPage = await ghGet(`public${pPath}`, token);
           await ghPut(`public${pPath}`, body.previewsBase64[i], `Update preview ${i + 1} for ${id}`, token, existingPage?.sha);
         }
@@ -111,11 +111,11 @@ export async function POST(req: Request) {
 
       const currentMatch = booksSource.match(blockRegex)?.[0] ?? "";
       const prevCoverMatch = currentMatch.match(/coverImage:\s*["']([^"']+)["']/);
-      const prevPreviewsMatch = currentMatch.match(/previewImages:\s*\[([\s\S]*?)\]/);
+      const prevPreviewsMatch = currentMatch.match(/preview(?:Pages|Images):\s*\[([\s\S]*?)\]/);
 
       const finalCover = coverImagePath || (prevCoverMatch ? prevCoverMatch[1] : `/books/${id}/cover.jpg`);
-      const finalPreviews = previewImagesList
-        ? JSON.stringify(previewImagesList)
+      const finalPreviews = previewPagesList
+        ? JSON.stringify(previewPagesList)
         : prevPreviewsMatch
           ? `[${prevPreviewsMatch[1]}]`
           : "[]";
@@ -130,11 +130,11 @@ export async function POST(req: Request) {
     category: ${JSON.stringify(body.category || "Reading")},
     price: ${Number(body.price) || 8.99},
     originalPrice: ${Number(body.originalPrice) || 14.99},
-    format: "Printable PDF · 8.5\\" x 11\\"",
+    format: "Printable PDF • 8.5\\" x 11\\"",
     pagesCount: ${Number(body.pagesCount) || 24},
     accent: ${JSON.stringify(body.accent || "#C2410C")},
     coverImage: ${JSON.stringify(finalCover)},
-    previewImages: ${finalPreviews},
+    previewPages: ${finalPreviews},
     description: ${JSON.stringify(body.description || "")},
     highlights: ${JSON.stringify(hlArray)},
     keywords: ${JSON.stringify(kwArray)},
