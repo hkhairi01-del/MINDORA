@@ -35,6 +35,7 @@ export const BOOKS: Book[] = [
     pagesCount: 24,
     accent: "#1E3A8A",
     coverImage: "/books/midnight-clock/cover.jpg",
+    backCoverImage: "/books/midnight-clock/back-cover.jpg",
     previewPages: [
       "/books/midnight-clock/page-1.jpg",
       "/books/midnight-clock/page-2.jpg",
