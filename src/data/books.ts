@@ -113,8 +113,8 @@ export const BOOKS: Book[] = [
     category: "Coloring",
     price: 5.99,
     originalPrice: 9.99,
+    format: "Printable PDF • 8.5\" x 11\"",
     pagesCount: 27,
-    format: FMT,
     accent: "#047857",
     coverImage: "/books/alphabet-adventure/cover.jpg",
     previewPages: [
@@ -123,13 +123,9 @@ export const BOOKS: Book[] = [
       "/books/alphabet-adventure/page-3.jpg",
       "/books/alphabet-adventure/page-4.jpg",
     ],
-    description:
-      "Help little learners master uppercase and lowercase letters A to Z with guided stroke arrows, adorable animals to color, and generous tracing practice lines.",
-    highlights: [
-      "27 tracing & coloring pages",
-      "Perfect for preschool (Ages 3–6)",
-      "Print pages as many times as needed",
-    ],
+    description: "Help little learners master uppercase and lowercase letters A to Z with guided stroke arrows, adorable animals to color, and generous tracing practice lines.",
+    highlights: ["27 tracing & coloring pages","Perfect for preschool (Ages 3–6)","Print pages as many times as needed"],
+    keywords: ["alphabet tracing book pdf","printable abc coloring pages","preschool letter tracing workbook","learn to write letters ages 3-6","kindergarten alphabet worksheets pdf","animal alphabet coloring book","homeschool preschool printable"],
   },
   {
     id: "super-detective",
