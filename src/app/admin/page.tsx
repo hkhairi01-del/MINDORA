@@ -48,6 +48,7 @@ export default function AdminPage() {
   const [keywords, setKeywords] = useState("");
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [previewFiles, setPreviewFiles] = useState<File[]>([]);
+  const [backCoverFile, setBackCoverFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok?: boolean; text: string; link?: string } | null>(null);
 
@@ -78,6 +79,7 @@ export default function AdminPage() {
     setKeywords("");
     setCoverFile(null);
     setPreviewFiles([]);
+    setBackCoverFile(null);
   }
 
   function startEdit(book: Book) {
@@ -96,6 +98,7 @@ export default function AdminPage() {
     setKeywords((book.keywords ?? []).join(", "));
     setCoverFile(null);
     setPreviewFiles([]);
+    setBackCoverFile(null);
     setMsg({ text: `Editing "${book.title}". Beddel li bghiti w wrrek Save Changes.` });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -131,6 +134,7 @@ export default function AdminPage() {
     try {
       const coverBase64 = coverFile ? await compressImage(coverFile) : undefined;
       const previewsBase64 = previewFiles.length > 0 ? await Promise.all(previewFiles.map((f) => compressImage(f))) : undefined;
+      const backCoverBase64 = backCoverFile ? await compressImage(backCoverFile) : undefined;
       const hl = highlights.split("\n").map((s) => s.trim()).filter(Boolean);
       const kw = keywords.split(",").map((s) => s.trim()).filter(Boolean);
 
@@ -153,6 +157,7 @@ export default function AdminPage() {
             keywords: kw,
             ...(coverBase64 ? { coverBase64 } : {}),
             ...(previewsBase64 ? { previewsBase64 } : {}),
+            ...(backCoverBase64 ? { backCoverBase64 } : {}),
           }
         : {
             password,
@@ -170,6 +175,7 @@ export default function AdminPage() {
             keywords: kw,
             coverBase64,
             previewsBase64,
+            ...(backCoverBase64 ? { backCoverBase64 } : {}),
           };
 
       const res = await fetch(endpoint, {
@@ -281,14 +287,19 @@ export default function AdminPage() {
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-semibold">Cover Image {editingId ? "(ikhtiyari ila bghiti t-beddlo)" : "(Darouri)"}</label>
+          <label className="mb-1 block text-xs font-semibold">Cover Image — Front {editingId ? "(ikhtiyari ila bghiti t-beddlo)" : "(Darouri)"}</label>
           <input type="file" accept="image/*" required={!editingId} onChange={(e) => setCoverFile(e.target.files?.[0] ?? null)} className="w-full text-sm" />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-semibold">Preview Pages (khtar 3 wla 4 tsawer)</label>
+          <label className="mb-1 block text-xs font-semibold">Preview Pages — Images west l-ktab (khtar 3 wla 4 tsawer)</label>
           <input type="file" accept="image/*" multiple onChange={(e) => setPreviewFiles(Array.from(e.target.files ?? []))} className="w-full text-sm" />
           {previewFiles.length > 0 && <p className="mt-1 text-xs text-ink/60">{previewFiles.length} pages selected</p>}
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs font-semibold">Back Cover Image — Nihaya dyal l-ktab (ikhtiyari)</label>
+          <input type="file" accept="image/*" onChange={(e) => setBackCoverFile(e.target.files?.[0] ?? null)} className="w-full text-sm" />
         </div>
 
         {msg && (
