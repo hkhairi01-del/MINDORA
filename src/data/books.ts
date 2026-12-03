@@ -57,6 +57,7 @@ export const BOOKS: Book[] = [
     pagesCount: 28,
     accent: "#92400E",
     coverImage: "/books/nostalgia-coloring/cover.jpg",
+    backCoverImage: "/books/nostalgia-coloring/back-cover.jpg",
     previewPages: [
       "/books/nostalgia-coloring/page-1.jpg",
       "/books/nostalgia-coloring/page-2.jpg",
