@@ -71,8 +71,8 @@ export const BOOKS: Book[] = [
     category: "Puzzles",
     price: 11.99,
     originalPrice: 19.99,
+    format: "Printable PDF • 8.5\" x 11\"",
     pagesCount: 69,
-    format: FMT,
     accent: "#1F2937",
     coverImage: "/books/nostalgia-puzzle/cover.jpg",
     previewPages: [
@@ -81,13 +81,9 @@ export const BOOKS: Book[] = [
       "/books/nostalgia-puzzle/page-3.jpg",
       "/books/nostalgia-puzzle/page-4.jpg",
     ],
-    description:
-      "Take a nostalgic journey through classic memories with 69 enjoyable large-print word search puzzles, relaxing brain games, and vintage-inspired coloring pages.",
-    highlights: [
-      "69 puzzles & brain games",
-      "Easy-to-read large print",
-      "Print unlimited copies",
-    ],
+    description: "Take a nostalgic journey through classic memories with 69 enjoyable large-print word search puzzles, relaxing brain games, and vintage-inspired coloring pages.",
+    highlights: ["69 puzzles & brain games","Easy-to-read large print","Print unlimited copies"],
+    keywords: ["large print word search pdf","nostalgia puzzle book for adults","printable brain games for seniors","vintage coloring and puzzle book","large print activity book pdf","relaxing word search printable","memory games for adults pdf"],
   },
   {
     id: "screen-free-quest",
