@@ -57,15 +57,14 @@ export async function POST(req: Request) {
     }
 
     const previews: string[] = Array.isArray(body.previewsBase64) ? body.previewsBase64 : [];
+    const hasBackCover = Boolean(body.backCoverBase64);
     const directDriveUrl = toDirectDriveUrl(body.driveUrl);
 
-    // 1. Get latest commit & tree
     const refData = await gh(`/git/ref/heads/${BRANCH}`, token);
     const latestCommitSha = refData.object.sha;
     const commitData = await gh(`/git/commits/${latestCommitSha}`, token);
     const baseTreeSha = commitData.tree.sha;
 
-    // 2. Read current books.ts and book-downloads.ts
     const booksFile = await gh(`/contents/src/data/books.ts?ref=${BRANCH}`, token);
     const downloadsFile = await gh(`/contents/src/server/book-downloads.ts?ref=${BRANCH}`, token);
 
@@ -100,7 +99,7 @@ export async function POST(req: Request) {
     format: FMT,
     accent: ${JSON.stringify(body.accent || "#C2410C")},
     coverImage: ${JSON.stringify(`/books/${id}/cover.jpg`)},
-    previewPages: [
+${hasBackCover ? `    backCoverImage: ${JSON.stringify(`/books/${id}/back-cover.jpg`)},\n` : ""}    previewPages: [
 ${previewPaths.map((p) => `      ${JSON.stringify(p)},`).join("\n")}
     ],
     description: ${JSON.stringify(String(body.description || "").trim())},
@@ -123,7 +122,6 @@ ${keywords.map((k) => `      ${JSON.stringify(k)},`).join("\n")}
     const updatedDownloadsSrc =
       downloadsSrc.slice(0, lastDownloadsClose) + newDownloadEntry + downloadsSrc.slice(lastDownloadsClose + 2);
 
-    // 3. Create blobs for images + updated TS files
     const treeItems: { path: string; mode: "100644"; type: "blob"; sha: string }[] = [];
 
     const addBlob = async (filePath: string, content: string, encoding: "base64" | "utf-8") => {
@@ -135,13 +133,15 @@ ${keywords.map((k) => `      ${JSON.stringify(k)},`).join("\n")}
     };
 
     await addBlob(`public/books/${id}/cover.jpg`, stripBase64Prefix(body.coverBase64), "base64");
+    if (hasBackCover) {
+      await addBlob(`public/books/${id}/back-cover.jpg`, stripBase64Prefix(body.backCoverBase64), "base64");
+    }
     for (let i = 0; i < previews.length; i++) {
       await addBlob(`public/books/${id}/page-${i + 1}.jpg`, stripBase64Prefix(previews[i]), "base64");
     }
     await addBlob("src/data/books.ts", updatedBooksSrc, "utf-8");
     await addBlob("src/server/book-downloads.ts", updatedDownloadsSrc, "utf-8");
 
-    // 4. Create single commit & push to main
     const newTree = await gh(`/git/trees`, token, {
       method: "POST",
       body: JSON.stringify({ base_tree: baseTreeSha, tree: treeItems }),
