@@ -51,8 +51,8 @@ export const BOOKS: Book[] = [
     category: "Coloring",
     price: 8.99,
     originalPrice: 14.99,
+    format: "Printable PDF • 8.5\" x 11\"",
     pagesCount: 28,
-    format: FMT,
     accent: "#92400E",
     coverImage: "/books/nostalgia-coloring/cover.jpg",
     previewPages: [
@@ -60,13 +60,9 @@ export const BOOKS: Book[] = [
       "/books/nostalgia-coloring/page-2.jpg",
       "/books/nostalgia-coloring/page-3.jpg",
     ],
-    description:
-      "Unwind with timeless vintage-inspired portraits and classic illustrations crafted by MINDORA BOOKS for mindful relaxation on paper or iPad.",
-    highlights: [
-      "28 relaxing vintage pages",
-      "Clean single-sided line art",
-      "Paper & iPad ready",
-    ],
+    description: "Unwind with timeless vintage-inspired portraits and classic illustrations crafted by MINDORA BOOKS for mindful relaxation on paper or iPad.",
+    highlights: ["28 relaxing vintage pages","Clean single-sided line art","Paper & iPad ready"],
+    keywords: ["vintage coloring book pdf","nostalgia coloring pages for adults","relaxing printable coloring book","retro illustrations coloring pdf","adult mindfulness coloring pages","ipad coloring book pdf","instant download coloring book"],
   },
   {
     id: "nostalgia-puzzle",
