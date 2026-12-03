@@ -30,8 +30,8 @@ export const BOOKS: Book[] = [
     category: "Reading",
     price: 8.99,
     originalPrice: 14.99,
+    format: "Printable PDF • 8.5\" x 11\"",
     pagesCount: 24,
-    format: FMT,
     accent: "#1E3A8A",
     coverImage: "/books/midnight-clock/cover.jpg",
     previewPages: [
@@ -40,13 +40,9 @@ export const BOOKS: Book[] = [
       "/books/midnight-clock/page-3.jpg",
       "/books/midnight-clock/page-4.jpg",
     ],
-    description:
-      "Follow our young detective and his starry-eyed orange cat through a snowy New Year's Eve adventure! Blends a funny mystery story with crisp, kid-friendly coloring pages.",
-    highlights: [
-      "24 story & coloring pages",
-      'Printable 8.5" x 11" PDF',
-      "Print unlimited copies",
-    ],
+    description: "Follow our young detective and his starry-eyed orange cat through a snowy New Year's Eve adventure! Blends a funny mystery story with crisp, kid-friendly coloring pages.",
+    highlights: ["24 story & coloring pages","Printable 8.5\" x 11\" PDF","Print unlimited copies"],
+    keywords: ["new years eve story book for kids","printable kids mystery coloring book","funny bedtime story pdf","kids winter holiday coloring pages","printable story and coloring book pdf","detective story for children","instant download kids book"],
   },
   {
     id: "nostalgia-coloring",
