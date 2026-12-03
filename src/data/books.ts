@@ -92,8 +92,8 @@ export const BOOKS: Book[] = [
     category: "Activities",
     price: 5.99,
     originalPrice: 9.99,
+    format: "Printable PDF • 8.5\" x 11\"",
     pagesCount: 19,
-    format: FMT,
     accent: "#C2410C",
     coverImage: "/books/screen-free-quest/cover.jpg",
     previewPages: [
@@ -102,13 +102,9 @@ export const BOOKS: Book[] = [
       "/books/screen-free-quest/page-3.jpg",
       "/books/screen-free-quest/page-4.jpg",
     ],
-    description:
-      "No screens, all fun! Includes a 14-Day Quest Map, indoor scavenger hunts, pancake mazes, color-by-code dragons, spot-the-difference, and an Official Hero Certificate.",
-    highlights: [
-      "19 screen-free quest pages",
-      "Mazes, crafts & scavenger hunts",
-      "Includes printable hero certificate",
-    ],
+    description: "No screens, all fun! Includes a 14-Day Quest Map, indoor scavenger hunts, pancake mazes, color-by-code dragons, spot-the-difference, and an Official Hero Certificate.",
+    highlights: ["19 screen-free quest pages","Mazes, crafts & scavenger hunts","Includes printable hero certificate"],
+    keywords: ["screen free activities for kids pdf","printable kids activity bundle","indoor scavenger hunt printable","kids mazes and crafts pdf","14 day adventure quest for kids","homeschool screen free printables","boredom busters for kids pdf"],
   },
   {
     id: "alphabet-adventure",
