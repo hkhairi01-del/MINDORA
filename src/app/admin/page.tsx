@@ -106,7 +106,7 @@ export default function AdminPage() {
     setBusy(true);
     setMsg(null);
     try {
-      const res = await fetch("/api/admin/manage-book", {
+      const res = await fetch("/admin/manage-book", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "delete", password, id: book.id }),
@@ -134,7 +134,7 @@ export default function AdminPage() {
       const hl = highlights.split("\n").map((s) => s.trim()).filter(Boolean);
       const kw = keywords.split(",").map((s) => s.trim()).filter(Boolean);
 
-      const endpoint = editingId ? "/api/admin/manage-book" : "/api/admin/add-book";
+      const endpoint = editingId ? "/admin/manage-book" : "/api/admin/add-book";
       const payload = editingId
         ? {
             action: "edit",
