@@ -121,6 +121,8 @@ export async function POST(req: Request) {
           : "[]";
 
       const hlArray = Array.isArray(body.highlights) ? body.highlights : [];
+      const kwArray = Array.isArray(body.keywords) ? body.keywords : [];
+
       const updatedEntry = `  {
     id: ${JSON.stringify(id)},
     title: ${JSON.stringify(body.title)},
@@ -135,6 +137,7 @@ export async function POST(req: Request) {
     previewImages: ${finalPreviews},
     description: ${JSON.stringify(body.description || "")},
     highlights: ${JSON.stringify(hlArray)},
+    keywords: ${JSON.stringify(kwArray)},
   },`;
 
       const updatedBooks = booksSource.replace(blockRegex, `\n${updatedEntry}`);
@@ -149,7 +152,7 @@ export async function POST(req: Request) {
       if (body.driveUrl) {
         const dlFile = await ghGet(downloadsPath, token);
         if (dlFile) {
-          const dlSource = Buffer.from(dlFile.content, "utf8").toString("utf8");
+          const dlSource = Buffer.from(dlFile.content, "base64").toString("utf8");
           const dlRegex = new RegExp(`(["']?${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']?\\s*:\\s*)["'][^"']*["']`, "m");
           const updatedDl = dlRegex.test(dlSource)
             ? dlSource.replace(dlRegex, `$1${JSON.stringify(body.driveUrl)}`)
