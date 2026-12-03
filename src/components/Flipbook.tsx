@@ -4,12 +4,13 @@ import { motion } from "framer-motion";
 import type { Book } from "@/data/books";
 import { paperFlip, sound } from "@/lib/sound";
 
-// One page face. Spine shadow sits on the spine side; a soft highlight on the outer edge.
+type Review = { id: string; name: string; rating: number; comment: string; date: string };
+
 const Face = ({ src, side }: { src: string; side: "front" | "back" }) => (
   <div className="absolute inset-0 bg-[#FFFDF8]" style={{
     backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden",
     transform: side === "back" ? "rotateY(180deg)" : undefined,
-    backgroundImage: src ? `url("${src}")` : undefined, backgroundSize: "cover",
+    backgroundImage: src ? `url("${src}")` : undefined, backgroundSize: "cover", backgroundPosition: "center",
     boxShadow: "0 2px 8px rgba(0,0,0,.2)" }}>
     <div className="absolute inset-0" style={{ background: `linear-gradient(${side === "front" ? "to right" : "to left"},rgba(0,0,0,.28),transparent 14%,transparent 90%,rgba(255,255,255,.28))` }} />
   </div>
@@ -17,15 +18,39 @@ const Face = ({ src, side }: { src: string; side: "front" | "back" }) => (
 
 export default function Flipbook({ book, onClose, onAdd }: { book: Book; onClose: () => void; onAdd: () => void }) {
   const pp = book.previewPages;
-  const N = 1 + Math.ceil(pp.length / 2); // sheets: cover + interior pages (2 per sheet)
-  const sheets = Array.from({ length: N }, (_, k): [string, string] => (k === 0 ? [book.coverImage, ""] : [pp[2 * k - 2], pp[2 * k - 1] ?? ""]));
-  const [f, setF] = useState(0); // number of sheets already flipped
+  const interiorSheets = Math.ceil(pp.length / 2);
+  const sheets: [string, string][] = [[book.coverImage, ""]];
+
+  for (let i = 0; i < interiorSheets; i++) {
+    const front = pp[2 * i] ?? "";
+    const back = pp[2 * i + 1] ?? "";
+    sheets.push([front, back]);
+  }
+
+  if (book.backCoverImage) {
+    if (pp.length % 2 === 1 && sheets.length > 1) {
+      sheets[sheets.length - 1][1] = book.backCoverImage;
+    } else {
+      sheets.push(["", book.backCoverImage]);
+    }
+  }
+
+  const N = sheets.length;
+  const [f, setF] = useState(0);
   const fr = useRef(0);
   const [muted, setMuted] = useState(sound.muted);
 
   const [sampleEmail, setSampleEmail] = useState("");
   const [sampleSending, setSampleSending] = useState(false);
   const [sampleStatus, setSampleStatus] = useState<{ ok?: boolean; text: string } | null>(null);
+  const [reviews, setReviews] = useState<Review[]>([]);
+
+  useEffect(() => {
+    fetch(`/api/reviews?bookId=${encodeURIComponent(book.id)}`)
+      .then((r) => (r.ok ? r.json() : { reviews: [] }))
+      .then((d) => setReviews(Array.isArray(d.reviews) ? d.reviews : []))
+      .catch(() => {});
+  }, [book.id]);
 
   const go = (d: number) => {
     const n = Math.max(0, Math.min(N, fr.current + d));
@@ -49,11 +74,7 @@ export default function Flipbook({ book, onClose, onAdd }: { book: Book; onClose
       const res = await fetch("/api/free-sample", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: sampleEmail,
-          bookTitle: book.title,
-          sampleUrl: previewHref,
-        }),
+        body: JSON.stringify({ email: sampleEmail, bookTitle: book.title, sampleUrl: previewHref }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not send sample.");
@@ -66,7 +87,7 @@ export default function Flipbook({ book, onClose, onAdd }: { book: Book; onClose
     }
   }
 
-  const label = f === 0 ? "Cover" : f === N ? "End of preview" : f === 1 ? "Page 1" : `Pages ${2 * f - 2}–${2 * f - 1}`;
+  const label = f === 0 ? "Cover" : f === N ? (book.backCoverImage ? "Back Cover" : "End of preview") : f === 1 ? "Page 1" : `Pages ${2 * f - 2}–${2 * f - 1}`;
   const arrow = "size-10 rounded-full border border-ink/20 transition hover:bg-ink hover:text-white disabled:opacity-30";
 
   return (
@@ -108,24 +129,31 @@ export default function Flipbook({ book, onClose, onAdd }: { book: Book; onClose
           <p className="text-xs font-semibold uppercase tracking-wider text-terra">Free Sample Pages</p>
           <p className="mt-0.5 text-xs text-ink/70">Get free sample pages for <b>{book.title}</b> + 20% off code <b>MINDORA20</b>.</p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-            <input
-              type="email"
-              required
-              value={sampleEmail}
-              onChange={(e) => setSampleEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="flex-1 rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm outline-none focus:border-gold"
-            />
+            <input type="email" required value={sampleEmail} onChange={(e) => setSampleEmail(e.target.value)} placeholder="you@example.com"
+              className="flex-1 rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm outline-none focus:border-gold" />
             <button type="submit" disabled={sampleSending} className="rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-white transition hover:bg-terra disabled:opacity-50">
               {sampleSending ? "Sending..." : "Send Free Sample"}
             </button>
           </div>
           {sampleStatus && (
-            <p className={`mt-2 text-xs font-medium ${sampleStatus.ok ? "text-green-700" : "text-red-700"}`}>
-              {sampleStatus.text}
-            </p>
+            <p className={`mt-2 text-xs font-medium ${sampleStatus.ok ? "text-green-700" : "text-red-700"}`}>{sampleStatus.text}</p>
           )}
         </form>
+
+        {reviews.length > 0 && (
+          <div className="mx-auto mt-6 max-w-md space-y-3 text-left">
+            <p className="text-xs font-semibold uppercase tracking-wider text-terra">Verified Buyer Reviews ({reviews.length})</p>
+            {reviews.map((r) => (
+              <div key={r.id} className="rounded-2xl border border-ink/10 bg-white/80 p-3.5 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-ink">{r.name} <span className="ml-1 rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-medium text-green-800">Verified</span></span>
+                  <span className="text-amber-500">{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
+                </div>
+                <p className="mt-1.5 text-ink/80">{r.comment}</p>
+              </div>
+            ))}
+          </div>
+        )}
       </motion.div>
     </motion.div>
   );
