@@ -155,8 +155,8 @@ export const BOOKS: Book[] = [
     category: "Reading",
     price: 8.99,
     originalPrice: 14.99,
+    format: "Printable PDF • 8.5\" x 11\"",
     pagesCount: 245,
-    format: FMT,
     accent: "#C2410C",
     coverImage: "/books/the-focused-mind/cover.jpg",
     previewPages: [
@@ -166,11 +166,8 @@ export const BOOKS: Book[] = [
       "/books/the-focused-mind/page-4.jpg",
     ],
     description: "Stop staying busy without making real progress. The Focused Mind is a practical, 9-chapter guide to understanding distraction, breaking the procrastination cycle, mastering digital interruptions, and building a flexible deep-work system that actually fits your everyday life.",
-    highlights: [
-      "245 pages with 9 practical chapters",
-      "Actionable exercises, focus rituals & worksheets",
-      "Read on any device or print at home",
-    ],
+    highlights: ["245 pages with 9 practical chapters","Actionable exercises, focus rituals & worksheets","Read on any device or print at home"],
+    keywords: ["overcome procrastination ebook pdf","deep focus guide pdf","productivity workbook for adults","building better habits book","stop distractions focus system","self improvement pdf book","time management and deep work guide"],
   },
   {
     id: "the-focused-mind-2",
