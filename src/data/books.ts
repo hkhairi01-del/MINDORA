@@ -13,6 +13,7 @@ export interface Book {
   pagesCount: number;
   format: string;
   coverImage: string;
+  backCoverImage?: string;
   previewPages: string[];
   description: string;
   highlights: string[];
