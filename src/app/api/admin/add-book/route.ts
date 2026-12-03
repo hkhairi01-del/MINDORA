@@ -12,6 +12,10 @@ function toDirectDriveUrl(raw: string): string {
   return url;
 }
 
+function stripBase64Prefix(b64: string): string {
+  return String(b64 || "").replace(/^data:[^;]+;base64,/, "").trim();
+}
+
 async function gh(path: string, token: string, init?: RequestInit) {
   const res = await fetch(`https://api.github.com/repos/${REPO}${path}`, {
     ...init,
@@ -124,9 +128,9 @@ ${highlights.map((h) => `      ${JSON.stringify(h)},`).join("\n")}
       treeItems.push({ path: filePath, mode: "100644", type: "blob", sha: blob.sha });
     };
 
-    await addBlob(`public/books/${id}/cover.jpg`, body.coverBase64, "base64");
+    await addBlob(`public/books/${id}/cover.jpg`, stripBase64Prefix(body.coverBase64), "base64");
     for (let i = 0; i < previews.length; i++) {
-      await addBlob(`public/books/${id}/page-${i + 1}.jpg`, previews[i], "base64");
+      await addBlob(`public/books/${id}/page-${i + 1}.jpg`, stripBase64Prefix(previews[i]), "base64");
     }
     await addBlob("src/data/books.ts", updatedBooksSrc, "utf-8");
     await addBlob("src/server/book-downloads.ts", updatedDownloadsSrc, "utf-8");
