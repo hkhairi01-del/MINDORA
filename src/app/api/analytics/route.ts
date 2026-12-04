@@ -25,6 +25,10 @@ function getLastNDays(daysCount: number): string[] {
   return out;
 }
 
+function sumDays(days: string[], map: Record<string, number>): number {
+  return days.reduce((acc, day) => acc + (map[day] ?? 0), 0);
+}
+
 export async function POST(req: NextRequest) {
   try {
     const { password } = await req.json();
@@ -52,6 +56,18 @@ export async function POST(req: NextRequest) {
       "GET",
       `mindora:humans:day:${day}`,
     ]);
+    const checkoutDayCommands: (string | number)[][] = last30Days.map((day) => [
+      "GET",
+      `mindora:checkouts:day:${day}`,
+    ]);
+    const salesDayCommands: (string | number)[][] = last30Days.map((day) => [
+      "GET",
+      `mindora:sales:day:${day}`,
+    ]);
+    const revenueDayCommands: (string | number)[][] = last30Days.map((day) => [
+      "GET",
+      `mindora:sales:revenue_cents:day:${day}`,
+    ]);
 
     const baseCommands: (string | number)[][] = [
       ["GET", "mindora:views:total"],
@@ -71,6 +87,9 @@ export async function POST(req: NextRequest) {
       ["ZREVRANGE", "mindora:sale_books", 0, 9, "WITHSCORES"],
       ...viewDayCommands,
       ...humanDayCommands,
+      ...checkoutDayCommands,
+      ...salesDayCommands,
+      ...revenueDayCommands,
     ];
 
     const res = await fetch(`${REDIS_URL}/pipeline`, {
@@ -101,34 +120,40 @@ export async function POST(req: NextRequest) {
     const totalRevenue = Number((revenueCents / 100).toFixed(2));
     const saleBooks = parseZRangeWithScores(data?.[14]?.result);
 
+    const n = last30Days.length;
     const viewOffset = 15;
-    const humanOffset = 15 + last30Days.length;
+    const humanOffset = viewOffset + n;
+    const checkoutOffset = humanOffset + n;
+    const salesOffset = checkoutOffset + n;
+    const revenueOffset = salesOffset + n;
 
     const viewsByDay: Record<string, number> = {};
     const humansByDay: Record<string, number> = {};
+    const checkoutsByDay: Record<string, number> = {};
+    const salesByDay: Record<string, number> = {};
+    const revenueCentsByDay: Record<string, number> = {};
 
     last30Days.forEach((day, idx) => {
       viewsByDay[day] = Number(data?.[viewOffset + idx]?.result ?? 0);
       humansByDay[day] = Number(data?.[humanOffset + idx]?.result ?? 0);
+      checkoutsByDay[day] = Number(data?.[checkoutOffset + idx]?.result ?? 0);
+      salesByDay[day] = Number(data?.[salesOffset + idx]?.result ?? 0);
+      revenueCentsByDay[day] = Number(data?.[revenueOffset + idx]?.result ?? 0);
+    });
+
+    const buildPeriod = (days: string[]) => ({
+      views: sumDays(days, viewsByDay),
+      humans: sumDays(days, humansByDay),
+      checkouts: sumDays(days, checkoutsByDay),
+      sales: sumDays(days, salesByDay),
+      revenue: Number((sumDays(days, revenueCentsByDay) / 100).toFixed(2)),
     });
 
     const periods = {
-      today: {
-        views: viewsByDay[today] ?? 0,
-        humans: humansByDay[today] ?? 0,
-      },
-      yesterday: {
-        views: viewsByDay[yesterday] ?? 0,
-        humans: humansByDay[yesterday] ?? 0,
-      },
-      sevenDays: {
-        views: last7Days.reduce((acc, d) => acc + (viewsByDay[d] ?? 0), 0),
-        humans: last7Days.reduce((acc, d) => acc + (humansByDay[d] ?? 0), 0),
-      },
-      oneMonth: {
-        views: last30Days.reduce((acc, d) => acc + (viewsByDay[d] ?? 0), 0),
-        humans: last30Days.reduce((acc, d) => acc + (humansByDay[d] ?? 0), 0),
-      },
+      today: buildPeriod([today]),
+      yesterday: buildPeriod([yesterday]),
+      sevenDays: buildPeriod(last7Days),
+      oneMonth: buildPeriod(last30Days),
     };
 
     return NextResponse.json({
