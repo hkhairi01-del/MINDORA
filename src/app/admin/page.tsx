@@ -496,8 +496,8 @@ export default function AdminPage() {
       category: book.category,
       pagesCount: book.pagesCount,
       description: book.description,
-      highlights: b.highlights ?? [],
-      keywords: b.keywords ?? [],
+      highlights: book.highlights ?? [],
+      keywords: book.keywords ?? [],
       hasCover: Boolean(book.coverImage),
       previewsLength: book.previewPages?.length ?? 0,
     });
