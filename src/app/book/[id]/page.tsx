@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BOOKS } from "@/data/books";
-import BookDetail from "@/components/BookDetail";
+import Book3D from "@/components/Book3D";
 
 const SITE = "https://mindora.premium-product.com";
 
@@ -63,7 +63,7 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <BookDetail book={book} />
+      <Book3D book={book} />
     </>
   );
 }
