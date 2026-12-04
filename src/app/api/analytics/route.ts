@@ -15,6 +15,16 @@ function parseZRangeWithScores(arr: unknown): { name: string; count: number }[] 
   return out;
 }
 
+function getLastNDays(daysCount: number): string[] {
+  const out: string[] = [];
+  const now = Date.now();
+  for (let i = 0; i < daysCount; i++) {
+    const d = new Date(now - i * 86400000);
+    out.push(d.toISOString().slice(0, 10));
+  }
+  return out;
+}
+
 export async function POST(req: NextRequest) {
   try {
     const { password } = await req.json();
@@ -29,33 +39,51 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const today = new Date().toISOString().slice(0, 10);
+    const last30Days = getLastNDays(30);
+    const today = last30Days[0];
+    const yesterday = last30Days[1];
+    const last7Days = last30Days.slice(0, 7);
+
+    const viewDayCommands: (string | number)[][] = last30Days.map((day) => [
+      "GET",
+      `mindora:views:day:${day}`,
+    ]);
+    const humanDayCommands: (string | number)[][] = last30Days.map((day) => [
+      "GET",
+      `mindora:humans:day:${day}`,
+    ]);
+
+    const baseCommands: (string | number)[][] = [
+      ["GET", "mindora:views:total"],
+      ["GET", `mindora:views:day:${today}`],
+      ["ZREVRANGE", "mindora:countries", 0, 9, "WITHSCORES"],
+      ["ZREVRANGE", "mindora:books", 0, 9, "WITHSCORES"],
+      ["ZREVRANGE", "mindora:pages", 0, 9, "WITHSCORES"],
+      ["GET", "mindora:checkouts:total"],
+      ["ZREVRANGE", "mindora:checkout_books", 0, 9, "WITHSCORES"],
+      ["GET", "mindora:humans:total"],
+      ["GET", "mindora:bots:total"],
+      ["ZREVRANGE", "mindora:human_books", 0, 9, "WITHSCORES"],
+      ["ZREVRANGE", "mindora:sources", 0, 9, "WITHSCORES"],
+      ["ZREVRANGE", "mindora:human_sources", 0, 9, "WITHSCORES"],
+      ["GET", "mindora:sales:total"],
+      ["GET", "mindora:sales:revenue_cents"],
+      ["ZREVRANGE", "mindora:sale_books", 0, 9, "WITHSCORES"],
+      ...viewDayCommands,
+      ...humanDayCommands,
+    ];
+
     const res = await fetch(`${REDIS_URL}/pipeline`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${REDIS_TOKEN}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify([
-        ["GET", "mindora:views:total"],
-        ["GET", `mindora:views:day:${today}`],
-        ["ZREVRANGE", "mindora:countries", 0, 9, "WITHSCORES"],
-        ["ZREVRANGE", "mindora:books", 0, 9, "WITHSCORES"],
-        ["ZREVRANGE", "mindora:pages", 0, 9, "WITHSCORES"],
-        ["GET", "mindora:checkouts:total"],
-        ["ZREVRANGE", "mindora:checkout_books", 0, 9, "WITHSCORES"],
-        ["GET", "mindora:humans:total"],
-        ["GET", "mindora:bots:total"],
-        ["ZREVRANGE", "mindora:human_books", 0, 9, "WITHSCORES"],
-        ["ZREVRANGE", "mindora:sources", 0, 9, "WITHSCORES"],
-        ["ZREVRANGE", "mindora:human_sources", 0, 9, "WITHSCORES"],
-        ["GET", "mindora:sales:total"],
-        ["GET", "mindora:sales:revenue_cents"],
-        ["ZREVRANGE", "mindora:sale_books", 0, 9, "WITHSCORES"],
-      ]),
+      body: JSON.stringify(baseCommands),
     });
 
     const data = await res.json();
+
     const totalViews = Number(data?.[0]?.result ?? 0);
     const todayViews = Number(data?.[1]?.result ?? 0);
     const countries = parseZRangeWithScores(data?.[2]?.result);
@@ -73,6 +101,36 @@ export async function POST(req: NextRequest) {
     const totalRevenue = Number((revenueCents / 100).toFixed(2));
     const saleBooks = parseZRangeWithScores(data?.[14]?.result);
 
+    const viewOffset = 15;
+    const humanOffset = 15 + last30Days.length;
+
+    const viewsByDay: Record<string, number> = {};
+    const humansByDay: Record<string, number> = {};
+
+    last30Days.forEach((day, idx) => {
+      viewsByDay[day] = Number(data?.[viewOffset + idx]?.result ?? 0);
+      humansByDay[day] = Number(data?.[humanOffset + idx]?.result ?? 0);
+    });
+
+    const periods = {
+      today: {
+        views: viewsByDay[today] ?? 0,
+        humans: humansByDay[today] ?? 0,
+      },
+      yesterday: {
+        views: viewsByDay[yesterday] ?? 0,
+        humans: humansByDay[yesterday] ?? 0,
+      },
+      sevenDays: {
+        views: last7Days.reduce((acc, d) => acc + (viewsByDay[d] ?? 0), 0),
+        humans: last7Days.reduce((acc, d) => acc + (humansByDay[d] ?? 0), 0),
+      },
+      oneMonth: {
+        views: last30Days.reduce((acc, d) => acc + (viewsByDay[d] ?? 0), 0),
+        humans: last30Days.reduce((acc, d) => acc + (humansByDay[d] ?? 0), 0),
+      },
+    };
+
     return NextResponse.json({
       totalViews,
       todayViews,
@@ -89,6 +147,7 @@ export async function POST(req: NextRequest) {
       totalSales,
       totalRevenue,
       saleBooks,
+      periods,
     });
   } catch (err: unknown) {
     return NextResponse.json(
