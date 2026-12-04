@@ -42,10 +42,15 @@ async function recordSaleInRedis(params: {
 }) {
   if (!REDIS_URL || !REDIS_TOKEN) return;
 
-  const commands: (string | number)[][] = [["INCR", "mindora:sales:total"]];
+  const today = new Date().toISOString().slice(0, 10);
+  const commands: (string | number)[][] = [
+    ["INCR", "mindora:sales:total"],
+    ["INCR", `mindora:sales:day:${today}`],
+  ];
 
   if (params.amountCents > 0) {
     commands.push(["INCRBY", "mindora:sales:revenue_cents", params.amountCents]);
+    commands.push(["INCRBY", `mindora:sales:revenue_cents:day:${today}`, params.amountCents]);
   }
 
   for (const it of params.items) {
@@ -133,7 +138,10 @@ export async function POST(req: Request) {
         try {
           const json = JSON.parse(rawItems);
           if (Array.isArray(json)) {
-            parsedItems = json.map((x) => ({ id: String(x.id), qty: Math.max(1, Number(x.qty) || 1) }));
+            parsedItems = json.map((x) => ({
+              id: String(x.id),
+              qty: Math.max(1, Number(x.qty) || 1),
+            }));
           }
         } catch {
           parsedItems = rawItems
@@ -197,6 +205,9 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ received: true });
   } catch (err: unknown) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Webhook error" }, { status: 400 });
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Webhook error" },
+      { status: 400 }
+    );
   }
 }
