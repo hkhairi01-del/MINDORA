@@ -47,6 +47,8 @@ export async function POST(req: NextRequest) {
         ["GET", "mindora:humans:total"],
         ["GET", "mindora:bots:total"],
         ["ZREVRANGE", "mindora:human_books", 0, 9, "WITHSCORES"],
+        ["ZREVRANGE", "mindora:sources", 0, 9, "WITHSCORES"],
+        ["ZREVRANGE", "mindora:human_sources", 0, 9, "WITHSCORES"],
       ]),
     });
 
@@ -61,6 +63,8 @@ export async function POST(req: NextRequest) {
     const humanViews = Number(data?.[7]?.result ?? 0);
     const suspectedBots = Number(data?.[8]?.result ?? 0);
     const humanBooks = parseZRangeWithScores(data?.[9]?.result);
+    const sources = parseZRangeWithScores(data?.[10]?.result);
+    const humanSources = parseZRangeWithScores(data?.[11]?.result);
 
     return NextResponse.json({
       totalViews,
@@ -73,6 +77,8 @@ export async function POST(req: NextRequest) {
       humanViews,
       suspectedBots,
       humanBooks,
+      sources,
+      humanSources,
     });
   } catch (err: unknown) {
     return NextResponse.json(
