@@ -2,6 +2,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { Fraunces, Instrument_Sans } from "next/font/google";
 import { BOOKS } from "@/data/books";
+import PageTracker from "@/components/PageTracker";
 
 const display = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" });
 const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument" });
@@ -98,6 +99,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(catalogJsonLd) }}
         />
+        <PageTracker />
         {children}
       </body>
     </html>
