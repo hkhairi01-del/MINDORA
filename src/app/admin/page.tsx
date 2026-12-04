@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { BOOKS, type Book } from "@/data/books";
 
 const DEFAULT_CATEGORIES = ["Coloring", "Puzzles", "Activities", "Reading", "Cooking"];
-const inp = "w-full min-w-0 rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm outline-none focus:border-gold";
+const inp =
+  "w-full min-w-0 rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm outline-none focus:border-gold";
 
 type SeoCheck = {
   label: string;
@@ -19,6 +20,14 @@ type SeoReport = {
   keywords: string[];
   pinTitle: string;
   pinDescription: string;
+};
+
+type PeriodStats = {
+  views: number;
+  humans: number;
+  checkouts: number;
+  sales: number;
+  revenue: number;
 };
 
 type AnalyticsData = {
@@ -38,10 +47,10 @@ type AnalyticsData = {
   totalRevenue?: number;
   saleBooks?: { name: string; count: number }[];
   periods?: {
-    today: { views: number; humans: number };
-    yesterday: { views: number; humans: number };
-    sevenDays: { views: number; humans: number };
-    oneMonth: { views: number; humans: number };
+    today: Partial<PeriodStats>;
+    yesterday: Partial<PeriodStats>;
+    sevenDays: Partial<PeriodStats>;
+    oneMonth: Partial<PeriodStats>;
   };
 };
 
@@ -127,7 +136,8 @@ function buildSmartKeywords(params: {
   existingKeywords: string[];
 }): string[] {
   const catKey =
-    DEFAULT_CATEGORIES.find((c) => c.toLowerCase() === params.category.trim().toLowerCase()) ?? "Activities";
+    DEFAULT_CATEGORIES.find((c) => c.toLowerCase() === params.category.trim().toLowerCase()) ??
+    "Activities";
   const bank = CATEGORY_US_BANK[catKey] ?? CATEGORY_US_BANK.Activities;
   const topicPhrases = extractTopicPhrases(params.title, params.subtitle, params.category);
   const audiencePhrase = /kid|child|ages?\s*\d|preschool|kindergarten/i.test(
@@ -508,7 +518,8 @@ export default function AdminPage() {
         : `Printable ${book.category} PDF Book — US Letter (8.5" x 11") Instant Download`;
 
     const nextDesc =
-      book.description?.trim().length >= 110 && /pdf|8\.5|11|letter|print|download/i.test(book.description)
+      book.description?.trim().length >= 110 &&
+      /pdf|8\.5|11|letter|print|download/i.test(book.description)
         ? book.description.trim()
         : `${
             book.description?.trim() ? `${book.description.trim()} ` : ""
@@ -571,7 +582,12 @@ export default function AdminPage() {
   const handleTitleChange = (val: string) => {
     setTitle(val);
     if (!editingId && !id) {
-      setId(val.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""));
+      setId(
+        val
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+      );
     }
   };
 
@@ -652,7 +668,9 @@ export default function AdminPage() {
     try {
       const coverBase64 = coverFile ? await compressImage(coverFile) : undefined;
       const previewsBase64 =
-        previewFiles.length > 0 ? await Promise.all(previewFiles.map((f) => compressImage(f))) : undefined;
+        previewFiles.length > 0
+          ? await Promise.all(previewFiles.map((f) => compressImage(f)))
+          : undefined;
       const backCoverBase64 = backCoverFile ? await compressImage(backCoverFile) : undefined;
       const hl = highlights.split("\n").map((s) => s.trim()).filter(Boolean);
       const kw = keywords.split(",").map((s) => s.trim()).filter(Boolean);
@@ -733,11 +751,30 @@ export default function AdminPage() {
     return map;
   }, [analytics?.humanSources]);
 
-  const activePeriodStats = useMemo(() => {
-    if (!analytics) return { views: 0, humans: 0 };
-    if (analytics.periods?.[period]) return analytics.periods[period];
-    if (period === "today") return { views: analytics.todayViews ?? 0, humans: analytics.humanViews ?? 0 };
-    return { views: 0, humans: 0 };
+  const activePeriodStats = useMemo<PeriodStats>(() => {
+    if (!analytics) {
+      return { views: 0, humans: 0, checkouts: 0, sales: 0, revenue: 0 };
+    }
+    const raw = analytics.periods?.[period];
+    if (raw) {
+      return {
+        views: Number(raw.views ?? 0),
+        humans: Number(raw.humans ?? 0),
+        checkouts: Number(raw.checkouts ?? 0),
+        sales: Number(raw.sales ?? 0),
+        revenue: Number(raw.revenue ?? 0),
+      };
+    }
+    if (period === "today") {
+      return {
+        views: Number(analytics.todayViews ?? 0),
+        humans: Number(analytics.humanViews ?? 0),
+        checkouts: Number(analytics.totalCheckouts ?? 0),
+        sales: Number(analytics.totalSales ?? 0),
+        revenue: Number(analytics.totalRevenue ?? 0),
+      };
+    }
+    return { views: 0, humans: 0, checkouts: 0, sales: 0, revenue: 0 };
   }, [analytics, period]);
 
   return (
@@ -750,7 +787,11 @@ export default function AdminPage() {
           </p>
         </div>
         {editingId && (
-          <button type="button" onClick={resetForm} className="shrink-0 rounded-full border border-ink/20 px-3 py-1.5 text-xs">
+          <button
+            type="button"
+            onClick={resetForm}
+            className="shrink-0 rounded-full border border-ink/20 px-3 py-1.5 text-xs"
+          >
             Cancel Edit
           </button>
         )}
@@ -813,11 +854,19 @@ export default function AdminPage() {
       </div>
 
       {msg && (
-        <div className={`mt-4 rounded-2xl p-3 text-sm ${msg.ok ? "bg-green-50 text-green-900" : "bg-red-50 text-red-900"}`}>
+        <div
+          className={`mt-4 rounded-2xl p-3 text-sm ${
+            msg.ok ? "bg-green-50 text-green-900" : "bg-red-50 text-red-900"
+          }`}
+        >
           <p className="font-medium">{msg.text}</p>
           {msg.link && (
             <div className="mt-2 flex items-center gap-2">
-              <input readOnly value={msg.link} className="w-full min-w-0 rounded-lg border bg-white px-2 py-1 text-xs" />
+              <input
+                readOnly
+                value={msg.link}
+                className="w-full min-w-0 rounded-lg border bg-white px-2 py-1 text-xs"
+              />
               <button
                 type="button"
                 onClick={() => navigator.clipboard.writeText(msg.link!)}
@@ -962,7 +1011,9 @@ export default function AdminPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold">Highlights (ikhtiyari — kol point f ster)</label>
+            <label className="mb-1 block text-xs font-semibold">
+              Highlights (ikhtiyari — kol point f ster)
+            </label>
             <textarea
               rows={3}
               className={inp}
@@ -973,7 +1024,9 @@ export default function AdminPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold">SEO Keywords / Tags (ferreqhom b fasila ,)</label>
+            <label className="mb-1 block text-xs font-semibold">
+              SEO Keywords / Tags (ferreqhom b fasila ,)
+            </label>
             <textarea
               rows={2}
               className={inp}
@@ -1036,7 +1089,9 @@ export default function AdminPage() {
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="font-display text-xl">Strict SEO Score (US)</h2>
-              <p className="text-xs text-ink/60">100% requires strong copy, 7+ US keywords, format & slug</p>
+              <p className="text-xs text-ink/60">
+                100% requires strong copy, 7+ US keywords, format & slug
+              </p>
             </div>
             <span className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-bold ${scoreBadge}`}>
               {liveSeo.score}%
@@ -1046,7 +1101,11 @@ export default function AdminPage() {
           <div className="h-2.5 w-full overflow-hidden rounded-full bg-ink/10">
             <div
               className={`h-full transition-all duration-300 ${
-                liveSeo.score >= 90 ? "bg-emerald-600" : liveSeo.score >= 70 ? "bg-amber-500" : "bg-red-600"
+                liveSeo.score >= 90
+                  ? "bg-emerald-600"
+                  : liveSeo.score >= 70
+                  ? "bg-amber-500"
+                  : "bg-red-600"
               }`}
               style={{ width: `${liveSeo.score}%` }}
             />
@@ -1138,7 +1197,13 @@ export default function AdminPage() {
                   <p className="truncate text-sm font-semibold">{book.title}</p>
                   <p className="truncate text-xs text-ink/60">
                     ${book.price} · {book.pagesCount}p · {book.category} ·{" "}
-                    <span className={report.score >= 90 ? "font-semibold text-emerald-700" : "font-semibold text-amber-700"}>
+                    <span
+                      className={
+                        report.score >= 90
+                          ? "font-semibold text-emerald-700"
+                          : "font-semibold text-amber-700"
+                      }
+                    >
                       {report.score}%
                     </span>
                   </p>
@@ -1197,7 +1262,8 @@ export default function AdminPage() {
 
           {!analytics ? (
             <p className="rounded-2xl bg-white/80 p-4 text-xs text-ink/70">
-              Kteb Admin Password lfoq w wrrek 3la <strong>Refresh</strong> bach t-chouf z-ziyarat, d-dowal, w l-ktoba li t-chafo.
+              Kteb Admin Password lfoq w wrrek 3la <strong>Refresh</strong> bach t-chouf z-ziyarat,
+              d-dowal, w l-ktoba li t-chafo.
             </p>
           ) : (
             <>
@@ -1262,37 +1328,39 @@ export default function AdminPage() {
                   <p className="mt-1 font-display text-xl font-bold">{analytics.totalViews}</p>
                 </div>
                 <div className="min-w-0 rounded-2xl bg-white/90 p-3">
-                  <p className="truncate text-[11px] text-ink/60">Today Views</p>
-                  <p className="mt-1 font-display text-xl font-bold text-emerald-700">{analytics.todayViews}</p>
+                  <p className="truncate text-[11px] text-ink/60">Period Views</p>
+                  <p className="mt-1 font-display text-xl font-bold text-emerald-700">
+                    {activePeriodStats.views}
+                  </p>
                 </div>
                 <div className="min-w-0 rounded-2xl bg-white/90 p-3">
-                  <p className="truncate text-[11px] text-ink/60">Checkouts</p>
+                  <p className="truncate text-[11px] text-ink/60">Period Checkouts</p>
                   <p className="mt-1 font-display text-xl font-bold text-amber-700">
-                    {analytics.totalCheckouts ?? 0}
+                    {activePeriodStats.checkouts}
                   </p>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="min-w-0 rounded-2xl bg-white/90 p-3.5">
-                  <p className="truncate text-[11px] text-ink/60">Confirmed Sales</p>
+                  <p className="truncate text-[11px] text-ink/60">Period Sales</p>
                   <p className="mt-1 font-display text-xl font-bold text-emerald-700">
-                    {analytics.totalSales ?? 0}
+                    {activePeriodStats.sales}
                   </p>
                 </div>
                 <div className="min-w-0 rounded-2xl bg-white/90 p-3.5">
-                  <p className="truncate text-[11px] text-ink/60">Revenue ($)</p>
+                  <p className="truncate text-[11px] text-ink/60">Period Revenue ($)</p>
                   <p className="mt-1 font-display text-xl font-bold text-ink">
-                    ${(analytics.totalRevenue ?? 0).toFixed(2)}
+                    ${activePeriodStats.revenue.toFixed(2)}
                   </p>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="min-w-0 rounded-2xl bg-white/90 p-3.5">
-                  <p className="truncate text-[11px] text-ink/60">Human Engaged</p>
+                  <p className="truncate text-[11px] text-ink/60">Period Human Engaged</p>
                   <p className="mt-1 font-display text-xl font-bold text-emerald-700">
-                    {analytics.humanViews ?? 0}
+                    {activePeriodStats.humans}
                   </p>
                 </div>
                 <div className="min-w-0 rounded-2xl bg-white/90 p-3.5">
@@ -1312,12 +1380,17 @@ export default function AdminPage() {
                     {analytics.sources.map((s) => {
                       const engagedCount = humanSourceMap.get(s.name) ?? 0;
                       return (
-                        <div key={s.name} className="flex items-center justify-between border-b border-ink/5 pb-1 last:border-0">
+                        <div
+                          key={s.name}
+                          className="flex items-center justify-between border-b border-ink/5 pb-1 last:border-0"
+                        >
                           <span className="font-medium">{s.name}</span>
                           <span className="shrink-0 font-bold">
                             {s.count} visits
                             {engagedCount > 0 && (
-                              <span className="ml-1.5 text-emerald-700">({engagedCount} human)</span>
+                              <span className="ml-1.5 text-emerald-700">
+                                ({engagedCount} human)
+                              </span>
                             )}
                           </span>
                         </div>
@@ -1334,7 +1407,10 @@ export default function AdminPage() {
                 ) : (
                   <div className="space-y-1.5">
                     {analytics.countries.map((c) => (
-                      <div key={c.name} className="flex items-center justify-between border-b border-ink/5 pb-1 last:border-0">
+                      <div
+                        key={c.name}
+                        className="flex items-center justify-between border-b border-ink/5 pb-1 last:border-0"
+                      >
                         <span className="font-medium">{c.name}</span>
                         <span className="font-bold">{c.count}</span>
                       </div>
@@ -1352,9 +1428,16 @@ export default function AdminPage() {
                     {analytics.humanBooks.map((b) => {
                       const found = booksList.find((item) => item.id === b.name);
                       return (
-                        <div key={b.name} className="flex items-center justify-between border-b border-ink/5 pb-1 last:border-0">
-                          <span className="truncate pr-2 font-medium">{found ? found.title : b.name}</span>
-                          <span className="shrink-0 font-bold text-emerald-700">{b.count} engaged</span>
+                        <div
+                          key={b.name}
+                          className="flex items-center justify-between border-b border-ink/5 pb-1 last:border-0"
+                        >
+                          <span className="truncate pr-2 font-medium">
+                            {found ? found.title : b.name}
+                          </span>
+                          <span className="shrink-0 font-bold text-emerald-700">
+                            {b.count} engaged
+                          </span>
                         </div>
                       );
                     })}
@@ -1371,8 +1454,13 @@ export default function AdminPage() {
                     {analytics.books.map((b) => {
                       const found = booksList.find((item) => item.id === b.name);
                       return (
-                        <div key={b.name} className="flex items-center justify-between border-b border-ink/5 pb-1 last:border-0">
-                          <span className="truncate pr-2 font-medium">{found ? found.title : b.name}</span>
+                        <div
+                          key={b.name}
+                          className="flex items-center justify-between border-b border-ink/5 pb-1 last:border-0"
+                        >
+                          <span className="truncate pr-2 font-medium">
+                            {found ? found.title : b.name}
+                          </span>
                           <span className="shrink-0 font-bold">{b.count} views</span>
                         </div>
                       );
@@ -1390,8 +1478,13 @@ export default function AdminPage() {
                     {analytics.checkoutBooks.map((b) => {
                       const found = booksList.find((item) => item.id === b.name);
                       return (
-                        <div key={b.name} className="flex items-center justify-between border-b border-ink/5 pb-1 last:border-0">
-                          <span className="truncate pr-2 font-medium">{found ? found.title : b.name}</span>
+                        <div
+                          key={b.name}
+                          className="flex items-center justify-between border-b border-ink/5 pb-1 last:border-0"
+                        >
+                          <span className="truncate pr-2 font-medium">
+                            {found ? found.title : b.name}
+                          </span>
                           <span className="shrink-0 font-bold">{b.count} clicks</span>
                         </div>
                       );
@@ -1407,9 +1500,16 @@ export default function AdminPage() {
                     {analytics.saleBooks.map((b) => {
                       const found = booksList.find((item) => item.id === b.name);
                       return (
-                        <div key={b.name} className="flex items-center justify-between border-b border-ink/5 pb-1 last:border-0">
-                          <span className="truncate pr-2 font-medium">{found ? found.title : b.name}</span>
-                          <span className="shrink-0 font-bold text-emerald-700">{b.count} sold</span>
+                        <div
+                          key={b.name}
+                          className="flex items-center justify-between border-b border-ink/5 pb-1 last:border-0"
+                        >
+                          <span className="truncate pr-2 font-medium">
+                            {found ? found.title : b.name}
+                          </span>
+                          <span className="shrink-0 font-bold text-emerald-700">
+                            {b.count} sold
+                          </span>
                         </div>
                       );
                     })}
