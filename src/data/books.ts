@@ -42,9 +42,9 @@ export const BOOKS: Book[] = [
       "/books/midnight-clock/page-3.jpg",
       "/books/midnight-clock/page-4.jpg",
     ],
-    description: "Follow our young detective and his starry-eyed orange cat through a snowy New Year's Eve adventure! Blends a funny mystery story with crisp, kid-friendly coloring pages.",
-    highlights: ["24 story & coloring pages","Printable 8.5\" x 11\" PDF","Print unlimited copies"],
-    keywords: ["new years eve story book for kids","printable kids mystery coloring book","funny bedtime story pdf","kids winter holiday coloring pages","printable story and coloring book pdf","detective story for children","instant download kids book"],
+    description: "Follow our young detective and his starry-eyed orange cat through a snowy New Year's Eve adventure! Blends a funny mystery story with crisp, kid-friendly coloring pages. Includes 24 printable pages formatted for US Letter (8.5\" x 11\"). Instant PDF download — print unlimited copies at home or use on your iPad.",
+    highlights: ["24 story & coloring pages","Printable 8.5\" x 11\" PDF","Print unlimited copies","24 printable pages"],
+    keywords: ["new years eve story book for kids","printable kids mystery coloring book","funny bedtime story pdf","kids winter holiday coloring pages","printable story and coloring book pdf","detective story for children","instant download kids book","new years eve printable book","kids mystery puzzle pdf"],
   },
   {
     id: "nostalgia-coloring",
