@@ -189,9 +189,9 @@ export const BOOKS: Book[] = [
       "/books/the-focused-mind-2/page-3.jpg",
       "/books/the-focused-mind-2/page-4.jpg",
     ],
-    description: "Go beyond basic productivity and master the deeper levels of focus. The Focused Mind 2 is a comprehensive 361-page sequel covering 12 advanced chapters—from staying through cognitive difficulty and clearing mental noise to managing mental energy, building emotional mastery, developing self-trust, and achieving sustainable ambition without burning out.",
-    highlights: ["361 pages across 12 advanced chapters","Frameworks for deep work, clarity, resilience & decisions","Includes action plans, protocols & weekly reviews"],
-    keywords: ["deep work mastery ebook pdf","mental clarity and resilience book","cognitive focus workbook","overcoming burnout productivity guide","better decision making ebook","emotional mastery self help pdf","advanced focus protocols book"],
+    description: "Go beyond basic productivity and master the deeper levels of focus. The Focused Mind 2 is a comprehensive 361-page sequel covering 12 advanced chapters—from staying through cognitive difficulty and clearing mental noise to managing mental energy, building emotional mastery, developing self-trust, and achieving sustainable ambition without burning out. Includes 361 printable pages formatted for US Letter (8.5\" x 11\"). Instant PDF download — print unlimited copies at home or use on your iPad.",
+    highlights: ["361 pages across 12 advanced chapters","Frameworks for deep work, clarity, resilience & decisions","Includes action plans, protocols & weekly reviews","361 printable pages"],
+    keywords: ["deep work mastery ebook pdf","mental clarity and resilience book","cognitive focus workbook","overcoming burnout productivity guide","better decision making ebook","emotional mastery self help pdf","advanced focus protocols book","deep focus and habits pdf","reading printable pdf 8.5 x 11"],
   },
   {
     id: "i-can-do-it",
