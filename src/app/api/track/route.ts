@@ -18,12 +18,23 @@ async function redisPipeline(commands: (string | number)[][]) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
+    const event = typeof body.event === "string" ? body.event : "pageview";
     const path = typeof body.path === "string" ? body.path.slice(0, 120) : "/";
     const bookId = typeof body.bookId === "string" ? body.bookId.slice(0, 80) : "";
 
-    // تجاهل زيارات لوحة التحكم
     if (path.startsWith("/admin")) {
       return NextResponse.json({ ok: true, skipped: true });
+    }
+
+    if (event === "checkout_click") {
+      const commands: (string | number)[][] = [
+        ["INCR", "mindora:checkouts:total"],
+      ];
+      if (bookId) {
+        commands.push(["ZINCRBY", "mindora:checkout_books", 1, bookId]);
+      }
+      await redisPipeline(commands);
+      return NextResponse.json({ ok: true, event: "checkout_click" });
     }
 
     const rawCountry =
