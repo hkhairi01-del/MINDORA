@@ -33,6 +33,9 @@ export const metadata: Metadata = {
   description:
     "Coloring, cooking, story and puzzle books. Instant PDF download, print unlimited copies.",
   keywords: ALL_KEYWORDS,
+  other: {
+    "p:domain_verify": "f747de3b4befe2743438badb1f9fddc9",
+  },
   openGraph: {
     type: "website",
     url: SITE_URL,
