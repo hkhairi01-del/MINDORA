@@ -105,9 +105,9 @@ export const BOOKS: Book[] = [
       "/books/screen-free-quest/page-3.jpg",
       "/books/screen-free-quest/page-4.jpg",
     ],
-    description: "No screens, all fun! Includes a 14-Day Quest Map, indoor scavenger hunts, pancake mazes, color-by-code dragons, spot-the-difference, and an Official Hero Certificate.",
-    highlights: ["19 screen-free quest pages","Mazes, crafts & scavenger hunts","Includes printable hero certificate"],
-    keywords: ["screen free activities for kids pdf","printable kids activity bundle","indoor scavenger hunt printable","kids mazes and crafts pdf","14 day adventure quest for kids","homeschool screen free printables","boredom busters for kids pdf"],
+    description: "No screens, all fun! Includes a 14-Day Quest Map, indoor scavenger hunts, pancake mazes, color-by-code dragons, spot-the-difference, and an Official Hero Certificate. Includes 19 printable pages formatted for US Letter (8.5\" x 11\"). Instant PDF download — print unlimited copies at home or use on your iPad.",
+    highlights: ["19 screen-free quest pages","Mazes, crafts & scavenger hunts","Includes printable hero certificate","19 printable pages"],
+    keywords: ["screen free activities for kids pdf","printable kids activity bundle","indoor scavenger hunt printable","kids mazes and crafts pdf","14 day adventure quest for kids","homeschool screen free printables","boredom busters for kids pdf","screen free activities pdf","activities printable pdf 8.5 x 11"],
   },
   {
     id: "alphabet-adventure",
