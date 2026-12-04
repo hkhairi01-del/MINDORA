@@ -27,6 +27,11 @@ type AnalyticsData = {
   countries: { name: string; count: number }[];
   books: { name: string; count: number }[];
   pages: { name: string; count: number }[];
+  totalCheckouts?: number;
+  checkoutBooks?: { name: string; count: number }[];
+  humanViews?: number;
+  suspectedBots?: number;
+  humanBooks?: { name: string; count: number }[];
 };
 
 const CATEGORY_US_BANK: Record<string, string[]> = {
@@ -143,6 +148,10 @@ function buildSmartKeywords(params: {
   return out;
 }
 
+function subtitleOkCheck(subtitle: string): boolean {
+  return subtitle.length >= 20 && subtitle.length <= 140;
+}
+
 function evaluateStrictSeo(params: {
   id: string;
   title: string;
@@ -172,7 +181,7 @@ function evaluateStrictSeo(params: {
   const checks: SeoCheck[] = [];
 
   const titleOk = title.length >= 15 && title.length <= 95;
-  const subtitleOk = subtitle.length >= 20 && subtitle.length <= 140;
+  const subtitleOk = subtitle.length >= 20 && subtitleOkCheck(subtitle);
   const titlePts = (titleOk ? 10 : 0) + (subtitleOk ? 10 : 0);
   checks.push({
     label: "Title & Subtitle",
@@ -1167,14 +1176,35 @@ export default function AdminPage() {
             </p>
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-2xl bg-white/90 p-4">
-                  <p className="text-xs text-ink/60">Total Pageviews</p>
-                  <p className="mt-1 font-display text-2xl font-bold">{analytics.totalViews}</p>
+              <div className="grid grid-cols-3 gap-2.5">
+                <div className="rounded-2xl bg-white/90 p-3.5">
+                  <p className="text-[11px] text-ink/60">Total Views</p>
+                  <p className="mt-1 font-display text-xl font-bold">{analytics.totalViews}</p>
                 </div>
-                <div className="rounded-2xl bg-white/90 p-4">
-                  <p className="text-xs text-ink/60">Today Views</p>
-                  <p className="mt-1 font-display text-2xl font-bold text-emerald-700">{analytics.todayViews}</p>
+                <div className="rounded-2xl bg-white/90 p-3.5">
+                  <p className="text-[11px] text-ink/60">Today Views</p>
+                  <p className="mt-1 font-display text-xl font-bold text-emerald-700">{analytics.todayViews}</p>
+                </div>
+                <div className="rounded-2xl bg-white/90 p-3.5">
+                  <p className="text-[11px] text-ink/60">Checkouts</p>
+                  <p className="mt-1 font-display text-xl font-bold text-amber-700">
+                    {analytics.totalCheckouts ?? 0}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="rounded-2xl bg-white/90 p-3.5">
+                  <p className="text-[11px] text-ink/60">Human Engaged</p>
+                  <p className="mt-1 font-display text-xl font-bold text-emerald-700">
+                    {analytics.humanViews ?? 0}
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-white/90 p-3.5">
+                  <p className="text-[11px] text-ink/60">Suspected Bots</p>
+                  <p className="mt-1 font-display text-xl font-bold text-red-700">
+                    {analytics.suspectedBots ?? 0}
+                  </p>
                 </div>
               </div>
 
@@ -1195,7 +1225,26 @@ export default function AdminPage() {
               </div>
 
               <div className="rounded-2xl bg-white/90 p-4 text-xs">
-                <p className="mb-2 font-semibold">Most Viewed Books</p>
+                <p className="mb-2 font-semibold">Human Engaged Books</p>
+                {!analytics.humanBooks || analytics.humanBooks.length === 0 ? (
+                  <p className="text-ink/50">No engaged book views yet.</p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {analytics.humanBooks.map((b) => {
+                      const found = booksList.find((item) => item.id === b.name);
+                      return (
+                        <div key={b.name} className="flex items-center justify-between border-b border-ink/5 pb-1 last:border-0">
+                          <span className="truncate pr-2 font-medium">{found ? found.title : b.name}</span>
+                          <span className="shrink-0 font-bold text-emerald-700">{b.count} engaged</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="rounded-2xl bg-white/90 p-4 text-xs">
+                <p className="mb-2 font-semibold">Most Viewed Books (All)</p>
                 {analytics.books.length === 0 ? (
                   <p className="text-ink/50">No book views yet.</p>
                 ) : (
@@ -1206,6 +1255,25 @@ export default function AdminPage() {
                         <div key={b.name} className="flex items-center justify-between border-b border-ink/5 pb-1 last:border-0">
                           <span className="truncate pr-2 font-medium">{found ? found.title : b.name}</span>
                           <span className="shrink-0 font-bold">{b.count} views</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="rounded-2xl bg-white/90 p-4 text-xs">
+                <p className="mb-2 font-semibold">Top Checkout Books</p>
+                {!analytics.checkoutBooks || analytics.checkoutBooks.length === 0 ? (
+                  <p className="text-ink/50">No checkout clicks yet.</p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {analytics.checkoutBooks.map((b) => {
+                      const found = booksList.find((item) => item.id === b.name);
+                      return (
+                        <div key={b.name} className="flex items-center justify-between border-b border-ink/5 pb-1 last:border-0">
+                          <span className="truncate pr-2 font-medium">{found ? found.title : b.name}</span>
+                          <span className="shrink-0 font-bold">{b.count} clicks</span>
                         </div>
                       );
                     })}
