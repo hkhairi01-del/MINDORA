@@ -38,6 +38,8 @@ export async function POST(req: NextRequest) {
     const event = typeof body.event === "string" ? body.event : "pageview";
     const path = typeof body.path === "string" ? body.path.slice(0, 120) : "/";
     const bookId = typeof body.bookId === "string" ? body.bookId.slice(0, 80) : "";
+    const rawSource = typeof body.source === "string" ? body.source.trim().slice(0, 40) : "Direct";
+    const source = rawSource || "Direct";
 
     if (path.startsWith("/admin")) {
       return NextResponse.json({ ok: true, skipped: true });
@@ -69,6 +71,9 @@ export async function POST(req: NextRequest) {
       if (bookId) {
         commands.push(["ZINCRBY", "mindora:human_books", 1, bookId]);
       }
+      if (source && source !== "Internal") {
+        commands.push(["ZINCRBY", "mindora:human_sources", 1, source]);
+      }
       await redisPipeline(commands);
       return NextResponse.json({ ok: true, event: "engaged" });
     }
@@ -91,6 +96,9 @@ export async function POST(req: NextRequest) {
       commands.push(["INCR", "mindora:bots:total"]);
     } else {
       commands.push(["ZINCRBY", "mindora:real_countries", 1, country]);
+      if (source && source !== "Internal") {
+        commands.push(["ZINCRBY", "mindora:sources", 1, source]);
+      }
     }
 
     if (bookId) {
@@ -98,7 +106,7 @@ export async function POST(req: NextRequest) {
     }
 
     await redisPipeline(commands);
-    return NextResponse.json({ ok: true, isBot });
+    return NextResponse.json({ ok: true, isBot, source });
   } catch {
     return NextResponse.json({ ok: false }, { status: 200 });
   }
