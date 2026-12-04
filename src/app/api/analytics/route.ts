@@ -49,6 +49,9 @@ export async function POST(req: NextRequest) {
         ["ZREVRANGE", "mindora:human_books", 0, 9, "WITHSCORES"],
         ["ZREVRANGE", "mindora:sources", 0, 9, "WITHSCORES"],
         ["ZREVRANGE", "mindora:human_sources", 0, 9, "WITHSCORES"],
+        ["GET", "mindora:sales:total"],
+        ["GET", "mindora:sales:revenue_cents"],
+        ["ZREVRANGE", "mindora:sale_books", 0, 9, "WITHSCORES"],
       ]),
     });
 
@@ -65,6 +68,10 @@ export async function POST(req: NextRequest) {
     const humanBooks = parseZRangeWithScores(data?.[9]?.result);
     const sources = parseZRangeWithScores(data?.[10]?.result);
     const humanSources = parseZRangeWithScores(data?.[11]?.result);
+    const totalSales = Number(data?.[12]?.result ?? 0);
+    const revenueCents = Number(data?.[13]?.result ?? 0);
+    const totalRevenue = Number((revenueCents / 100).toFixed(2));
+    const saleBooks = parseZRangeWithScores(data?.[14]?.result);
 
     return NextResponse.json({
       totalViews,
@@ -79,6 +86,9 @@ export async function POST(req: NextRequest) {
       humanBooks,
       sources,
       humanSources,
+      totalSales,
+      totalRevenue,
+      saleBooks,
     });
   } catch (err: unknown) {
     return NextResponse.json(
