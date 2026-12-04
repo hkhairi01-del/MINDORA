@@ -12,10 +12,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     ...BOOKS.map((book) => ({
-      url: `${SITE_URL}/?book=${encodeURIComponent(book.id)}`,
+      url: `${SITE_URL}/book/${encodeURIComponent(book.id)}`,
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
-      priority: 0.8,
+      priority: 0.9,
     })),
   ];
 }
