@@ -5,6 +5,262 @@ import { BOOKS, type Book } from "@/data/books";
 const DEFAULT_CATEGORIES = ["Coloring", "Puzzles", "Activities", "Reading", "Cooking"];
 const inp = "w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm outline-none focus:border-gold";
 
+type SeoCheck = {
+  label: string;
+  points: number;
+  maxPoints: number;
+  ok: boolean;
+  tip: string;
+};
+
+type SeoReport = {
+  score: number;
+  checks: SeoCheck[];
+  keywords: string[];
+  pinTitle: string;
+  pinDescription: string;
+};
+
+const CATEGORY_US_BANK: Record<string, string[]> = {
+  Coloring: [
+    "printable coloring book pdf",
+    "adult coloring pages pdf",
+    "kids coloring sheets printable",
+    "us letter coloring pages pdf",
+    "mindfulness coloring book download",
+    "instant download coloring pdf",
+    "color at home or ipad pdf",
+  ],
+  Puzzles: [
+    "printable puzzle book pdf",
+    "large print word search pdf",
+    "brain games printable pdf",
+    "activity puzzle sheets us letter",
+    "screen free puzzle book pdf",
+    "mind sharp printable puzzles",
+    "instant download puzzle pdf",
+  ],
+  Activities: [
+    "printable activity book for kids pdf",
+    "screen free kids activities printable",
+    "homeschool activity workbook pdf",
+    "us letter kids activity sheets",
+    "preschool kindergarten printable pdf",
+    "kids learning worksheets download",
+    "instant download kids activity pdf",
+  ],
+  Reading: [
+    "printable story book pdf",
+    "kids reading book pdf download",
+    "practical self improvement pdf book",
+    "us letter reading workbook pdf",
+    "instant download pdf book",
+    "home and tablet reading pdf",
+    "guided reading printable pages",
+  ],
+  Cooking: [
+    "printable recipe book pdf",
+    "meal planner and recipes pdf",
+    "kitchen printable guide pdf",
+    "us letter recipe workbook",
+    "instant download cooking pdf",
+    "home cooking printable pages",
+    "customizable recipe sheets pdf",
+  ],
+};
+
+function extractTopicPhrases(title: string, subtitle: string, category: string): string[] {
+  const text = `${title} ${subtitle}`.toLowerCase();
+  const phrases: string[] = [];
+
+  const rules: [RegExp, string][] = [
+    [/new year/i, "new years eve printable book"],
+    [/vintage|nostalgia|retro/i, "vintage printable book pdf"],
+    [/large print/i, "large print printable pdf"],
+    [/word search/i, "word search puzzle pdf"],
+    [/screen-?free|scavenger|maze/i, "screen free activities pdf"],
+    [/alphabet|abc|tracing|letter/i, "letter tracing printable pdf"],
+    [/detective|mystery|cipher|spy/i, "kids mystery puzzle pdf"],
+    [/focus|procrastination|habit|deep work|clarity/i, "deep focus and habits pdf"],
+    [/life skills|confidence|independence|responsib/i, "kids life skills printable pdf"],
+    [/ages?\s*3\s*[-–]\s*7|ages?\s*3\s*[-–]\s*6|preschool|kindergarten/i, "early learning printable pdf"],
+  ];
+
+  for (const [rx, phrase] of rules) {
+    if (rx.test(text)) phrases.push(phrase);
+  }
+
+  const catLower = (category || "activities").toLowerCase();
+  phrases.push(`${catLower} printable pdf 8.5 x 11`);
+  return phrases;
+}
+
+function buildSmartKeywords(params: {
+  title: string;
+  subtitle: string;
+  category: string;
+  pagesCount: number;
+  existingKeywords: string[];
+}): string[] {
+  const catKey =
+    DEFAULT_CATEGORIES.find((c) => c.toLowerCase() === params.category.trim().toLowerCase()) ?? "Activities";
+  const bank = CATEGORY_US_BANK[catKey] ?? CATEGORY_US_BANK.Activities;
+  const topicPhrases = extractTopicPhrases(params.title, params.subtitle, params.category);
+  const audiencePhrase = /kid|child|ages?\s*\d|preschool|kindergarten/i.test(
+    `${params.title} ${params.subtitle}`
+  )
+    ? "kids printable pdf us letter"
+    : "adult printable pdf us letter";
+
+  const combined = [
+    ...params.existingKeywords,
+    ...topicPhrases,
+    ...bank,
+    audiencePhrase,
+    `${params.pagesCount} page printable pdf download`,
+  ];
+
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of combined) {
+    const cleaned = raw.replace(/\s+/g, " ").trim();
+    const key = cleaned.toLowerCase();
+    if (!cleaned || cleaned.length < 7 || cleaned.split(/\s+/).length < 2) continue;
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(cleaned);
+    }
+    if (out.length >= 9) break;
+  }
+  return out;
+}
+
+function evaluateStrictSeo(params: {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: string;
+  pagesCount: number;
+  description: string;
+  highlights: string[];
+  keywords: string[];
+  hasCover: boolean;
+  previewsLength: number;
+}): SeoReport {
+  const title = params.title.trim();
+  const subtitle = params.subtitle.trim();
+  const category = params.category.trim() || "Activities";
+  const desc = params.description.trim();
+  const hl = params.highlights.map((h) => h.trim()).filter(Boolean);
+  const cleanKw = Array.from(
+    new Map(
+      params.keywords
+        .map((k) => k.replace(/\s+/g, " ").trim())
+        .filter((k) => k.length >= 7 && k.split(/\s+/).length >= 2)
+        .map((k) => [k.toLowerCase(), k])
+    ).values()
+  );
+
+  const checks: SeoCheck[] = [];
+
+  // 1. Title & Subtitle (20 pts)
+  const titleOk = title.length >= 15 && title.length <= 95;
+  const subtitleOk = subtitle.length >= 20 && subtitle.length <= 140;
+  const titlePts = (titleOk ? 10 : 0) + (subtitleOk ? 10 : 0);
+  checks.push({
+    label: "Title & Subtitle",
+    points: titlePts,
+    maxPoints: 20,
+    ok: titlePts === 20,
+    tip: !titleOk
+      ? "Title should be 15–95 characters and clear."
+      : "Subtitle should be 20–140 characters stating audience & format.",
+  });
+
+  // 2. Description Depth & Format Intent (25 pts)
+  const descLenOk = desc.length >= 110;
+  const hasLetterOrPdf = /pdf|8\.5|11|letter|print|download/i.test(`${desc} ${subtitle}`);
+  const descPts = (descLenOk ? 15 : desc.length >= 60 ? 8 : 0) + (hasLetterOrPdf ? 10 : 0);
+  checks.push({
+    label: "Description & Format Intent",
+    points: descPts,
+    maxPoints: 25,
+    ok: descPts === 25,
+    tip: !descLenOk
+      ? "Write at least 110 characters describing what is inside and who it helps."
+      : "Mention US Letter (8.5\" x 11\"), printable PDF, or instant download.",
+  });
+
+  // 3. US Keywords Quality & Count (25 pts)
+  const kwCountOk = cleanKw.length >= 7;
+  const kwNoDupes = params.keywords.filter(Boolean).length === cleanKw.length;
+  const kwPts = (kwCountOk ? 15 : cleanKw.length >= 4 ? 8 : 0) + (kwNoDupes ? 10 : 0);
+  checks.push({
+    label: "US Search Keywords (7+ Unique)",
+    points: kwPts,
+    maxPoints: 25,
+    ok: kwPts === 25,
+    tip: !kwCountOk
+      ? "Add at least 7 distinct multi-word US search keywords."
+      : "Remove duplicate or single-word keywords.",
+  });
+
+  // 4. Highlights & Preview Pages (15 pts)
+  const hlOk = hl.length >= 3;
+  const mediaOk = params.hasCover && params.previewsLength >= 2;
+  const mediaPts = (hlOk ? 8 : 0) + (mediaOk ? 7 : 0);
+  checks.push({
+    label: "Highlights & Book Visuals",
+    points: mediaPts,
+    maxPoints: 15,
+    ok: mediaPts === 15,
+    tip: !hlOk
+      ? "Add at least 3 highlights (one per line)."
+      : "Include a cover image and at least 2 preview pages.",
+  });
+
+  // 5. Slug & Pinterest Pin Readiness (15 pts)
+  const slugOk = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(params.id.trim());
+  const pinTitle = `${title || `${category} Book`} — Printable PDF (${params.pagesCount || 24} Pages)`.slice(
+    0,
+    100
+  );
+  const pinOk = slugOk && pinTitle.length <= 100 && title.length >= 10;
+  const pinPts = (slugOk ? 7 : 0) + (pinOk ? 8 : 0);
+  checks.push({
+    label: "Book URL Slug & Pin Title",
+    points: pinPts,
+    maxPoints: 15,
+    ok: pinPts === 15,
+    tip: !slugOk
+      ? "Book ID must use lowercase letters, numbers, and hyphens only."
+      : "Ensure a clear book title so the Pin title stays under 100 chars.",
+  });
+
+  const score = checks.reduce((acc, c) => acc + c.points, 0);
+  const smartKw = buildSmartKeywords({
+    title,
+    subtitle,
+    category,
+    pagesCount: params.pagesCount,
+    existingKeywords: cleanKw,
+  });
+
+  const pinDescription = `${
+    subtitle || `${title} printable ${category.toLowerCase()} book.`
+  } Formatted for US Letter (8.5" x 11") with ${
+    params.pagesCount || 24
+  } pages — instant PDF download to print at home or use on your iPad. Available on MINDORA BOOKS.`;
+
+  return {
+    score,
+    checks,
+    keywords: smartKw,
+    pinTitle,
+    pinDescription,
+  };
+}
+
 async function compressImage(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -31,6 +287,7 @@ async function compressImage(file: File): Promise<string> {
 }
 
 export default function AdminPage() {
+  const [activeTab, setActiveTab] = useState<"form" | "seo" | "audit">("form");
   const [password, setPassword] = useState("");
   const [booksList, setBooksList] = useState<Book[]>(BOOKS);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -52,6 +309,7 @@ export default function AdminPage() {
   const [backCoverFile, setBackCoverFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok?: boolean; text: string; link?: string } | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   useEffect(() => {
     setBooksList(BOOKS);
@@ -64,6 +322,201 @@ export default function AdminPage() {
     });
     return Array.from(set);
   }, [booksList]);
+
+  const activeCategory = category === "__custom__" ? customCategory.trim() || "Activities" : category;
+  const parsedPages = Math.max(1, Number(pagesCount) || 24);
+  const parsedHighlights = useMemo(
+    () => highlights.split("\n").map((s) => s.trim()).filter(Boolean),
+    [highlights]
+  );
+  const parsedKeywords = useMemo(
+    () => keywords.split(",").map((s) => s.trim()).filter(Boolean),
+    [keywords]
+  );
+
+  const existingBookMatch = useMemo(
+    () => booksList.find((b) => b.id === (editingId || id.trim())),
+    [booksList, editingId, id]
+  );
+
+  const liveSeo = useMemo(
+    () =>
+      evaluateStrictSeo({
+        id,
+        title,
+        subtitle,
+        category: activeCategory,
+        pagesCount: parsedPages,
+        description,
+        highlights: parsedHighlights,
+        keywords: parsedKeywords,
+        hasCover: Boolean(coverFile || existingBookMatch?.coverImage),
+        previewsLength:
+          previewFiles.length > 0 ? previewFiles.length : existingBookMatch?.previewPages?.length ?? 0,
+      }),
+    [
+      id,
+      title,
+      subtitle,
+      activeCategory,
+      parsedPages,
+      description,
+      parsedHighlights,
+      parsedKeywords,
+      coverFile,
+      previewFiles.length,
+      existingBookMatch,
+    ]
+  );
+
+  const catalogAudit = useMemo(
+    () =>
+      booksList.map((b) => {
+        const rep = evaluateStrictSeo({
+          id: b.id,
+          title: b.title,
+          subtitle: b.subtitle,
+          category: b.category,
+          pagesCount: b.pagesCount,
+          description: b.description,
+          highlights: b.highlights ?? [],
+          keywords: b.keywords ?? [],
+          hasCover: Boolean(b.coverImage),
+          previewsLength: b.previewPages?.length ?? 0,
+        });
+        return { book: b, report: rep };
+      }),
+    [booksList]
+  );
+
+  function copyText(text: string, key: string) {
+    navigator.clipboard?.writeText(text);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey((prev) => (prev === key ? null : prev)), 1500);
+  }
+
+  function autoGenerateMissingCurrent() {
+    const cleanTitle = title.trim() || "MINDORA Printable Book";
+    const cleanCategory = activeCategory || "Activities";
+    const smartKw = buildSmartKeywords({
+      title: cleanTitle,
+      subtitle,
+      category: cleanCategory,
+      pagesCount: parsedPages,
+      existingKeywords: parsedKeywords,
+    });
+
+    const nextSubtitle =
+      subtitle.trim().length >= 20
+        ? subtitle.trim()
+        : `Printable ${cleanCategory} PDF Book — US Letter (8.5" x 11") Instant Download`;
+
+    const nextDesc =
+      description.trim().length >= 110 && /pdf|8\.5|11|letter|print|download/i.test(description)
+        ? description.trim()
+        : `${
+            description.trim() ? `${description.trim()} ` : ""
+          }Includes ${parsedPages} printable pages formatted for US Letter (8.5" x 11"). Instant PDF download — print unlimited copies at home or use on your iPad.`;
+
+    const defaultHl = [
+      `${parsedPages} printable pages`,
+      `US Letter (8.5" x 11") instant PDF`,
+      "Print unlimited copies at home or iPad",
+    ];
+    const nextHl = Array.from(new Set([...parsedHighlights, ...defaultHl])).slice(0, 4);
+
+    setSubtitle(nextSubtitle);
+    setDescription(nextDesc);
+    setHighlights(nextHl.join("\n"));
+    setKeywords(smartKw.join(", "));
+    setMsg({ ok: true, text: "Missing SEO fields auto-completed for US search." });
+  }
+
+  async function saveSeoDirectlyForBook(book: Book) {
+    if (!password) {
+      setMsg({ text: "Kteb Admin Password lfoq awalan bach y-t-s-a-v-e-l f GitHub." });
+      setActiveTab("form");
+      return;
+    }
+
+    const rep = evaluateStrictSeo({
+      id: book.id,
+      title: book.title,
+      subtitle: book.subtitle,
+      category: book.category,
+      pagesCount: book.pagesCount,
+      description: book.description,
+      highlights: book.highlights ?? [],
+      keywords: book.keywords ?? [],
+      hasCover: Boolean(book.coverImage),
+      previewsLength: book.previewPages?.length ?? 0,
+    });
+
+    const nextSubtitle =
+      book.subtitle?.trim().length >= 20
+        ? book.subtitle.trim()
+        : `Printable ${book.category} PDF Book — US Letter (8.5" x 11") Instant Download`;
+
+    const nextDesc =
+      book.description?.trim().length >= 110 && /pdf|8\.5|11|letter|print|download/i.test(book.description)
+        ? book.description.trim()
+        : `${
+            book.description?.trim() ? `${book.description.trim()} ` : ""
+          }Includes ${book.pagesCount} printable pages formatted for US Letter (8.5" x 11"). Instant PDF download — print unlimited copies at home or use on your iPad.`;
+
+    const defaultHl = [
+      `${book.pagesCount} printable pages`,
+      `US Letter (8.5" x 11") instant PDF`,
+      "Print unlimited copies at home or iPad",
+    ];
+    const nextHl = Array.from(new Set([...(book.highlights ?? []), ...defaultHl])).slice(0, 4);
+    const nextKw = rep.keywords;
+
+    setBusy(true);
+    setMsg(null);
+    try {
+      const res = await fetch("/admin/manage-book", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "edit",
+          password,
+          id: book.id,
+          title: book.title,
+          subtitle: nextSubtitle,
+          category: book.category,
+          price: String(book.price),
+          originalPrice: String(book.originalPrice),
+          pagesCount: String(book.pagesCount),
+          accent: book.accent || "#C2410C",
+          description: nextDesc,
+          highlights: nextHl,
+          keywords: nextKw,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to save SEO");
+
+      setBooksList((prev) =>
+        prev.map((item) =>
+          item.id === book.id
+            ? {
+                ...item,
+                subtitle: nextSubtitle,
+                description: nextDesc,
+                highlights: nextHl,
+                keywords: nextKw,
+              }
+            : item
+        )
+      );
+      setMsg({ ok: true, text: `SEO saved for "${book.title}". Wait ~1 min for Vercel build.` });
+    } catch (err: unknown) {
+      setMsg({ text: err instanceof Error ? err.message : "Error" });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   const handleTitleChange = (val: string) => {
     setTitle(val);
@@ -110,6 +563,7 @@ export default function AdminPage() {
     setCoverFile(null);
     setPreviewFiles([]);
     setBackCoverFile(null);
+    setActiveTab("form");
     setMsg({ text: `Editing "${book.title}". Beddel li bghiti w wrrek Save Changes.` });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -147,7 +601,8 @@ export default function AdminPage() {
     setMsg(null);
     try {
       const coverBase64 = coverFile ? await compressImage(coverFile) : undefined;
-      const previewsBase64 = previewFiles.length > 0 ? await Promise.all(previewFiles.map((f) => compressImage(f))) : undefined;
+      const previewsBase64 =
+        previewFiles.length > 0 ? await Promise.all(previewFiles.map((f) => compressImage(f))) : undefined;
       const backCoverBase64 = backCoverFile ? await compressImage(backCoverFile) : undefined;
       const hl = highlights.split("\n").map((s) => s.trim()).filter(Boolean);
       const kw = keywords.split(",").map((s) => s.trim()).filter(Boolean);
@@ -215,12 +670,21 @@ export default function AdminPage() {
     }
   }
 
+  const scoreBadge =
+    liveSeo.score >= 90
+      ? "bg-emerald-600 text-white"
+      : liveSeo.score >= 70
+      ? "bg-amber-500 text-white"
+      : "bg-red-600 text-white";
+
   return (
     <main className="mx-auto max-w-xl px-4 py-10">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-display text-3xl">MINDORA Admin</h1>
-          <p className="mt-1 text-sm text-ink/60">{editingId ? `Editing: ${id}` : "Zid, beddel wla mseh ktob direct men tel."}</p>
+          <p className="mt-1 text-sm text-ink/60">
+            {editingId ? `Editing: ${id}` : "Zid, beddel wla mseh ktob direct men tel."}
+          </p>
         </div>
         {editingId && (
           <button type="button" onClick={resetForm} className="rounded-full border border-ink/20 px-3 py-1.5 text-xs">
@@ -229,146 +693,414 @@ export default function AdminPage() {
         )}
       </div>
 
-      <form onSubmit={publish} className="glass mt-6 space-y-4 rounded-3xl p-5">
-        <div>
-          <label className="mb-1 block text-xs font-semibold">Admin Password</label>
-          <input type="password" required className={inp} placeholder="Mot de passe dyalk" value={password} onChange={(e) => setPassword(e.target.value)} />
+      {/* Password bar always accessible */}
+      <div className="glass mt-5 rounded-2xl p-4">
+        <label className="mb-1 block text-xs font-semibold">Admin Password</label>
+        <input
+          type="password"
+          required
+          className={inp}
+          placeholder="Mot de passe dyalk"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+      </div>
+
+      {/* Navigation Tabs */}
+      <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-ink/5 p-1.5 text-xs font-semibold">
+        <button
+          type="button"
+          onClick={() => setActiveTab("form")}
+          className={`rounded-xl py-2.5 transition ${
+            activeTab === "form" ? "bg-ink text-white" : "text-ink/70"
+          }`}
+        >
+          Book Form
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("seo")}
+          className={`rounded-xl py-2.5 transition ${
+            activeTab === "seo" ? "bg-ink text-white" : "text-ink/70"
+          }`}
+        >
+          Smart SEO ({liveSeo.score}%)
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("audit")}
+          className={`rounded-xl py-2.5 transition ${
+            activeTab === "audit" ? "bg-ink text-white" : "text-ink/70"
+          }`}
+        >
+          Catalog ({booksList.length})
+        </button>
+      </div>
+
+      {msg && (
+        <div className={`mt-4 rounded-2xl p-3 text-sm ${msg.ok ? "bg-green-50 text-green-900" : "bg-red-50 text-red-900"}`}>
+          <p className="font-medium">{msg.text}</p>
+          {msg.link && (
+            <div className="mt-2 flex items-center gap-2">
+              <input readOnly value={msg.link} className="w-full rounded-lg border bg-white px-2 py-1 text-xs" />
+              <button
+                type="button"
+                onClick={() => navigator.clipboard.writeText(msg.link!)}
+                className="shrink-0 rounded-lg bg-ink px-3 py-1 text-xs text-white"
+              >
+                Copy
+              </button>
+            </div>
+          )}
         </div>
+      )}
 
-        <hr className="border-ink/10" />
-
-        <div>
-          <label className="mb-1 block text-xs font-semibold">Book Title</label>
-          <input required className={inp} placeholder="Ex: Cozy Autumn Coloring Book" value={title} onChange={(e) => handleTitleChange(e.target.value)} />
-        </div>
-
-        <div>
-          <label className="mb-1 block text-xs font-semibold">Folder / Book ID (bla espaces)</label>
-          <input required disabled={Boolean(editingId)} className={inp} placeholder="Ex: cozy-autumn" value={id} onChange={(e) => setId(e.target.value)} />
-        </div>
-
-        <div>
-          <label className="mb-1 block text-xs font-semibold">Subtitle</label>
-          <input className={inp} placeholder="Ex: 30 Relaxing Pages for Adults & Teens" value={subtitle} onChange={(e) => setSubtitle(e.target.value)} />
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
+      {/* TAB 1: BOOK FORM */}
+      {activeTab === "form" && (
+        <form onSubmit={publish} className="glass mt-4 space-y-4 rounded-3xl p-5">
           <div>
-            <label className="mb-1 block text-xs font-semibold">Category</label>
-            <select className={inp} value={category} onChange={(e) => setCategory(e.target.value)}>
-              {allCategories.map((c) => <option key={c} value={c}>{c}</option>)}
-              <option value="__custom__">+ Add New Category...</option>
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-semibold">Pages Count</label>
-            <input type="number" required className={inp} value={pagesCount} onChange={(e) => setPagesCount(e.target.value)} />
-          </div>
-        </div>
-
-        {category === "__custom__" && (
-          <div>
-            <label className="mb-1 block text-xs font-semibold">New Category Name</label>
+            <label className="mb-1 block text-xs font-semibold">Book Title</label>
             <input
               required
               className={inp}
-              placeholder="Ex: Planners, Kids Stories, Crochet..."
-              value={customCategory}
-              onChange={(e) => setCustomCategory(e.target.value)}
+              placeholder="Ex: Cozy Autumn Coloring Book"
+              value={title}
+              onChange={(e) => handleTitleChange(e.target.value)}
             />
           </div>
-        )}
 
-        <div className="grid grid-cols-3 gap-3">
           <div>
-            <label className="mb-1 block text-xs font-semibold">Price ($)</label>
-            <input type="number" step="0.01" required className={inp} value={price} onChange={(e) => setPrice(e.target.value)} />
+            <label className="mb-1 block text-xs font-semibold">Folder / Book ID (bla espaces)</label>
+            <input
+              required
+              disabled={Boolean(editingId)}
+              className={inp}
+              placeholder="Ex: cozy-autumn"
+              value={id}
+              onChange={(e) => setId(e.target.value)}
+            />
           </div>
+
           <div>
-            <label className="mb-1 block text-xs font-semibold">Old Price ($)</label>
-            <input type="number" step="0.01" required className={inp} value={originalPrice} onChange={(e) => setOriginalPrice(e.target.value)} />
+            <label className="mb-1 block text-xs font-semibold">Subtitle</label>
+            <input
+              className={inp}
+              placeholder="Ex: 30 Relaxing Pages for Adults & Teens"
+              value={subtitle}
+              onChange={(e) => setSubtitle(e.target.value)}
+            />
           </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Category</label>
+              <select className={inp} value={category} onChange={(e) => setCategory(e.target.value)}>
+                {allCategories.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+                <option value="__custom__">+ Add New Category...</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Pages Count</label>
+              <input
+                type="number"
+                required
+                className={inp}
+                value={pagesCount}
+                onChange={(e) => setPagesCount(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {category === "__custom__" && (
+            <div>
+              <label className="mb-1 block text-xs font-semibold">New Category Name</label>
+              <input
+                required
+                className={inp}
+                placeholder="Ex: Planners, Kids Stories, Crochet..."
+                value={customCategory}
+                onChange={(e) => setCustomCategory(e.target.value)}
+              />
+            </div>
+          )}
+
+          <div className="grid grid-cols-3 gap-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Price ($)</label>
+              <input
+                type="number"
+                step="0.01"
+                required
+                className={inp}
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Old Price ($)</label>
+              <input
+                type="number"
+                step="0.01"
+                required
+                className={inp}
+                value={originalPrice}
+                onChange={(e) => setOriginalPrice(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Color</label>
+              <input
+                type="color"
+                className="h-[46px] w-full rounded-xl border border-ink/15 bg-white p-1"
+                value={accent}
+                onChange={(e) => setAccent(e.target.value)}
+              />
+            </div>
+          </div>
+
           <div>
-            <label className="mb-1 block text-xs font-semibold">Color</label>
-            <input type="color" className="h-[46px] w-full rounded-xl border border-ink/15 bg-white p-1" value={accent} onChange={(e) => setAccent(e.target.value)} />
+            <label className="mb-1 block text-xs font-semibold">
+              Google Drive PDF Link {editingId && "(khallih khawi ila ma-bghitich t-beddlo)"}
+            </label>
+            <input
+              required={!editingId}
+              className={inp}
+              placeholder="Paste lien dyal Google Drive hna"
+              value={driveUrl}
+              onChange={(e) => setDriveUrl(e.target.value)}
+            />
           </div>
-        </div>
 
-        <div>
-          <label className="mb-1 block text-xs font-semibold">Google Drive PDF Link {editingId && "(khallih khawi ila ma-bghitich t-beddlo)"}</label>
-          <input required={!editingId} className={inp} placeholder="Paste lien dyal Google Drive hna" value={driveUrl} onChange={(e) => setDriveUrl(e.target.value)} />
-        </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Description</label>
+            <textarea
+              rows={3}
+              className={inp}
+              placeholder="Wasf sghir dyal l-ktab..."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          </div>
 
-        <div>
-          <label className="mb-1 block text-xs font-semibold">Description</label>
-          <textarea rows={3} className={inp} placeholder="Wasf sghir dyal l-ktab..." value={description} onChange={(e) => setDescription(e.target.value)} />
-        </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">Highlights (ikhtiyari — kol point f ster)</label>
+            <textarea
+              rows={3}
+              className={inp}
+              placeholder={"30 relaxing pages\nPrintable 8.5 x 11 PDF\nPrint unlimited copies"}
+              value={highlights}
+              onChange={(e) => setHighlights(e.target.value)}
+            />
+          </div>
 
-        <div>
-          <label className="mb-1 block text-xs font-semibold">Highlights (ikhtiyari — kol point f ster)</label>
-          <textarea rows={3} className={inp} placeholder={"30 relaxing pages\nPrintable 8.5 x 11 PDF\nPrint unlimited copies"} value={highlights} onChange={(e) => setHighlights(e.target.value)} />
-        </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">SEO Keywords / Tags (ferreqhom b fasila ,)</label>
+            <textarea
+              rows={2}
+              className={inp}
+              placeholder="Ex: printable coloring book, relaxing pdf, adult coloring pages, cozy autumn"
+              value={keywords}
+              onChange={(e) => setKeywords(e.target.value)}
+            />
+          </div>
 
-        <div>
-          <label className="mb-1 block text-xs font-semibold">SEO Keywords / Tags (ferreqhom b fasila ,)</label>
-          <textarea rows={2} className={inp} placeholder="Ex: printable coloring book, relaxing pdf, adult coloring pages, cozy autumn" value={keywords} onChange={(e) => setKeywords(e.target.value)} />
-        </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">
+              Cover Image — Front {editingId ? "(ikhtiyari ila bghiti t-beddlo)" : "(Darouri)"}
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              required={!editingId}
+              onChange={(e) => setCoverFile(e.target.files?.[0] ?? null)}
+              className="w-full text-sm"
+            />
+          </div>
 
-        <div>
-          <label className="mb-1 block text-xs font-semibold">Cover Image — Front {editingId ? "(ikhtiyari ila bghiti t-beddlo)" : "(Darouri)"}</label>
-          <input type="file" accept="image/*" required={!editingId} onChange={(e) => setCoverFile(e.target.files?.[0] ?? null)} className="w-full text-sm" />
-        </div>
-
-        <div>
-          <label className="mb-1 block text-xs font-semibold">Preview Pages — Images west l-ktab (khtar 3 wla 4 tsawer)</label>
-          <input type="file" accept="image/*" multiple onChange={(e) => setPreviewFiles(Array.from(e.target.files ?? []))} className="w-full text-sm" />
-          {previewFiles.length > 0 && <p className="mt-1 text-xs text-ink/60">{previewFiles.length} pages selected</p>}
-        </div>
-
-        <div>
-          <label className="mb-1 block text-xs font-semibold">Back Cover Image — Nihaya dyal l-ktab (ikhtiyari)</label>
-          <input type="file" accept="image/*" onChange={(e) => setBackCoverFile(e.target.files?.[0] ?? null)} className="w-full text-sm" />
-        </div>
-
-        {msg && (
-          <div className={`rounded-2xl p-3 text-sm ${msg.ok ? "bg-green-50 text-green-900" : "bg-red-50 text-red-900"}`}>
-            <p className="font-medium">{msg.text}</p>
-            {msg.link && (
-              <div className="mt-2 flex items-center gap-2">
-                <input readOnly value={msg.link} className="w-full rounded-lg border bg-white px-2 py-1 text-xs" />
-                <button type="button" onClick={() => navigator.clipboard.writeText(msg.link!)} className="shrink-0 rounded-lg bg-ink px-3 py-1 text-xs text-white">Copy</button>
-              </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">
+              Preview Pages — Images west l-ktab (khtar 3 wla 4 tsawer)
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={(e) => setPreviewFiles(Array.from(e.target.files ?? []))}
+              className="w-full text-sm"
+            />
+            {previewFiles.length > 0 && (
+              <p className="mt-1 text-xs text-ink/60">{previewFiles.length} pages selected</p>
             )}
           </div>
-        )}
 
-        <button disabled={busy} className="btn-gold w-full">
-          {busy ? "Saving to GitHub..." : editingId ? "Save Changes" : "Publish Book"}
-        </button>
-      </form>
+          <div>
+            <label className="mb-1 block text-xs font-semibold">
+              Back Cover Image — Nihaya dyal l-ktab (ikhtiyari)
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => setBackCoverFile(e.target.files?.[0] ?? null)}
+              className="w-full text-sm"
+            />
+          </div>
 
-      <section className="mt-8 space-y-3">
-        <h2 className="font-display text-xl">Existing Books ({booksList.length})</h2>
-        {booksList.map((book) => (
-          <div key={book.id} className="glass flex items-center justify-between gap-3 rounded-2xl p-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <img src={book.coverImage} alt={book.title} className="h-14 w-11 shrink-0 rounded-lg object-cover border border-ink/10" />
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">{book.title}</p>
-                <p className="text-xs text-ink/60">${book.price} · {book.pagesCount}p · {book.category}</p>
+          <button disabled={busy} className="btn-gold w-full">
+            {busy ? "Saving to GitHub..." : editingId ? "Save Changes" : "Publish Book"}
+          </button>
+        </form>
+      )}
+
+      {/* TAB 2: SMART SEO SCORE & PINS */}
+      {activeTab === "seo" && (
+        <section className="glass mt-4 space-y-4 rounded-3xl p-5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-xl">Strict SEO Score (US)</h2>
+              <p className="text-xs text-ink/60">100% requires strong copy, 7+ US keywords, format & slug</p>
+            </div>
+            <span className={`rounded-full px-3.5 py-1.5 text-sm font-bold ${scoreBadge}`}>
+              {liveSeo.score}%
+            </span>
+          </div>
+
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-ink/10">
+            <div
+              className={`h-full transition-all duration-300 ${
+                liveSeo.score >= 90 ? "bg-emerald-600" : liveSeo.score >= 70 ? "bg-amber-500" : "bg-red-600"
+              }`}
+              style={{ width: `${liveSeo.score}%` }}
+            />
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={autoGenerateMissingCurrent}
+              className="rounded-xl bg-ink px-3.5 py-2 text-xs font-semibold text-white"
+            >
+              Auto-Generate Missing SEO
+            </button>
+            <button
+              type="button"
+              onClick={() => setKeywords(liveSeo.keywords.join(", "))}
+              className="rounded-xl border border-ink/20 bg-white px-3.5 py-2 text-xs font-semibold"
+            >
+              Use Smart US Keywords
+            </button>
+          </div>
+
+          <div className="space-y-1.5">
+            {liveSeo.checks.map((c) => (
+              <div key={c.label} className="rounded-xl bg-white/85 px-3 py-2 text-xs">
+                <div className="flex items-center justify-between font-semibold">
+                  <span>{c.label}</span>
+                  <span className={c.ok ? "text-emerald-700" : "text-amber-700"}>
+                    {c.points}/{c.maxPoints}
+                  </span>
+                </div>
+                {!c.ok && <p className="mt-0.5 text-ink/70">{c.tip}</p>}
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-2 rounded-2xl border border-ink/10 bg-white/85 p-3 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold">Pinterest Pin Title</span>
+              <button
+                type="button"
+                onClick={() => copyText(liveSeo.pinTitle, "pinTitle")}
+                className="rounded-md bg-ink/10 px-2 py-0.5 font-medium"
+              >
+                {copiedKey === "pinTitle" ? "Copied" : "Copy"}
+              </button>
+            </div>
+            <p className="text-ink/80">{liveSeo.pinTitle}</p>
+
+            <div className="flex items-center justify-between pt-1">
+              <span className="font-semibold">Pinterest Pin Description</span>
+              <button
+                type="button"
+                onClick={() => copyText(liveSeo.pinDescription, "pinDesc")}
+                className="rounded-md bg-ink/10 px-2 py-0.5 font-medium"
+              >
+                {copiedKey === "pinDesc" ? "Copied" : "Copy"}
+              </button>
+            </div>
+            <p className="text-ink/80">{liveSeo.pinDescription}</p>
+
+            <div className="flex items-center justify-between pt-1">
+              <span className="font-semibold">US Search Keywords</span>
+              <button
+                type="button"
+                onClick={() => copyText(liveSeo.keywords.join(", "), "pinKw")}
+                className="rounded-md bg-ink/10 px-2 py-0.5 font-medium"
+              >
+                {copiedKey === "pinKw" ? "Copied" : "Copy"}
+              </button>
+            </div>
+            <p className="text-ink/80">{liveSeo.keywords.join(", ")}</p>
+          </div>
+        </section>
+      )}
+
+      {/* TAB 3: EXISTING BOOKS & SEO AUDIT */}
+      {activeTab === "audit" && (
+        <section className="mt-4 space-y-3">
+          {catalogAudit.map(({ book, report }) => (
+            <div key={book.id} className="glass flex items-center justify-between gap-3 rounded-2xl p-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <img
+                  src={book.coverImage}
+                  alt={book.title}
+                  className="h-14 w-11 shrink-0 rounded-lg object-cover border border-ink/10"
+                />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold">{book.title}</p>
+                  <p className="text-xs text-ink/60">
+                    ${book.price} · {book.pagesCount}p · {book.category} ·{" "}
+                    <span className={report.score >= 90 ? "font-semibold text-emerald-700" : "font-semibold text-amber-700"}>
+                      {report.score}%
+                    </span>
+                  </p>
+                </div>
+              </div>
+              <div className="flex shrink-0 gap-1.5">
+                {report.score < 100 && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => saveSeoDirectlyForBook(book)}
+                    className="rounded-full border border-emerald-600 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-600 hover:text-white"
+                  >
+                    Fix & Save
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => startEdit(book)}
+                  className="rounded-full border border-gold px-2.5 py-1 text-xs font-medium text-terra hover:bg-gold hover:text-white"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => handleDelete(book)}
+                  className="rounded-full border border-red-300 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-600 hover:text-white"
+                >
+                  Delete
+                </button>
               </div>
             </div>
-            <div className="flex shrink-0 gap-2">
-              <button type="button" disabled={busy} onClick={() => startEdit(book)} className="rounded-full border border-gold px-3 py-1 text-xs font-medium text-terra hover:bg-gold hover:text-white">
-                Edit
-              </button>
-              <button type="button" disabled={busy} onClick={() => handleDelete(book)} className="rounded-full border border-red-300 px-3 py-1 text-xs font-medium text-red-700 hover:bg-red-600 hover:text-white">
-                Delete
-              </button>
-            </div>
-          </div>
-        ))}
-      </section>
+          ))}
+        </section>
+      )}
     </main>
   );
 }
