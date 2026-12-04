@@ -6,6 +6,12 @@ import { BOOK_DOWNLOADS } from "@/server/book-downloads";
 
 export const runtime = "nodejs";
 
+const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || "";
+const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || "";
+const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
+const EMAIL_FROM = process.env.EMAIL_FROM || "noreply@premium-product.com";
+const ALERT_EMAIL_TO = process.env.ALERT_EMAIL_TO || "admin@premium-product.com";
+
 function verifyStripeSignature(rawBody: string, sigHeader: string | null, secret: string): boolean {
   if (!sigHeader || !secret) return false;
   const parts = sigHeader.split(",").reduce<Record<string, string[]>>((acc, item) => {
@@ -28,6 +34,67 @@ function verifyStripeSignature(rawBody: string, sigHeader: string | null, secret
     const sigBuf = Buffer.from(sig, "utf8");
     return sigBuf.length === expectedBuf.length && crypto.timingSafeEqual(sigBuf, expectedBuf);
   });
+}
+
+async function recordSaleInRedis(params: {
+  items: Array<{ id: string; qty: number }>;
+  amountCents: number;
+}) {
+  if (!REDIS_URL || !REDIS_TOKEN) return;
+
+  const commands: (string | number)[][] = [["INCR", "mindora:sales:total"]];
+
+  if (params.amountCents > 0) {
+    commands.push(["INCRBY", "mindora:sales:revenue_cents", params.amountCents]);
+  }
+
+  for (const it of params.items) {
+    if (it.id) {
+      commands.push(["ZINCRBY", "mindora:sale_books", Math.max(1, it.qty), it.id]);
+    }
+  }
+
+  await fetch(`${REDIS_URL}/pipeline`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${REDIS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(commands),
+  }).catch(() => {});
+}
+
+async function sendEtsyStyleOwnerAlert(params: {
+  bookSummary: string;
+  amountDollars: number;
+  country: string;
+  customerEmail?: string;
+}) {
+  if (!RESEND_API_KEY || !ALERT_EMAIL_TO) return;
+
+  const now = new Date().toISOString();
+  await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${RESEND_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: EMAIL_FROM,
+      to: [ALERT_EMAIL_TO],
+      subject: `New Sale on MINDORA BOOKS — $${params.amountDollars.toFixed(2)}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #111;">
+          <h2>New Confirmed Sale — MINDORA BOOKS</h2>
+          <p><strong>Items:</strong> ${params.bookSummary || "Digital Book Order"}</p>
+          <p><strong>Amount:</strong> $${params.amountDollars.toFixed(2)} USD</p>
+          <p><strong>Country:</strong> ${params.country}</p>
+          ${params.customerEmail ? `<p><strong>Customer Email:</strong> ${params.customerEmail}</p>` : ""}
+          <p><strong>Time (UTC):</strong> ${now}</p>
+        </div>
+      `,
+    }),
+  }).catch(() => {});
 }
 
 export async function POST(req: Request) {
@@ -88,6 +155,35 @@ export async function POST(req: Request) {
           return b ? { title: b.title, qty: it.qty, pdfDownloadUrl: dl } : null;
         })
         .filter((x): x is { title: string; qty: number; pdfDownloadUrl: string } => Boolean(x));
+
+      const rawCents = Number(pi.amount_received ?? pi.amount ?? 0);
+      const amountCents = Number.isFinite(rawCents) && rawCents > 0 ? Math.round(rawCents) : 0;
+      const amountDollars = amountCents / 100;
+
+      const country = String(
+        pi.shipping?.address?.country ||
+          pi.charges?.data?.[0]?.billing_details?.address?.country ||
+          pi.metadata?.country ||
+          req.headers.get("x-vercel-ip-country") ||
+          "Unknown"
+      ).toUpperCase();
+
+      await recordSaleInRedis({
+        items: parsedItems,
+        amountCents,
+      });
+
+      const bookSummary =
+        booksForEmail.length > 0
+          ? booksForEmail.map((b) => `${b.title} (x${b.qty})`).join(", ")
+          : parsedItems.map((i) => `${i.id} (x${i.qty})`).join(", ");
+
+      await sendEtsyStyleOwnerAlert({
+        bookSummary,
+        amountDollars,
+        country,
+        customerEmail: email ? String(email) : undefined,
+      });
 
       if (email && booksForEmail.length > 0) {
         await sendDownloadEmail({
