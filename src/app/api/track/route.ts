@@ -3,8 +3,25 @@ import { NextRequest, NextResponse } from "next/server";
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 
+const BOT_UA_REGEX =
+  /(bot|crawl|spider|slurp|facebookexternalhit|pinterest|headlesschrome|phantomjs|selenium|puppeteer|playwright|curl|wget|python-requests|python-urllib|axios|go-http-client|node-fetch|undici|postman|insomnia|ahrefs|semrush|mjbot|dotbot|bingpreview|duckduckbot|yandexbot|baiduspider|applebot)/i;
+
+function detectBot(req: NextRequest): boolean {
+  const ua = (req.headers.get("user-agent") || "").trim();
+  if (!ua || ua.length < 10) return true;
+  if (BOT_UA_REGEX.test(ua)) return true;
+
+  const secFetchDest = req.headers.get("sec-fetch-dest");
+  const secFetchMode = req.headers.get("sec-fetch-mode");
+  if (!secFetchDest && !secFetchMode && !/mozilla|safari|chrome|firefox|edge/i.test(ua)) {
+    return true;
+  }
+
+  return false;
+}
+
 async function redisPipeline(commands: (string | number)[][]) {
-  if (!REDIS_URL || !REDIS_TOKEN) return;
+  if (!REDIS_URL || !REDIS_TOKEN || commands.length === 0) return;
   await fetch(`${REDIS_URL}/pipeline`, {
     method: "POST",
     headers: {
@@ -26,6 +43,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, skipped: true });
     }
 
+    const isBot = detectBot(req);
+
     if (event === "checkout_click") {
       const commands: (string | number)[][] = [
         ["INCR", "mindora:checkouts:total"],
@@ -33,8 +52,25 @@ export async function POST(req: NextRequest) {
       if (bookId) {
         commands.push(["ZINCRBY", "mindora:checkout_books", 1, bookId]);
       }
+      if (!isBot) {
+        commands.push(["INCR", "mindora:human_checkouts:total"]);
+      }
       await redisPipeline(commands);
-      return NextResponse.json({ ok: true, event: "checkout_click" });
+      return NextResponse.json({ ok: true, event: "checkout_click", isBot });
+    }
+
+    if (event === "engaged") {
+      if (isBot) {
+        return NextResponse.json({ ok: true, event: "engaged", ignoredBot: true });
+      }
+      const commands: (string | number)[][] = [
+        ["INCR", "mindora:humans:total"],
+      ];
+      if (bookId) {
+        commands.push(["ZINCRBY", "mindora:human_books", 1, bookId]);
+      }
+      await redisPipeline(commands);
+      return NextResponse.json({ ok: true, event: "engaged" });
     }
 
     const rawCountry =
@@ -51,12 +87,18 @@ export async function POST(req: NextRequest) {
       ["ZINCRBY", "mindora:pages", 1, path],
     ];
 
+    if (isBot) {
+      commands.push(["INCR", "mindora:bots:total"]);
+    } else {
+      commands.push(["ZINCRBY", "mindora:real_countries", 1, country]);
+    }
+
     if (bookId) {
       commands.push(["ZINCRBY", "mindora:books", 1, bookId]);
     }
 
     await redisPipeline(commands);
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, isBot });
   } catch {
     return NextResponse.json({ ok: false }, { status: 200 });
   }
