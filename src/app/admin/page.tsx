@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { BOOKS, type Book } from "@/data/books";
 
 const DEFAULT_CATEGORIES = ["Coloring", "Puzzles", "Activities", "Reading", "Cooking"];
-const inp = "w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm outline-none focus:border-gold";
+const inp = "w-full min-w-0 rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm outline-none focus:border-gold";
 
 type SeoCheck = {
   label: string;
@@ -716,16 +716,16 @@ export default function AdminPage() {
       : "bg-red-600 text-white";
 
   return (
-    <main className="mx-auto max-w-xl px-4 py-10">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="font-display text-3xl">MINDORA Admin</h1>
-          <p className="mt-1 text-sm text-ink/60">
+    <main className="mx-auto w-full max-w-xl overflow-x-hidden px-4 py-10">
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h1 className="truncate font-display text-3xl">MINDORA Admin</h1>
+          <p className="mt-1 truncate text-sm text-ink/60">
             {editingId ? `Editing: ${id}` : "Zid, beddel wla mseh ktob direct men tel."}
           </p>
         </div>
         {editingId && (
-          <button type="button" onClick={resetForm} className="rounded-full border border-ink/20 px-3 py-1.5 text-xs">
+          <button type="button" onClick={resetForm} className="shrink-0 rounded-full border border-ink/20 px-3 py-1.5 text-xs">
             Cancel Edit
           </button>
         )}
@@ -744,12 +744,12 @@ export default function AdminPage() {
         />
       </div>
 
-      {/* Navigation Tabs */}
-      <div className="mt-4 grid grid-cols-4 gap-1.5 rounded-2xl bg-ink/5 p-1.5 text-xs font-semibold">
+      {/* Fixed Navigation Tabs */}
+      <div className="mt-4 grid w-full grid-cols-4 gap-1 rounded-2xl bg-ink/5 p-1 text-[11px] font-semibold sm:gap-1.5 sm:p-1.5 sm:text-xs">
         <button
           type="button"
           onClick={() => setActiveTab("form")}
-          className={`rounded-xl py-2.5 transition ${
+          className={`min-w-0 truncate rounded-xl px-1 py-2.5 text-center transition ${
             activeTab === "form" ? "bg-ink text-white" : "text-ink/70"
           }`}
         >
@@ -758,20 +758,20 @@ export default function AdminPage() {
         <button
           type="button"
           onClick={() => setActiveTab("seo")}
-          className={`rounded-xl py-2.5 transition ${
+          className={`min-w-0 truncate rounded-xl px-1 py-2.5 text-center transition ${
             activeTab === "seo" ? "bg-ink text-white" : "text-ink/70"
           }`}
         >
-          SEO ({liveSeo.score}%)
+          SEO {liveSeo.score}%
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("audit")}
-          className={`rounded-xl py-2.5 transition ${
+          className={`min-w-0 truncate rounded-xl px-1 py-2.5 text-center transition ${
             activeTab === "audit" ? "bg-ink text-white" : "text-ink/70"
           }`}
         >
-          Catalog ({booksList.length})
+          Books ({booksList.length})
         </button>
         <button
           type="button"
@@ -779,11 +779,11 @@ export default function AdminPage() {
             setActiveTab("analytics");
             if (password && !analytics) fetchAnalytics();
           }}
-          className={`rounded-xl py-2.5 transition ${
+          className={`min-w-0 truncate rounded-xl px-1 py-2.5 text-center transition ${
             activeTab === "analytics" ? "bg-ink text-white" : "text-ink/70"
           }`}
         >
-          Analytics
+          Stats
         </button>
       </div>
 
@@ -792,7 +792,7 @@ export default function AdminPage() {
           <p className="font-medium">{msg.text}</p>
           {msg.link && (
             <div className="mt-2 flex items-center gap-2">
-              <input readOnly value={msg.link} className="w-full rounded-lg border bg-white px-2 py-1 text-xs" />
+              <input readOnly value={msg.link} className="w-full min-w-0 rounded-lg border bg-white px-2 py-1 text-xs" />
               <button
                 type="button"
                 onClick={() => navigator.clipboard.writeText(msg.link!)}
@@ -842,7 +842,7 @@ export default function AdminPage() {
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div>
+            <div className="min-w-0">
               <label className="mb-1 block text-xs font-semibold">Category</label>
               <select className={inp} value={category} onChange={(e) => setCategory(e.target.value)}>
                 {allCategories.map((c) => (
@@ -853,7 +853,7 @@ export default function AdminPage() {
                 <option value="__custom__">+ Add New Category...</option>
               </select>
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="mb-1 block text-xs font-semibold">Pages Count</label>
               <input
                 type="number"
@@ -879,7 +879,7 @@ export default function AdminPage() {
           )}
 
           <div className="grid grid-cols-3 gap-3">
-            <div>
+            <div className="min-w-0">
               <label className="mb-1 block text-xs font-semibold">Price ($)</label>
               <input
                 type="number"
@@ -890,7 +890,7 @@ export default function AdminPage() {
                 onChange={(e) => setPrice(e.target.value)}
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="mb-1 block text-xs font-semibold">Old Price ($)</label>
               <input
                 type="number"
@@ -901,7 +901,7 @@ export default function AdminPage() {
                 onChange={(e) => setOriginalPrice(e.target.value)}
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="mb-1 block text-xs font-semibold">Color</label>
               <input
                 type="color"
@@ -1009,11 +1009,11 @@ export default function AdminPage() {
       {activeTab === "seo" && (
         <section className="glass mt-4 space-y-4 rounded-3xl p-5">
           <div className="flex items-center justify-between gap-3">
-            <div>
+            <div className="min-w-0">
               <h2 className="font-display text-xl">Strict SEO Score (US)</h2>
               <p className="text-xs text-ink/60">100% requires strong copy, 7+ US keywords, format & slug</p>
             </div>
-            <span className={`rounded-full px-3.5 py-1.5 text-sm font-bold ${scoreBadge}`}>
+            <span className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-bold ${scoreBadge}`}>
               {liveSeo.score}%
             </span>
           </div>
@@ -1069,7 +1069,7 @@ export default function AdminPage() {
                 {copiedKey === "pinTitle" ? "Copied" : "Copy"}
               </button>
             </div>
-            <p className="text-ink/80">{liveSeo.pinTitle}</p>
+            <p className="break-words text-ink/80">{liveSeo.pinTitle}</p>
 
             <div className="flex items-center justify-between pt-1">
               <span className="font-semibold">Pinterest Pin Description</span>
@@ -1081,7 +1081,7 @@ export default function AdminPage() {
                 {copiedKey === "pinDesc" ? "Copied" : "Copy"}
               </button>
             </div>
-            <p className="text-ink/80">{liveSeo.pinDescription}</p>
+            <p className="break-words text-ink/80">{liveSeo.pinDescription}</p>
 
             <div className="flex items-center justify-between pt-1">
               <span className="font-semibold">US Search Keywords</span>
@@ -1093,7 +1093,7 @@ export default function AdminPage() {
                 {copiedKey === "pinKw" ? "Copied" : "Copy"}
               </button>
             </div>
-            <p className="text-ink/80">{liveSeo.keywords.join(", ")}</p>
+            <p className="break-words text-ink/80">{liveSeo.keywords.join(", ")}</p>
           </div>
         </section>
       )}
@@ -1102,16 +1102,16 @@ export default function AdminPage() {
       {activeTab === "audit" && (
         <section className="mt-4 space-y-3">
           {catalogAudit.map(({ book, report }) => (
-            <div key={book.id} className="glass flex items-center justify-between gap-3 rounded-2xl p-3">
-              <div className="flex items-center gap-3 min-w-0">
+            <div key={book.id} className="glass flex items-center justify-between gap-2 rounded-2xl p-3">
+              <div className="flex min-w-0 items-center gap-3">
                 <img
                   src={book.coverImage}
                   alt={book.title}
-                  className="h-14 w-11 shrink-0 rounded-lg object-cover border border-ink/10"
+                  className="h-14 w-11 shrink-0 rounded-lg border border-ink/10 object-cover"
                 />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold">{book.title}</p>
-                  <p className="text-xs text-ink/60">
+                  <p className="truncate text-xs text-ink/60">
                     ${book.price} · {book.pagesCount}p · {book.category} ·{" "}
                     <span className={report.score >= 90 ? "font-semibold text-emerald-700" : "font-semibold text-amber-700"}>
                       {report.score}%
@@ -1127,7 +1127,7 @@ export default function AdminPage() {
                     onClick={() => saveSeoDirectlyForBook(book)}
                     className="rounded-full border border-emerald-600 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-600 hover:text-white"
                   >
-                    Fix & Save
+                    Fix
                   </button>
                 )}
                 <button
@@ -1144,7 +1144,7 @@ export default function AdminPage() {
                   onClick={() => handleDelete(book)}
                   className="rounded-full border border-red-300 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-600 hover:text-white"
                 >
-                  Delete
+                  Del
                 </button>
               </div>
             </div>
@@ -1155,8 +1155,8 @@ export default function AdminPage() {
       {/* TAB 4: REAL-TIME ANALYTICS */}
       {activeTab === "analytics" && (
         <section className="glass mt-4 space-y-4 rounded-3xl p-5">
-          <div className="flex items-center justify-between">
-            <div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
               <h2 className="font-display text-xl">Traffic & Book Views</h2>
               <p className="text-xs text-ink/60">Live data from Upstash Redis</p>
             </div>
@@ -1164,7 +1164,7 @@ export default function AdminPage() {
               type="button"
               disabled={loadingAnalytics}
               onClick={fetchAnalytics}
-              className="rounded-xl bg-ink px-3.5 py-2 text-xs font-semibold text-white"
+              className="shrink-0 rounded-xl bg-ink px-3.5 py-2 text-xs font-semibold text-white"
             >
               {loadingAnalytics ? "Loading..." : "Refresh"}
             </button>
@@ -1176,17 +1176,17 @@ export default function AdminPage() {
             </p>
           ) : (
             <>
-              <div className="grid grid-cols-3 gap-2.5">
-                <div className="rounded-2xl bg-white/90 p-3.5">
-                  <p className="text-[11px] text-ink/60">Total Views</p>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="min-w-0 rounded-2xl bg-white/90 p-3">
+                  <p className="truncate text-[11px] text-ink/60">Total Views</p>
                   <p className="mt-1 font-display text-xl font-bold">{analytics.totalViews}</p>
                 </div>
-                <div className="rounded-2xl bg-white/90 p-3.5">
-                  <p className="text-[11px] text-ink/60">Today Views</p>
+                <div className="min-w-0 rounded-2xl bg-white/90 p-3">
+                  <p className="truncate text-[11px] text-ink/60">Today Views</p>
                   <p className="mt-1 font-display text-xl font-bold text-emerald-700">{analytics.todayViews}</p>
                 </div>
-                <div className="rounded-2xl bg-white/90 p-3.5">
-                  <p className="text-[11px] text-ink/60">Checkouts</p>
+                <div className="min-w-0 rounded-2xl bg-white/90 p-3">
+                  <p className="truncate text-[11px] text-ink/60">Checkouts</p>
                   <p className="mt-1 font-display text-xl font-bold text-amber-700">
                     {analytics.totalCheckouts ?? 0}
                   </p>
@@ -1194,14 +1194,14 @@ export default function AdminPage() {
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
-                <div className="rounded-2xl bg-white/90 p-3.5">
-                  <p className="text-[11px] text-ink/60">Human Engaged</p>
+                <div className="min-w-0 rounded-2xl bg-white/90 p-3.5">
+                  <p className="truncate text-[11px] text-ink/60">Human Engaged</p>
                   <p className="mt-1 font-display text-xl font-bold text-emerald-700">
                     {analytics.humanViews ?? 0}
                   </p>
                 </div>
-                <div className="rounded-2xl bg-white/90 p-3.5">
-                  <p className="text-[11px] text-ink/60">Suspected Bots</p>
+                <div className="min-w-0 rounded-2xl bg-white/90 p-3.5">
+                  <p className="truncate text-[11px] text-ink/60">Suspected Bots</p>
                   <p className="mt-1 font-display text-xl font-bold text-red-700">
                     {analytics.suspectedBots ?? 0}
                   </p>
