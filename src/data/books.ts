@@ -168,9 +168,9 @@ export const BOOKS: Book[] = [
       "/books/the-focused-mind/page-3.jpg",
       "/books/the-focused-mind/page-4.jpg",
     ],
-    description: "Stop staying busy without making real progress. The Focused Mind is a practical, 9-chapter guide to understanding distraction, breaking the procrastination cycle, mastering digital interruptions, and building a flexible deep-work system that actually fits your everyday life.",
-    highlights: ["245 pages with 9 practical chapters","Actionable exercises, focus rituals & worksheets","Read on any device or print at home"],
-    keywords: ["overcome procrastination ebook pdf","deep focus guide pdf","productivity workbook for adults","building better habits book","stop distractions focus system","self improvement pdf book","time management and deep work guide"],
+    description: "Stop staying busy without making real progress. The Focused Mind is a practical, 9-chapter guide to understanding distraction, breaking the procrastination cycle, mastering digital interruptions, and building a flexible deep-work system that actually fits your everyday life. Includes 245 printable pages formatted for US Letter (8.5\" x 11\"). Instant PDF download — print unlimited copies at home or use on your iPad.",
+    highlights: ["245 pages with 9 practical chapters","Actionable exercises, focus rituals & worksheets","Read on any device or print at home","245 printable pages"],
+    keywords: ["overcome procrastination ebook pdf","deep focus guide pdf","productivity workbook for adults","building better habits book","stop distractions focus system","self improvement pdf book","time management and deep work guide","deep focus and habits pdf","reading printable pdf 8.5 x 11"],
   },
   {
     id: "the-focused-mind-2",
