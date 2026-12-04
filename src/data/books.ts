@@ -1,7 +1,7 @@
 // ─── MINDORA BOOKS CATALOG ─────────────────────────────────────────────
 // Add or edit books in the BOOKS array below. Prices are in USD.
 // PDF download links live safely on the server in src/server/book-downloads.ts (same book ids).
-export type Category = "Coloring" | "Puzzles" | "Activities" | "Reading" | "Cooking";
+export type Category = string;
 
 export interface Book {
   id: string;
