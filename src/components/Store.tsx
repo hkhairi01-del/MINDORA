@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import Script from "next/script";
 import { AnimatePresence, motion } from "framer-motion";
 import { BOOKS, type Book } from "@/data/books";
@@ -21,15 +22,8 @@ function trackPixel(eventName: string, params?: Record<string, unknown>) {
   }
 }
 
-const TABS = ["All", "Coloring", "Puzzles", "Activities", "Reading", "Cooking"] as const;
-
-function autoCategory(b: Book): (typeof TABS)[number] {
-  const text = `${b.title} ${b.subtitle} ${b.description}`.toLowerCase();
-  if (/\b(cook|cookbook|recipe|recipes|kitchen|baking|meal|chef)\b/.test(text)) return "Cooking";
-  if (/\b(activity book|activity bundle|screen-free|quest|scavenger|crafts)\b/.test(text)) return "Activities";
-  if (/\b(puzzle|puzzles|word search|sudoku|crossword|brain game|riddle|trivia)\b/.test(text)) return "Puzzles";
-  if (/\b(coloring|colouring|mandala|tracing)\b/.test(text)) return "Coloring";
-  return "Reading";
+function getCategory(b: Book): string {
+  return b.category?.trim() || "Reading";
 }
 
 const LEGAL: Record<string, { title: string; body: string }> = {
@@ -67,11 +61,16 @@ const REVIEWS = [
 ];
 
 export default function Store() {
-  const [tab, setTab] = useState<(typeof TABS)[number]>("All");
+  const [tab, setTab] = useState<string>("All");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [open, setOpen] = useState<Book | null>(null);
   const [legal, setLegal] = useState<string | null>(null);
   const [rate, setRate] = useState(0);
+
+  const visibleTabs = useMemo(
+    () => ["All", ...Array.from(new Set(BOOKS.map(getCategory)))],
+    []
+  );
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -113,7 +112,6 @@ export default function Store() {
     window.history.replaceState({}, "", url.toString());
   };
 
-  const visibleTabs = TABS.filter((t) => t === "All" || BOOKS.some((b) => autoCategory(b) === t));
   const setQty = (id: string, q: number) => setCart((c) => { const n = { ...c }; if (q <= 0) delete n[id]; else n[id] = Math.min(q, 10); return n; });
 
   const add = (id: string) => {
@@ -132,7 +130,7 @@ export default function Store() {
 
   const items = Object.entries(cart).map(([id, qty]) => ({ id, qty }));
   const order = priceOrder(items, rate);
-  const list = BOOKS.filter((b) => tab === "All" || autoCategory(b) === tab);
+  const list = BOOKS.filter((b) => tab === "All" || getCategory(b) === tab);
 
   const jump = (id: string) => {
     if (id === "checkout" || id === "pay") {
@@ -237,8 +235,10 @@ export default function Store() {
           {list.map((b) => (
             <div key={b.id} className="glass flex flex-col items-center rounded-3xl p-6 text-center transition hover:-translate-y-1">
               <div className="mb-8 mt-2"><Book3D book={b} w={150} onClick={() => selectBook(b)} /></div>
-              <p className="text-xs text-terra">{autoCategory(b)}</p>
-              <h3 className="font-display text-xl">{b.title}</h3>
+              <p className="text-xs text-terra">{getCategory(b)}</p>
+              <Link href={`/book/${b.id}`} className="transition hover:text-terra">
+                <h3 className="font-display text-xl">{b.title}</h3>
+              </Link>
               <p className="text-sm text-ink/60">{b.subtitle}</p>
               <p className="mt-1 text-xs text-ink/50">{b.format}, {b.pagesCount} pages</p>
               <p className="mt-3"><span className="text-xl font-semibold">${b.price}</span> <s className="text-sm text-ink/40">${b.originalPrice}</s></p>
@@ -247,7 +247,10 @@ export default function Store() {
                   <button onClick={() => add(b.id)} className="flex-1 rounded-full border border-gold py-2 text-sm text-terra transition hover:bg-gold hover:text-white">Add to Cart</button>
                   <button onClick={() => buyNow(b.id)} className="btn-gold flex-1 !px-3 !py-2 text-sm">Buy Now</button>
                 </div>
-                <button onClick={() => selectBook(b)} className="rounded-full border border-ink/25 py-2 text-sm transition hover:bg-ink hover:text-white">Flip Inside</button>
+                <div className="flex gap-2">
+                  <button onClick={() => selectBook(b)} className="flex-1 rounded-full border border-ink/25 py-2 text-sm transition hover:bg-ink hover:text-white">Flip Inside</button>
+                  <Link href={`/book/${b.id}`} className="rounded-full border border-ink/15 px-3 py-2 text-sm text-ink/70 transition hover:border-ink hover:text-ink">Details</Link>
+                </div>
               </div>
             </div>
           ))}
