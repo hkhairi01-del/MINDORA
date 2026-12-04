@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BOOKS, type Book } from "@/data/books";
 
-const CATEGORIES = ["Coloring", "Puzzles", "Activities", "Reading", "Cooking"] as const;
+const DEFAULT_CATEGORIES = ["Coloring", "Puzzles", "Activities", "Reading", "Cooking"];
 const inp = "w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm outline-none focus:border-gold";
 
 async function compressImage(file: File): Promise<string> {
@@ -37,7 +37,8 @@ export default function AdminPage() {
   const [id, setId] = useState("");
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
-  const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("Coloring");
+  const [category, setCategory] = useState<string>("Coloring");
+  const [customCategory, setCustomCategory] = useState("");
   const [price, setPrice] = useState("8.99");
   const [originalPrice, setOriginalPrice] = useState("14.99");
   const [pagesCount, setPagesCount] = useState("24");
@@ -56,6 +57,14 @@ export default function AdminPage() {
     setBooksList(BOOKS);
   }, []);
 
+  const allCategories = useMemo(() => {
+    const set = new Set<string>(DEFAULT_CATEGORIES);
+    booksList.forEach((b) => {
+      if (b.category?.trim()) set.add(b.category.trim());
+    });
+    return Array.from(set);
+  }, [booksList]);
+
   const handleTitleChange = (val: string) => {
     setTitle(val);
     if (!editingId && !id) {
@@ -69,6 +78,7 @@ export default function AdminPage() {
     setTitle("");
     setSubtitle("");
     setCategory("Coloring");
+    setCustomCategory("");
     setPrice("8.99");
     setOriginalPrice("14.99");
     setPagesCount("24");
@@ -87,7 +97,8 @@ export default function AdminPage() {
     setId(book.id);
     setTitle(book.title);
     setSubtitle(book.subtitle);
-    setCategory(CATEGORIES.includes(book.category as (typeof CATEGORIES)[number]) ? (book.category as (typeof CATEGORIES)[number]) : "Reading");
+    setCategory(book.category || "Reading");
+    setCustomCategory("");
     setPrice(String(book.price));
     setOriginalPrice(String(book.originalPrice));
     setPagesCount(String(book.pagesCount));
@@ -128,7 +139,10 @@ export default function AdminPage() {
 
   async function publish(e: React.FormEvent) {
     e.preventDefault();
+    const finalCategory = category === "__custom__" ? customCategory.trim() : category;
+    if (!finalCategory) return setMsg({ text: "Kteb smiya dyal l-Category jdida." });
     if (!editingId && !coverFile) return setMsg({ text: "Khtar taswira dyal l-Cover awalan." });
+
     setBusy(true);
     setMsg(null);
     try {
@@ -146,7 +160,7 @@ export default function AdminPage() {
             id,
             title,
             subtitle,
-            category,
+            category: finalCategory,
             price,
             originalPrice,
             pagesCount,
@@ -164,7 +178,7 @@ export default function AdminPage() {
             id,
             title,
             subtitle,
-            category,
+            category: finalCategory,
             price,
             originalPrice,
             pagesCount,
@@ -241,8 +255,9 @@ export default function AdminPage() {
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="mb-1 block text-xs font-semibold">Category</label>
-            <select className={inp} value={category} onChange={(e) => setCategory(e.target.value as (typeof CATEGORIES)[number])}>
-              {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            <select className={inp} value={category} onChange={(e) => setCategory(e.target.value)}>
+              {allCategories.map((c) => <option key={c} value={c}>{c}</option>)}
+              <option value="__custom__">+ Add New Category...</option>
             </select>
           </div>
           <div>
@@ -250,6 +265,19 @@ export default function AdminPage() {
             <input type="number" required className={inp} value={pagesCount} onChange={(e) => setPagesCount(e.target.value)} />
           </div>
         </div>
+
+        {category === "__custom__" && (
+          <div>
+            <label className="mb-1 block text-xs font-semibold">New Category Name</label>
+            <input
+              required
+              className={inp}
+              placeholder="Ex: Planners, Kids Stories, Crochet..."
+              value={customCategory}
+              onChange={(e) => setCustomCategory(e.target.value)}
+            />
+          </div>
+        )}
 
         <div className="grid grid-cols-3 gap-3">
           <div>
@@ -327,7 +355,7 @@ export default function AdminPage() {
               <img src={book.coverImage} alt={book.title} className="h-14 w-11 shrink-0 rounded-lg object-cover border border-ink/10" />
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">{book.title}</p>
-                <p className="text-xs text-ink/60">${book.price} · {book.pagesCount}p · {book.id}</p>
+                <p className="text-xs text-ink/60">${book.price} · {book.pagesCount}p · {book.category}</p>
               </div>
             </div>
             <div className="flex shrink-0 gap-2">
