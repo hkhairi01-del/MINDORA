@@ -1,5 +1,6 @@
 import "./globals.css";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Fraunces, Instrument_Sans } from "next/font/google";
 import { BOOKS } from "@/data/books";
 import PageTracker from "@/components/PageTracker";
@@ -99,7 +100,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(catalogJsonLd) }}
         />
-        <PageTracker />
+        <Suspense fallback={null}>
+          <PageTracker />
+        </Suspense>
         {children}
       </body>
     </html>
