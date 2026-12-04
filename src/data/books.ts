@@ -147,9 +147,9 @@ export const BOOKS: Book[] = [
       "/books/super-detective/page-3.jpg",
       "/books/super-detective/page-4.jpg",
     ],
-    description: "Become an Official Kid Detective! Packed with secret cipher code breakers, treehouse I Spy scenes, pirate treasure mazes, symmetry drawing, pixel art, and a Master Detective certificate.",
-    highlights: ["17 detective mission pages","Secret codes, mazes & I Spy","Includes agent badge & certificate"],
-    keywords: ["detective activity book for kids pdf","printable spy games for kids","kids code breaker puzzles","printable i spy and mazes","mystery puzzle book for children","secret cipher worksheets kids","printable kids brain teasers"],
+    description: "Become an Official Kid Detective! Packed with secret cipher code breakers, treehouse I Spy scenes, pirate treasure mazes, symmetry drawing, pixel art, and a Master Detective certificate. Includes 17 printable pages formatted for US Letter (8.5\" x 11\"). Instant PDF download — print unlimited copies at home or use on your iPad.",
+    highlights: ["17 detective mission pages","Secret codes, mazes & I Spy","Includes agent badge & certificate","17 printable pages"],
+    keywords: ["detective activity book for kids pdf","printable spy games for kids","kids code breaker puzzles","printable i spy and mazes","mystery puzzle book for children","secret cipher worksheets kids","printable kids brain teasers","screen free activities pdf","kids mystery puzzle pdf"],
   },
   {
     id: "the-focused-mind",
