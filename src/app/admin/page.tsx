@@ -34,6 +34,15 @@ type AnalyticsData = {
   humanBooks?: { name: string; count: number }[];
   sources?: { name: string; count: number }[];
   humanSources?: { name: string; count: number }[];
+  totalSales?: number;
+  totalRevenue?: number;
+  saleBooks?: { name: string; count: number }[];
+  periods?: {
+    today: { views: number; humans: number };
+    yesterday: { views: number; humans: number };
+    sevenDays: { views: number; humans: number };
+    oneMonth: { views: number; humans: number };
+  };
 };
 
 const CATEGORY_US_BANK: Record<string, string[]> = {
@@ -327,6 +336,7 @@ export default function AdminPage() {
 
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [loadingAnalytics, setLoadingAnalytics] = useState(false);
+  const [period, setPeriod] = useState<"today" | "yesterday" | "sevenDays" | "oneMonth">("today");
 
   useEffect(() => {
     setBooksList(BOOKS);
@@ -486,8 +496,8 @@ export default function AdminPage() {
       category: book.category,
       pagesCount: book.pagesCount,
       description: book.description,
-      highlights: book.highlights ?? [],
-      keywords: book.keywords ?? [],
+      highlights: b.highlights ?? [],
+      keywords: b.keywords ?? [],
       hasCover: Boolean(book.coverImage),
       previewsLength: book.previewPages?.length ?? 0,
     });
@@ -722,6 +732,13 @@ export default function AdminPage() {
     (analytics?.humanSources ?? []).forEach((s) => map.set(s.name, s.count));
     return map;
   }, [analytics?.humanSources]);
+
+  const activePeriodStats = useMemo(() => {
+    if (!analytics) return { views: 0, humans: 0 };
+    if (analytics.periods?.[period]) return analytics.periods[period];
+    if (period === "today") return { views: analytics.todayViews ?? 0, humans: analytics.humanViews ?? 0 };
+    return { views: 0, humans: 0 };
+  }, [analytics, period]);
 
   return (
     <main className="mx-auto w-full max-w-xl overflow-x-hidden px-4 py-10">
@@ -1184,6 +1201,61 @@ export default function AdminPage() {
             </p>
           ) : (
             <>
+              {/* Period Switcher: Today / Yesterday / 7 Days / 1 Month */}
+              <div className="rounded-2xl bg-white/90 p-3.5">
+                <div className="mb-2.5 grid grid-cols-4 gap-1 rounded-xl bg-ink/5 p-1 text-[11px] font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => setPeriod("today")}
+                    className={`rounded-lg py-1.5 transition ${
+                      period === "today" ? "bg-ink text-white" : "text-ink/70"
+                    }`}
+                  >
+                    Today
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPeriod("yesterday")}
+                    className={`rounded-lg py-1.5 transition ${
+                      period === "yesterday" ? "bg-ink text-white" : "text-ink/70"
+                    }`}
+                  >
+                    Yesterday
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPeriod("sevenDays")}
+                    className={`rounded-lg py-1.5 transition ${
+                      period === "sevenDays" ? "bg-ink text-white" : "text-ink/70"
+                    }`}
+                  >
+                    7 Days
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPeriod("oneMonth")}
+                    className={`rounded-lg py-1.5 transition ${
+                      period === "oneMonth" ? "bg-ink text-white" : "text-ink/70"
+                    }`}
+                  >
+                    1 Month
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="min-w-0 rounded-xl bg-ink/[0.03] p-3">
+                    <p className="truncate text-[11px] text-ink/60">Period Views</p>
+                    <p className="mt-1 font-display text-lg font-bold">{activePeriodStats.views}</p>
+                  </div>
+                  <div className="min-w-0 rounded-xl bg-ink/[0.03] p-3">
+                    <p className="truncate text-[11px] text-ink/60">Period Human Engaged</p>
+                    <p className="mt-1 font-display text-lg font-bold text-emerald-700">
+                      {activePeriodStats.humans}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
               <div className="grid grid-cols-3 gap-2">
                 <div className="min-w-0 rounded-2xl bg-white/90 p-3">
                   <p className="truncate text-[11px] text-ink/60">Total Views</p>
@@ -1197,6 +1269,21 @@ export default function AdminPage() {
                   <p className="truncate text-[11px] text-ink/60">Checkouts</p>
                   <p className="mt-1 font-display text-xl font-bold text-amber-700">
                     {analytics.totalCheckouts ?? 0}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="min-w-0 rounded-2xl bg-white/90 p-3.5">
+                  <p className="truncate text-[11px] text-ink/60">Confirmed Sales</p>
+                  <p className="mt-1 font-display text-xl font-bold text-emerald-700">
+                    {analytics.totalSales ?? 0}
+                  </p>
+                </div>
+                <div className="min-w-0 rounded-2xl bg-white/90 p-3.5">
+                  <p className="truncate text-[11px] text-ink/60">Revenue ($)</p>
+                  <p className="mt-1 font-display text-xl font-bold text-ink">
+                    ${(analytics.totalRevenue ?? 0).toFixed(2)}
                   </p>
                 </div>
               </div>
@@ -1312,6 +1399,23 @@ export default function AdminPage() {
                   </div>
                 )}
               </div>
+
+              {analytics.saleBooks && analytics.saleBooks.length > 0 && (
+                <div className="rounded-2xl bg-white/90 p-4 text-xs">
+                  <p className="mb-2 font-semibold">Top Sold Books</p>
+                  <div className="space-y-1.5">
+                    {analytics.saleBooks.map((b) => {
+                      const found = booksList.find((item) => item.id === b.name);
+                      return (
+                        <div key={b.name} className="flex items-center justify-between border-b border-ink/5 pb-1 last:border-0">
+                          <span className="truncate pr-2 font-medium">{found ? found.title : b.name}</span>
+                          <span className="shrink-0 font-bold text-emerald-700">{b.count} sold</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </>
           )}
         </section>
