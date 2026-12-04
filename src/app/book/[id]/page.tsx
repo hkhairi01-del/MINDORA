@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BOOKS } from "@/data/books";
 import Book3D from "@/components/Book3D";
+import BookDetailEnhancements from "@/components/BookDetailEnhancements";
 
 const SITE = "https://mindora.premium-product.com";
 
@@ -63,7 +64,10 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <Book3D book={book} />
+      <div className="flex justify-center pt-10">
+        <Book3D book={book} w={190} float />
+      </div>
+      <BookDetailEnhancements book={book} allBooks={BOOKS} />
     </>
   );
 }
