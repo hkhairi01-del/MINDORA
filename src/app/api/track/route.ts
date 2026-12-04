@@ -51,12 +51,14 @@ export async function POST(req: NextRequest) {
     if (event === "checkout_click") {
       const commands: (string | number)[][] = [
         ["INCR", "mindora:checkouts:total"],
+        ["INCR", `mindora:checkouts:day:${today}`],
       ];
       if (bookId) {
         commands.push(["ZINCRBY", "mindora:checkout_books", 1, bookId]);
       }
       if (!isBot) {
         commands.push(["INCR", "mindora:human_checkouts:total"]);
+        commands.push(["INCR", `mindora:human_checkouts:day:${today}`]);
       }
       await redisPipeline(commands);
       return NextResponse.json({ ok: true, event: "checkout_click", isBot });
@@ -95,6 +97,7 @@ export async function POST(req: NextRequest) {
 
     if (isBot) {
       commands.push(["INCR", "mindora:bots:total"]);
+      commands.push(["INCR", `mindora:bots:day:${today}`]);
     } else {
       commands.push(["ZINCRBY", "mindora:real_countries", 1, country]);
       if (source && source !== "Internal") {
