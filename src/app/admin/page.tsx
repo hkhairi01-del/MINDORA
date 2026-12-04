@@ -21,6 +21,14 @@ type SeoReport = {
   pinDescription: string;
 };
 
+type AnalyticsData = {
+  totalViews: number;
+  todayViews: number;
+  countries: { name: string; count: number }[];
+  books: { name: string; count: number }[];
+  pages: { name: string; count: number }[];
+};
+
 const CATEGORY_US_BANK: Record<string, string[]> = {
   Coloring: [
     "printable coloring book pdf",
@@ -163,7 +171,6 @@ function evaluateStrictSeo(params: {
 
   const checks: SeoCheck[] = [];
 
-  // 1. Title & Subtitle (20 pts)
   const titleOk = title.length >= 15 && title.length <= 95;
   const subtitleOk = subtitle.length >= 20 && subtitle.length <= 140;
   const titlePts = (titleOk ? 10 : 0) + (subtitleOk ? 10 : 0);
@@ -177,7 +184,6 @@ function evaluateStrictSeo(params: {
       : "Subtitle should be 20–140 characters stating audience & format.",
   });
 
-  // 2. Description Depth & Format Intent (25 pts)
   const descLenOk = desc.length >= 110;
   const hasLetterOrPdf = /pdf|8\.5|11|letter|print|download/i.test(`${desc} ${subtitle}`);
   const descPts = (descLenOk ? 15 : desc.length >= 60 ? 8 : 0) + (hasLetterOrPdf ? 10 : 0);
@@ -191,7 +197,6 @@ function evaluateStrictSeo(params: {
       : "Mention US Letter (8.5\" x 11\"), printable PDF, or instant download.",
   });
 
-  // 3. US Keywords Quality & Count (25 pts)
   const kwCountOk = cleanKw.length >= 7;
   const kwNoDupes = params.keywords.filter(Boolean).length === cleanKw.length;
   const kwPts = (kwCountOk ? 15 : cleanKw.length >= 4 ? 8 : 0) + (kwNoDupes ? 10 : 0);
@@ -205,7 +210,6 @@ function evaluateStrictSeo(params: {
       : "Remove duplicate or single-word keywords.",
   });
 
-  // 4. Highlights & Preview Pages (15 pts)
   const hlOk = hl.length >= 3;
   const mediaOk = params.hasCover && params.previewsLength >= 2;
   const mediaPts = (hlOk ? 8 : 0) + (mediaOk ? 7 : 0);
@@ -219,7 +223,6 @@ function evaluateStrictSeo(params: {
       : "Include a cover image and at least 2 preview pages.",
   });
 
-  // 5. Slug & Pinterest Pin Readiness (15 pts)
   const slugOk = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(params.id.trim());
   const pinTitle = `${title || `${category} Book`} — Printable PDF (${params.pagesCount || 24} Pages)`.slice(
     0,
@@ -287,7 +290,7 @@ async function compressImage(file: File): Promise<string> {
 }
 
 export default function AdminPage() {
-  const [activeTab, setActiveTab] = useState<"form" | "seo" | "audit">("form");
+  const [activeTab, setActiveTab] = useState<"form" | "seo" | "audit" | "analytics">("form");
   const [password, setPassword] = useState("");
   const [booksList, setBooksList] = useState<Book[]>(BOOKS);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -310,6 +313,9 @@ export default function AdminPage() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok?: boolean; text: string; link?: string } | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
+  const [loadingAnalytics, setLoadingAnalytics] = useState(false);
 
   useEffect(() => {
     setBooksList(BOOKS);
@@ -393,6 +399,29 @@ export default function AdminPage() {
     navigator.clipboard?.writeText(text);
     setCopiedKey(key);
     setTimeout(() => setCopiedKey((prev) => (prev === key ? null : prev)), 1500);
+  }
+
+  async function fetchAnalytics() {
+    if (!password) {
+      setMsg({ text: "Kteb Admin Password lfoq awalan bach t-chouf l-Analytics." });
+      return;
+    }
+    setLoadingAnalytics(true);
+    setMsg(null);
+    try {
+      const res = await fetch("/api/analytics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to load analytics");
+      setAnalytics(data);
+    } catch (err: unknown) {
+      setMsg({ text: err instanceof Error ? err.message : "Error loading analytics" });
+    } finally {
+      setLoadingAnalytics(false);
+    }
   }
 
   function autoGenerateMissingCurrent() {
@@ -707,7 +736,7 @@ export default function AdminPage() {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-ink/5 p-1.5 text-xs font-semibold">
+      <div className="mt-4 grid grid-cols-4 gap-1.5 rounded-2xl bg-ink/5 p-1.5 text-xs font-semibold">
         <button
           type="button"
           onClick={() => setActiveTab("form")}
@@ -715,7 +744,7 @@ export default function AdminPage() {
             activeTab === "form" ? "bg-ink text-white" : "text-ink/70"
           }`}
         >
-          Book Form
+          Form
         </button>
         <button
           type="button"
@@ -724,7 +753,7 @@ export default function AdminPage() {
             activeTab === "seo" ? "bg-ink text-white" : "text-ink/70"
           }`}
         >
-          Smart SEO ({liveSeo.score}%)
+          SEO ({liveSeo.score}%)
         </button>
         <button
           type="button"
@@ -734,6 +763,18 @@ export default function AdminPage() {
           }`}
         >
           Catalog ({booksList.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab("analytics");
+            if (password && !analytics) fetchAnalytics();
+          }}
+          className={`rounded-xl py-2.5 transition ${
+            activeTab === "analytics" ? "bg-ink text-white" : "text-ink/70"
+          }`}
+        >
+          Analytics
         </button>
       </div>
 
@@ -1099,6 +1140,80 @@ export default function AdminPage() {
               </div>
             </div>
           ))}
+        </section>
+      )}
+
+      {/* TAB 4: REAL-TIME ANALYTICS */}
+      {activeTab === "analytics" && (
+        <section className="glass mt-4 space-y-4 rounded-3xl p-5">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="font-display text-xl">Traffic & Book Views</h2>
+              <p className="text-xs text-ink/60">Live data from Upstash Redis</p>
+            </div>
+            <button
+              type="button"
+              disabled={loadingAnalytics}
+              onClick={fetchAnalytics}
+              className="rounded-xl bg-ink px-3.5 py-2 text-xs font-semibold text-white"
+            >
+              {loadingAnalytics ? "Loading..." : "Refresh"}
+            </button>
+          </div>
+
+          {!analytics ? (
+            <p className="rounded-2xl bg-white/80 p-4 text-xs text-ink/70">
+              Kteb Admin Password lfoq w wrrek 3la <strong>Refresh</strong> bach t-chouf z-ziyarat, d-dowal, w l-ktoba li t-chafo.
+            </p>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-2xl bg-white/90 p-4">
+                  <p className="text-xs text-ink/60">Total Pageviews</p>
+                  <p className="mt-1 font-display text-2xl font-bold">{analytics.totalViews}</p>
+                </div>
+                <div className="rounded-2xl bg-white/90 p-4">
+                  <p className="text-xs text-ink/60">Today Views</p>
+                  <p className="mt-1 font-display text-2xl font-bold text-emerald-700">{analytics.todayViews}</p>
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-white/90 p-4 text-xs">
+                <p className="mb-2 font-semibold">Top Countries</p>
+                {analytics.countries.length === 0 ? (
+                  <p className="text-ink/50">No country data yet.</p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {analytics.countries.map((c) => (
+                      <div key={c.name} className="flex items-center justify-between border-b border-ink/5 pb-1 last:border-0">
+                        <span className="font-medium">{c.name}</span>
+                        <span className="font-bold">{c.count}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="rounded-2xl bg-white/90 p-4 text-xs">
+                <p className="mb-2 font-semibold">Most Viewed Books</p>
+                {analytics.books.length === 0 ? (
+                  <p className="text-ink/50">No book views yet.</p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {analytics.books.map((b) => {
+                      const found = booksList.find((item) => item.id === b.name);
+                      return (
+                        <div key={b.name} className="flex items-center justify-between border-b border-ink/5 pb-1 last:border-0">
+                          <span className="truncate pr-2 font-medium">{found ? found.title : b.name}</span>
+                          <span className="shrink-0 font-bold">{b.count} views</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
         </section>
       )}
     </main>
