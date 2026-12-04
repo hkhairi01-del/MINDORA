@@ -32,6 +32,8 @@ type AnalyticsData = {
   humanViews?: number;
   suspectedBots?: number;
   humanBooks?: { name: string; count: number }[];
+  sources?: { name: string; count: number }[];
+  humanSources?: { name: string; count: number }[];
 };
 
 const CATEGORY_US_BANK: Record<string, string[]> = {
@@ -715,6 +717,12 @@ export default function AdminPage() {
       ? "bg-amber-500 text-white"
       : "bg-red-600 text-white";
 
+  const humanSourceMap = useMemo(() => {
+    const map = new Map<string, number>();
+    (analytics?.humanSources ?? []).forEach((s) => map.set(s.name, s.count));
+    return map;
+  }, [analytics?.humanSources]);
+
   return (
     <main className="mx-auto w-full max-w-xl overflow-x-hidden px-4 py-10">
       <div className="flex items-center justify-between gap-2">
@@ -1206,6 +1214,30 @@ export default function AdminPage() {
                     {analytics.suspectedBots ?? 0}
                   </p>
                 </div>
+              </div>
+
+              <div className="rounded-2xl bg-white/90 p-4 text-xs">
+                <p className="mb-2 font-semibold">Traffic Sources</p>
+                {!analytics.sources || analytics.sources.length === 0 ? (
+                  <p className="text-ink/50">No traffic source data yet.</p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {analytics.sources.map((s) => {
+                      const engagedCount = humanSourceMap.get(s.name) ?? 0;
+                      return (
+                        <div key={s.name} className="flex items-center justify-between border-b border-ink/5 pb-1 last:border-0">
+                          <span className="font-medium">{s.name}</span>
+                          <span className="shrink-0 font-bold">
+                            {s.count} visits
+                            {engagedCount > 0 && (
+                              <span className="ml-1.5 text-emerald-700">({engagedCount} human)</span>
+                            )}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               <div className="rounded-2xl bg-white/90 p-4 text-xs">
