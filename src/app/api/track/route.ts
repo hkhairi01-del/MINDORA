@@ -46,6 +46,7 @@ export async function POST(req: NextRequest) {
     }
 
     const isBot = detectBot(req);
+    const today = new Date().toISOString().slice(0, 10);
 
     if (event === "checkout_click") {
       const commands: (string | number)[][] = [
@@ -67,6 +68,7 @@ export async function POST(req: NextRequest) {
       }
       const commands: (string | number)[][] = [
         ["INCR", "mindora:humans:total"],
+        ["INCR", `mindora:humans:day:${today}`],
       ];
       if (bookId) {
         commands.push(["ZINCRBY", "mindora:human_books", 1, bookId]);
@@ -83,7 +85,6 @@ export async function POST(req: NextRequest) {
       req.headers.get("cf-ipcountry") ||
       "Unknown";
     const country = rawCountry.toUpperCase();
-    const today = new Date().toISOString().slice(0, 10);
 
     const commands: (string | number)[][] = [
       ["INCR", "mindora:views:total"],
