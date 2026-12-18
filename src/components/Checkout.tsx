@@ -84,7 +84,7 @@ function Bundle({ count }: { count: number }) {
       <div className="h-2 overflow-hidden rounded-full bg-ink/10">
         <motion.div
           className="h-full rounded-full"
-          style={{ background: "linear-gradient(90deg,#D97706,#C2410C)" }}
+          style={{ background: "linear-gradient(90deg,#B08A4F,#5C0E1E)" }}
           initial={false}
           animate={{ width: on ? "100%" : "50%" }}
           transition={{ type: "spring", stiffness: 80, damping: 14 }}
@@ -435,7 +435,7 @@ export default function Checkout({
             stripe={stripePromise}
             options={{
               clientSecret: secret,
-              appearance: { variables: { colorPrimary: "#C2410C" } },
+              appearance: { variables: { colorPrimary: "#5C0E1E" } },
             }}
           >
             <StripePay

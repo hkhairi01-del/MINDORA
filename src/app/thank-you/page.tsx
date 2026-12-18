@@ -24,7 +24,7 @@ export default function ThankYou() {
   const purchaseTracked = useRef(false);
 
   useEffect(() => {
-    const colors = ["#D97706", "#C2410C", "#111827", "#F59E0B"];
+    const colors = ["#B08A4F", "#5C0E1E", "#2B211C", "#F3E7D3"];
     setBits(
       Array.from({ length: 50 }, () => ({
         x: Math.random() * 100,
