@@ -15,4 +15,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "santa-christmas-cat": "https://drive.google.com/uc?export=download&id=1fQSVZKllzndQQSULYIHGJFZGhmgAhYYR",
   "christmas-tree-cat": "https://drive.google.com/uc?export=download&id=16m_j15Ou4BSuB78fevbpv8oSLOIFyk9f",
   "christmas-giftbox-cat": "https://drive.google.com/uc?export=download&id=1aqV6Sz8ZycSD6TIoeFPf7W6kMrkz00mM",
+  "fruit-cat-hat": "https://drive.google.com/uc?export=download&id=1mYLeyLhWyZSkQ7ObhMnTmm7VlJTaTk8D",
 };

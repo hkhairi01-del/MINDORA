@@ -323,4 +323,43 @@ export const BOOKS: Book[] = [
       "MindoraCraft"
 ],
   },
+  {
+    id: "fruit-cat-hat",
+    title: "Fruit Cat Hat Crochet Pattern PDF – 6 Cute Fruit Hats for Cats, Apple Strawberry Orange Carrot Peach Lemon, Sizes S M L, Instant Download",
+    subtitle: "8-page step-by-step fruit cat hat crochet pattern – 6 fruit designs in sizes S, M and L, instant PDF download",
+    category: "Crochet",
+    price: 2.99,
+    originalPrice: 2.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/fruit-cat-hat/cover.svg",
+    previewPages: [
+      "/books/fruit-cat-hat/page-1.svg",
+      "/books/fruit-cat-hat/page-2.svg"
+    ],
+    description: "Crochet the cutest fruit hats for your cat with this Fruit Cat Hat crochet pattern PDF from MindoraCraft! One pattern, six adorable designs: apple, strawberry, orange, carrot, peach and lemon — each with its own stem, leaf and fruit details, plus a ruffled brim and tie ropes. Written in three sizes (S, M and L) so you can make the perfect fit for your cat, for photos, birthdays, Halloween, Christmas cards or just because.\n\nWHAT'S INCLUDED\n• 8-page crochet pattern PDF (instant download, no physical item shipped)\n• 6 fruit designs: apple, strawberry, orange, carrot, peach, lemon\n• 3 sizes: S, M and L, with ear openings, ruffled brim and tie ropes\n• Materials list and stitch abbreviations (US terms)\n\nYOU'LL NEED\nCotton yarn (8/4) in yellow, red, orange, pink and green, plus small amounts of brown and black for stems/details, a 3mm crochet hook (1.5mm for peach/lemon details), tapestry needle and stitch marker.\n\nSKILL LEVEL\nConfident beginner to intermediate: you should be comfortable with magic ring, single crochet, increases/decreases, ear-opening chains, half-double/double crochet ruffle brim and small fruit details. Sizes are S, M and L as written in the pattern.\n\nHOW IT WORKS\nPurchase, download the PDF instantly, print it at home or follow along on your tablet/iPad, and start stitching today.\n\nDigital PDF only — no physical hat is shipped. Please supervise your cat while wearing handmade accessories and never leave ties unattended. Colours may vary slightly by screen. Please respect the designer's work: do not share, copy or resell this pattern.",
+    highlights: [
+      "8-page step-by-step crochet pattern PDF",
+      "6 fruit designs: apple, strawberry, orange, carrot, peach, lemon",
+      "3 sizes S, M and L with ear openings",
+      "Instant download – print or use on iPad",
+    ],
+    keywords: [
+      "fruit cat hat crochet pattern",
+      "cat hat crochet pattern pdf",
+      "crochet hat for cats",
+      "strawberry cat hat",
+      "apple cat hat",
+      "lemon cat hat",
+      "peach cat hat",
+      "carrot cat hat",
+      "orange cat hat",
+      "pet hat crochet pattern",
+      "cute cat costume crochet",
+      "cat photo prop pattern",
+      "crochet pet accessories",
+      "MindoraCraft",
+    ],
+  },
 ];
