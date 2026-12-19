@@ -7,6 +7,7 @@ import { BOOKS, type Book } from "@/data/books";
 import { priceOrder } from "@/lib/pricing";
 import { CROCHET_CATEGORY, isCrochetCategory, normalizeCategory, sameCategory, uniqueCategories } from "@/lib/categories";
 import Book3D from "./Book3D";
+import BooksArchiveHero from "./BooksArchiveHero";
 import Flipbook from "./Flipbook";
 import Checkout from "./Checkout";
 
@@ -253,35 +254,14 @@ export default function Store() {
       </header>
 
       {view === "books" ? (
-      <section className="relative overflow-hidden" aria-label="MindoraCraft Books">
-        <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-gold/20 blur-3xl" aria-hidden />
-        <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-burgundy/15 blur-3xl" aria-hidden />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-14 pt-12 md:grid-cols-2 md:py-20">
-          <motion.div {...reveal}>
-            <p className="text-xs font-bold uppercase tracking-[.3em] text-gold">MindoraCraft · Books</p>
-            <h1 className="mt-4 font-display text-5xl font-bold leading-[1.05] text-burgundy sm:text-6xl">Beautiful books, <span className="italic text-gold">made</span> to enjoy.</h1>
-            <p className="mt-5 max-w-md leading-relaxed text-ink/70">Creative PDF books from MindoraCraft — colouring, puzzles, kids activities and reading. Flip inside in 3D, download in seconds, print at home or enjoy on your iPad.</p>
-            <div className="mt-6 flex flex-wrap gap-2 text-sm">
-              {["Instant PDF Download", "Print Unlimited Copies", "Secure Checkout"].map((t) => <span key={t} className="glass rounded-full px-3 py-1">✓ {t}</span>)}
-            </div>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <button type="button" onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })} className="btn">Browse the books</button>
-            </div>
-          </motion.div>
-          <motion.div initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, ease: "easeOut" }} className="relative">
-            <div className="flex items-end justify-center gap-3 px-2 sm:gap-5">
-              {BOOKS.filter((b) => !isCrochetCategory(b.category)).slice(0, 3).map((b, i) => (
-                <Link key={b.id} href={`/book/${b.id}`} className={`block w-1/3 overflow-hidden rounded-xl border-4 border-white shadow-2xl shadow-burgundy/25 transition duration-500 hover:-translate-y-2 ${i === 1 ? "-translate-y-4 rotate-0" : i === 0 ? "-rotate-3" : "rotate-3"}`}>
-                  <img src={b.coverImage} alt={b.title} className="aspect-[3/4] w-full object-cover" />
-                </Link>
-              ))}
-            </div>
-            <div className="floaty mx-auto mt-8 flex w-fit items-center gap-3 rounded-2xl bg-ivory/95 px-4 py-3 shadow-xl shadow-burgundy/20 backdrop-blur">
-              <img src="/brand/mindoracraft-logo.svg" alt="" className="h-11 w-11 rounded-full object-cover" />
-              <div className="leading-tight"><p className="font-display font-bold text-burgundy">MindoraCraft</p><p className="text-xs text-ink/60">Creative books &amp; digital downloads</p></div>
-            </div>
-          </motion.div>
-        </div>
+      <section aria-label="MindoraCraft Books">
+        {/* Same BOOKS source as the catalog below: admin-added books are
+            committed into src/data/books.ts, so they appear in this hero
+            shelf (arc, caption, ruler) automatically, non-crochet only. */}
+        <BooksArchiveHero
+          books={BOOKS.filter((b) => !isCrochetCategory(b.category))}
+          onOpen={(b) => selectBook(b)}
+        />
         <div className="marquee overflow-hidden border-y border-gold/40 bg-burgundy py-3" aria-hidden>
           <div className="marquee-track flex w-max gap-10 whitespace-nowrap font-display text-sm font-semibold uppercase tracking-[.25em] text-cream">
             {Array.from({ length: 2 }).map((_, k) => (
