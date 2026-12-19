@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { normalizeCategory } from "@/lib/categories";
 
 const REPO = process.env.GITHUB_REPO || "hkhairi01-del/MINDORA";
 const BRANCH = "main";
@@ -92,7 +93,7 @@ export async function POST(req: Request) {
     id: ${JSON.stringify(id)},
     title: ${JSON.stringify(String(body.title).trim())},
     subtitle: ${JSON.stringify(String(body.subtitle || "").trim())},
-    category: ${JSON.stringify(body.category || "Coloring")},
+    category: ${JSON.stringify(normalizeCategory(body.category, "Coloring"))},
     price: ${Number(body.price) || 8.99},
     originalPrice: ${Number(body.originalPrice) || 14.99},
     pagesCount: ${Number(body.pagesCount) || 24},

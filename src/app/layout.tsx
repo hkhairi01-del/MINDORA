@@ -2,12 +2,12 @@ import "./globals.css";
 import type { Metadata } from "next";
 import Script from "next/script";
 import { Suspense } from "react";
-import { Fraunces, Instrument_Sans } from "next/font/google";
+import { Playfair_Display, Montserrat } from "next/font/google";
 import { BOOKS } from "@/data/books";
 import PageTracker from "@/components/PageTracker";
 
-const display = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" });
-const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument" });
+const display = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", weight: ["500","600","700","800"] });
+const sans = Montserrat({ subsets: ["latin"], variable: "--font-montserrat", weight: ["400","500","600","700"] });
 
 const SITE_URL = "https://mindora.premium-product.com";
 const META_PIXEL_ID =
