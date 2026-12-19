@@ -5,8 +5,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/api/", "/download", "/thank-you"],
+      disallow: ["/admin", "/admin/", "/api/", "/download", "/thank-you"],
     },
     sitemap: "https://mindora.premium-product.com/sitemap.xml",
+    host: "https://mindora.premium-product.com",
   };
 }

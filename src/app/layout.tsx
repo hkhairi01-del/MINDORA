@@ -14,7 +14,10 @@ const META_PIXEL_ID =
   process.env.NEXT_PUBLIC_META_PIXEL_ID || "30056262167298949";
 
 const BASE_KEYWORDS = [
+  "MindoraCraft",
   "MINDORA BOOKS",
+  "crochet patterns PDF",
+  "amigurumi crochet pattern",
   "printable PDF books",
   "digital coloring books",
   "printable activity books for kids",
@@ -29,39 +32,51 @@ const ALL_KEYWORDS = Array.from(
   ])
 );
 
+const SITE_TITLE = "Crochet Patterns & Printable PDF Books | MindoraCraft";
+const SITE_DESCRIPTION =
+  "Original crochet pattern PDFs from MindoraCraft plus printable coloring, puzzle and kids activity books from MINDORA BOOKS. Instant PDF download, print at home or use on your tablet.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "MINDORA BOOKS | Printable PDF books",
-    template: "%s | MINDORA BOOKS",
+    default: SITE_TITLE,
+    template: "%s | MindoraCraft",
   },
-  description:
-    "Coloring, cooking, story and puzzle books. Instant PDF download, print unlimited copies.",
+  description: SITE_DESCRIPTION,
   keywords: ALL_KEYWORDS,
+  alternates: { canonical: SITE_URL },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  },
+  // Google Search Console HTML-tag verification: set the code Google gives
+  // you as NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION in Vercel, then redeploy.
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
+    : {}),
   other: {
     "p:domain_verify": "f747de3b4befe2743438badb1f9fddc9",
   },
   openGraph: {
     type: "website",
     url: SITE_URL,
-    siteName: "MINDORA BOOKS",
-    title: "MINDORA BOOKS | Printable PDF books",
-    description:
-      "Coloring, cooking, story and puzzle books. Instant PDF download, print unlimited copies.",
+    siteName: "MindoraCraft",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     images: [
       {
         url: "/logo.jpg",
         width: 1200,
         height: 630,
-        alt: "MINDORA BOOKS — Printable PDF books",
+        alt: "MindoraCraft — Crochet patterns & printable PDF books",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "MINDORA BOOKS | Printable PDF books",
-    description:
-      "Coloring, cooking, story and puzzle books. Instant PDF download, print unlimited copies.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     images: ["/logo.jpg"],
   },
 };
@@ -69,25 +84,27 @@ export const metadata: Metadata = {
 const catalogJsonLd = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "MINDORA BOOKS Printable PDF Catalog",
+  name: "MindoraCraft Crochet Patterns & Printable PDF Books",
   url: SITE_URL,
   itemListElement: BOOKS.map((book, index) => ({
     "@type": "ListItem",
     position: index + 1,
     item: {
-      "@type": "Book",
+      "@type": "Product",
       name: book.title,
       description: book.description,
-      image: `${SITE_URL}${book.coverImage}`,
-      url: `${SITE_URL}/?book=${encodeURIComponent(book.id)}`,
-      numberOfPages: book.pagesCount,
-      bookFormat: "https://schema.org/EBook",
+      image: book.coverImage.startsWith("http") ? book.coverImage : `${SITE_URL}${book.coverImage}`,
+      url: `${SITE_URL}/book/${encodeURIComponent(book.id)}`,
+      sku: book.id,
+      category: book.category,
+      brand: { "@type": "Brand", name: book.category === "Crochet" ? "MindoraCraft" : "MINDORA BOOKS" },
       ...(book.keywords && book.keywords.length > 0
         ? { keywords: book.keywords.join(", ") }
         : {}),
       offers: {
         "@type": "Offer",
-        price: book.price,
+        url: `${SITE_URL}/book/${encodeURIComponent(book.id)}`,
+        price: book.price.toFixed(2),
         priceCurrency: "USD",
         availability: "https://schema.org/InStock",
       },
