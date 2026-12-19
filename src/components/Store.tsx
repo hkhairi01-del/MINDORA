@@ -6,9 +6,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { BOOKS, type Book } from "@/data/books";
 import { priceOrder } from "@/lib/pricing";
 import { CROCHET_CATEGORY, isCrochetCategory, normalizeCategory, sameCategory, uniqueCategories } from "@/lib/categories";
-import Book3D from "./Book3D";
 import BooksArchiveHero from "./BooksArchiveHero";
-import CrochetScrollFilm, { CrochetCatalogThread } from "./CrochetScrollFilm";
+import CrochetScrollFilm from "./CrochetScrollFilm";
 import Flipbook from "./Flipbook";
 import Checkout from "./Checkout";
 
@@ -64,6 +63,11 @@ const HOW = [
   { t: "Use on iPad or any tablet", d: "Open the PDF in GoodNotes, Notability or Apple Books, then color, solve or read with an Apple Pencil.",
     art: <svg viewBox="0 0 120 90" fill="none" strokeWidth="2" strokeLinejoin="round"><rect x="22" y="6" width="76" height="78" rx="9" fill="#fff" stroke="#2B211C" /><circle cx="60" cy="42" r="18" fill="#F3E3CE" stroke="#5C0E1E" /><circle cx="60" cy="42" r="8" stroke="#5C0E1E" /><path d="M96 18l10 52" stroke="#B08A4F" strokeWidth="4" strokeLinecap="round" /></svg> },
 ];
+const CAPTIONS: Record<string, [string, string][]> = {
+  books: [["01", "Instant PDF download, right after payment."], ["02", "Print at home, or use on iPad."], ["03", "Secure checkout, powered by Stripe."], ["04", "New books added from the library."]],
+  crochet: [["01", "Instant PDF pattern, right after payment."], ["02", "Print at home, or tick rows on iPad."], ["03", "Secure checkout, powered by Stripe."], ["04", "New patterns added regularly."]],
+};
+const GLYPHS = ["M8 1v14M4 5h8", "M8 1l6 7-6 7-6-7z", "M8 2v12M2 8h12", "M8 1v14M1 8h14M3 3l10 10M13 3L3 13", "M8 1l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"];
 const REVIEWS = [
   ["Sarah M.", "The coloring pages print super crisply and my kids loved the activity bundle. Zero screen time all weekend!"],
   ["Daniel K.", "The Focused Mind is practical with zero fluff. I've already started using the daily focus blocks and shutdown ritual."],
@@ -134,6 +138,15 @@ export default function Store() {
       }
     }
   }, []);
+
+  // One small observer for below-hero mask reveals (transform/opacity only).
+  useEffect(() => {
+    const els = document.querySelectorAll(".em-reveal:not(.in)");
+    if (!("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("in")); return; }
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "-40px" });
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, [view, tab]);
 
   const selectBook = (book: Book | null) => {
     setOpen(book);
@@ -263,8 +276,8 @@ export default function Store() {
           books={BOOKS.filter((b) => !isCrochetCategory(b.category))}
           onOpen={(b) => selectBook(b)}
         />
-        <div className="marquee overflow-hidden border-y border-gold/40 bg-burgundy py-3" aria-hidden>
-          <div className="marquee-track flex w-max gap-10 whitespace-nowrap font-display text-sm font-semibold uppercase tracking-[.25em] text-cream">
+        <div className="marquee em-marquee overflow-hidden py-3" aria-hidden>
+          <div className="marquee-track flex w-max gap-10 whitespace-nowrap font-display text-sm font-semibold uppercase tracking-[.25em] text-[#E8C9A8]">
             {Array.from({ length: 2 }).map((_, k) => (
               <span key={k} className="flex gap-10">{["Colouring", "Puzzles", "Kids Activities", "Reading", "Instant PDF", "Print at Home", "MindoraCraft"].map((w) => <span key={w}>{w} <span className="text-gold">✦</span></span>)}</span>
             ))}
@@ -280,8 +293,8 @@ export default function Store() {
           onBrowse={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })}
           onOpen={(b) => selectBook(b)}
         />
-        <div className="marquee overflow-hidden border-y border-gold/40 bg-burgundy py-3" aria-hidden>
-          <div className="marquee-track flex w-max gap-10 whitespace-nowrap font-display text-sm font-semibold uppercase tracking-[.25em] text-cream">
+        <div className="marquee em-marquee overflow-hidden py-3" aria-hidden>
+          <div className="marquee-track flex w-max gap-10 whitespace-nowrap font-display text-sm font-semibold uppercase tracking-[.25em] text-[#E8C9A8]">
             {Array.from({ length: 2 }).map((_, k) => (
               <span key={k} className="flex gap-10">{["Crochet", "Amigurumi", "Patterns", "Seasonal Makes", "Digital Downloads", "MindoraCraft"].map((w) => <span key={w}>{w} <span className="text-gold">✦</span></span>)}</span>
             ))}
@@ -290,103 +303,129 @@ export default function Store() {
       </section>
       )}
 
+      <div className="embers">
       {(view === "books" || crochetBooks.length > 0) && (
-      <section id="catalog" className="relative mx-auto max-w-6xl scroll-mt-16 px-5 py-12">
-        {view === "crochet" && <CrochetCatalogThread />}
-        <div className="relative" style={{ zIndex: 1 }}>
-        <p className="text-xs font-bold uppercase tracking-[.3em] text-gold">{view === "crochet" ? "MindoraCraft crochet" : "Shop the library"}</p>
-        <h2 className="mt-2 font-display text-3xl font-bold text-burgundy sm:text-4xl">{view === "crochet" ? "Crochet patterns" : "Books"}</h2>
-        <p className="mt-2 max-w-xl text-ink/65">{view === "crochet" ? "Original crochet pattern books and digital downloads from MindoraCraft." : "Colouring, puzzles, activities and reading — every category added from the admin panel appears here automatically."}</p>
+      <section id="catalog" className="relative scroll-mt-16 overflow-hidden px-5 pb-16 pt-14">
+        <div className="em-word" aria-hidden>{view === "crochet" ? "STITCH" : "MINDORA"}</div>
+        <svg aria-hidden className="pointer-events-none absolute right-[4%] top-6 hidden h-56 w-40 opacity-70 lg:block" viewBox="0 0 160 224" fill="none">
+          <circle cx="80" cy="86" r="34" fill="url(#emGlow)" />
+          <path d="M28 224V84a52 52 0 0 1 104 0v140" stroke="rgba(237,227,218,.28)" strokeWidth="3" />
+          <path d="M48 224V92a32 32 0 0 1 64 0v132M80 44v180M34 130h92M34 172h92" stroke="rgba(237,227,218,.16)" strokeWidth="2" />
+          <defs><radialGradient id="emGlow"><stop offset="0%" stopColor="#E8A15C" stopOpacity=".85" /><stop offset="55%" stopColor="#C5794B" stopOpacity=".35" /><stop offset="100%" stopColor="#C5794B" stopOpacity="0" /></radialGradient></defs>
+        </svg>
+        <div aria-hidden className="absolute left-5 top-40 hidden flex-col gap-4 text-[#EDE3DA]/55 xl:flex">
+          {GLYPHS.map((d) => <svg key={d} width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2"><path d={d} /></svg>)}
+        </div>
+        <div className="relative mx-auto max-w-6xl">
+        <div className="em-reveal">
+        <p className="em-eyebrow text-xs font-bold uppercase">{view === "crochet" ? "MindoraCraft crochet" : "Shop the library"}</p>
+        <h2 className="em-title mt-3 font-display text-4xl font-bold sm:text-5xl">{view === "crochet" ? "Crochet patterns" : "Books"}</h2>
+        <p className="em-sub mt-3 max-w-xl">{view === "crochet" ? "Original crochet pattern books and digital downloads from MindoraCraft." : "Colouring, puzzles, activities and reading — every category added from the admin panel appears here automatically."}</p>
+        <svg aria-hidden width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#D9A05B" strokeWidth="1.5" className="mt-5"><path d="M3 23L23 3M8 3h15v15" /></svg>
+        <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4">
+          {CAPTIONS[view].map(([n, t]) => <div key={n} className="em-caption"><b>{n}</b><span>{t}</span></div>)}
+        </div>
+        </div>
         {view === "books" && (
-          <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Book categories">
+          <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Book categories">
             {visibleTabs.map((t) => (
-              <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-                className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${tab === t ? "border-burgundy bg-burgundy text-ivory shadow-lg shadow-burgundy/25" : "border-ink/20 bg-white/60 hover:border-gold hover:text-burgundy"}`}>{t}</button>
+              <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className="em-chip">{t}</button>
             ))}
           </div>
         )}
         <motion.div key={`${view}-${tab}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((b) => (
-            <div key={b.id} className="book-card glass flex flex-col items-center rounded-[2rem] p-6 text-center">
-              <div className="mb-8 mt-2"><Book3D book={b} w={150} onClick={() => selectBook(b)} /></div>
-              <p className="text-xs font-bold uppercase tracking-[.2em] text-gold">{getCategory(b)}</p>
-              <Link href={`/book/${b.id}`} className="transition hover:text-terra">
-                <h3 className="font-display text-xl">{b.title}</h3>
+            <article key={b.id} className="em-card flex flex-col items-center p-6 text-center">
+              <button type="button" onClick={() => selectBook(b)} aria-label={`Flip inside ${b.title}`} className="em-stage cursor-pointer">
+                <span className="em-book block">
+                  <span className="em-back" aria-hidden />
+                  <span className="em-front"><img src={b.coverImage} alt={`${b.title} cover`} width={150} height={195} loading="lazy" decoding="async" /></span>
+                </span>
+                <span className="em-book-shadow block" aria-hidden />
+              </button>
+              <p className="mt-2 text-xs font-bold uppercase tracking-[.22em] text-[#D9A05B]">{getCategory(b)}</p>
+              <Link href={`/book/${b.id}`} className="transition hover:text-[#E8C9A8]">
+                <h3 className="mt-1 font-display text-xl text-[#EDE3DA]">{b.title}</h3>
               </Link>
-              <p className="text-sm text-ink/60">{b.subtitle}</p>
-              <p className="mt-1 text-xs text-ink/50">{b.format}, {b.pagesCount} pages</p>
-              <p className="mt-3"><span className="text-xl font-semibold">${b.price}</span> <s className="text-sm text-ink/40">${b.originalPrice}</s></p>
+              <p className="mt-1 text-sm text-[#EDE3DA]/70">{b.subtitle}</p>
+              <p className="mt-1 text-xs text-[#EDE3DA]/55">{b.format}, {b.pagesCount} pages</p>
+              <p className="mt-3 text-[#EDE3DA]"><span className="text-xl font-semibold">${b.price}</span> <s className="text-sm text-[#EDE3DA]/45">${b.originalPrice}</s></p>
               <div className="mt-4 grid w-full gap-2">
                 <div className="flex gap-2">
-                  <button onClick={() => add(b.id)} className="flex-1 rounded-full border border-gold py-2 text-sm text-terra transition hover:bg-gold hover:text-white">Add to Cart</button>
-                  <button onClick={() => buyNow(b.id)} className="btn-gold flex-1 !px-3 !py-2 text-sm">Buy Now</button>
+                  <button onClick={() => add(b.id)} className="em-btn em-btn-line flex-1 px-3">Add to Cart</button>
+                  <button onClick={() => buyNow(b.id)} className="em-btn em-btn-gold flex-1 px-3">Get Instant PDF</button>
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={() => selectBook(b)} className="flex-1 rounded-full border border-ink/25 py-2 text-sm transition hover:bg-ink hover:text-white">Flip Inside</button>
-                  <Link href={`/book/${b.id}`} className="rounded-full border border-ink/15 px-3 py-2 text-sm text-ink/70 transition hover:border-ink hover:text-ink">Details</Link>
+                  <button onClick={() => selectBook(b)} className="em-btn em-btn-ghost flex-1 px-3">Flip Inside</button>
+                  <Link href={`/book/${b.id}`} className="em-btn em-btn-ghost flex items-center px-4">Details</Link>
                 </div>
               </div>
-            </div>
+            </article>
           ))}
         </motion.div>
         </div>
+        <svg aria-hidden className="pointer-events-none absolute -bottom-1 left-0 h-16 w-full" viewBox="0 0 1440 90" preserveAspectRatio="none">
+          <path d="M0 90V38C180 6 420 22 720 74C1020 22 1260 6 1440 38V90Z" fill="#100B0D" />
+          <path d="M0 38C180 6 420 22 720 74C1020 22 1260 6 1440 38" fill="none" stroke="rgba(197,121,75,.5)" strokeWidth="2" />
+        </svg>
       </section>
       )}
 
       {view === "books" && (
       <>
-      <section className="mx-auto max-w-6xl px-5 py-12">
-        <h2 className="font-display text-3xl">Print at home or use on iPad</h2>
-        <p className="mt-2 max-w-xl text-ink/70">One purchase, two ways to enjoy every MINDORA BOOKS PDF.</p>
+      <section className="em-cv mx-auto max-w-6xl px-5 py-12">
+        <h2 className="em-title em-reveal font-display text-3xl sm:text-4xl">Print at home or use on iPad</h2>
+        <p className="em-sub mt-2 max-w-xl">One purchase, two ways to enjoy every MINDORA BOOKS PDF.</p>
         <div className="mt-6 grid gap-5 md:grid-cols-2">
           {HOW.map((h) => (
-            <motion.div key={h.t} {...reveal} className="glass flex items-center gap-6 rounded-3xl p-6">
+            <motion.div key={h.t} {...reveal} className="em-panel flex items-center gap-6 p-6">
               <div className="w-28 shrink-0">{h.art}</div>
-              <div><h3 className="font-display text-xl">{h.t}</h3><p className="mt-1 text-sm text-ink/70">{h.d}</p></div>
+              <div><h3 className="font-display text-xl text-[#EDE3DA]">{h.t}</h3><p className="mt-1 text-sm text-[#EDE3DA]/75">{h.d}</p></div>
             </motion.div>
           ))}
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 py-12">
-        <h2 className="font-display text-3xl">Readers say</h2>
+      <section className="em-cv mx-auto max-w-6xl px-5 py-12">
+        <h2 className="em-title em-reveal font-display text-3xl sm:text-4xl">Readers say</h2>
         <div className="mt-6 grid gap-5 md:grid-cols-3">
-          {REVIEWS.map(([n, t]) => <motion.figure key={n} {...reveal} className="glass rounded-2xl p-5"><blockquote className="text-ink/80">{t}</blockquote><figcaption className="mt-3 text-sm font-medium">{n}</figcaption></motion.figure>)}
+          {REVIEWS.map(([n, t]) => <motion.figure key={n} {...reveal} className="em-panel p-5"><span aria-hidden className="font-display text-3xl leading-none text-[#C5794B]">&ldquo;</span><blockquote className="mt-1 text-[#EDE3DA]/85">{t}</blockquote><figcaption className="mt-3 text-sm font-medium text-[#D9A05B]">{n}</figcaption></motion.figure>)}
         </div>
       </section>
 
       </>
       )}
 
-      <section id="faq" className="mx-auto max-w-3xl scroll-mt-16 px-5 py-12" aria-label={view === "crochet" ? "Crochet FAQ" : "Books FAQ"}>
-        <p className="text-xs font-bold uppercase tracking-[.3em] text-gold">{view === "crochet" ? "MindoraCraft Crochet" : "MindoraCraft Books"}</p>
-        <h2 className="mt-2 font-display text-3xl">{view === "crochet" ? "Crochet questions" : "Quick answers"}</h2>
-        <div className="mt-6 divide-y divide-ink/10">
-          {(view === "crochet" ? FAQ_CROCHET : FAQ_BOOKS).map(([q, a]) => <details key={q} className="py-4"><summary className="cursor-pointer font-medium">{q}</summary><p className="mt-2 text-ink/70">{a}</p></details>)}
+      <section id="faq" className="em-cv mx-auto max-w-3xl scroll-mt-16 px-5 py-12" aria-label={view === "crochet" ? "Crochet FAQ" : "Books FAQ"}>
+        <p className="em-eyebrow text-xs font-bold uppercase">{view === "crochet" ? "MindoraCraft Crochet" : "MindoraCraft Books"}</p>
+        <h2 className="em-title em-reveal mt-2 font-display text-3xl sm:text-4xl">{view === "crochet" ? "Crochet questions" : "Quick answers"}</h2>
+        <div className="mt-6 divide-y divide-[#EDE3DA]/15 border-y border-[#EDE3DA]/15">
+          {(view === "crochet" ? FAQ_CROCHET : FAQ_BOOKS).map(([q, a]) => <details key={q} className="py-2"><summary className="flex min-h-11 cursor-pointer items-center font-medium text-[#EDE3DA]">{q}</summary><p className="pb-3 text-[#EDE3DA]/75">{a}</p></details>)}
         </div>
       </section>
+      </div>
 
       <section id="checkout" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-16">
         <h2 className="mb-6 font-display text-3xl">Your cart</h2>
         <Checkout items={items} setQty={setQty} onRate={setRate} view={view} />
       </section>
 
-      <footer className="border-t border-ink/10 px-5 pb-24 pt-10 text-center text-sm text-ink/60 md:pb-10">
+      <footer className="em-footer border-t border-[#C5794B]/30 px-5 pb-24 pt-10 text-center text-sm md:pb-10">
         <img src="/brand/mindoracraft-logo.svg" alt="MindoraCraft logo" className="mx-auto mb-3 h-16 w-16 rounded-full border border-gold/50 object-cover" />
-        <p className="font-display text-lg font-bold tracking-[.18em] text-burgundy">MindoraCraft</p>
-        <p className="mt-1 text-xs tracking-[.2em] text-ink/50">CROCHET PATTERNS &amp; CREATIVE BOOKS</p>
+        <p className="font-display text-lg font-bold tracking-[.18em] text-[#EDE3DA]">MindoraCraft</p>
+        <p className="mt-1 text-xs tracking-[.2em] text-[#EDE3DA]/55">CROCHET PATTERNS &amp; CREATIVE BOOKS</p>
         <nav aria-label="MindoraCraft social media" className="mt-5 flex flex-wrap justify-center gap-2 text-xs font-semibold">
           {[["Facebook", "https://www.facebook.com/Mindoracraft"], ["Instagram", "https://www.instagram.com/mindoracraft_"], ["TikTok", "https://www.tiktok.com/@mindoracraft"], ["Pinterest", "https://www.pinterest.com/mindoracraftt"], ["Email", "mailto:mindoracraft@premium-product.com"]].map(([label, href]) => (
-            <a key={label} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="rounded-full border border-gold/60 bg-white/60 px-4 py-1.5 text-burgundy transition hover:bg-burgundy hover:text-ivory">{label}</a>
+            <a key={label} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="flex min-h-11 items-center rounded-full border border-[#C5794B]/60 px-4 text-[#E8C9A8] transition hover:bg-[#5C0E1E] hover:text-[#FAF0E4]">{label}</a>
           ))}
         </nav>
-        <p className="mt-1 text-xs">Need help? <a href="mailto:support@premium-product.com" className="underline hover:text-terra">support@premium-product.com</a></p>
+        <p className="mt-1 text-xs">Need help? <a href="mailto:support@premium-product.com" className="underline hover:text-[#D9A05B]">support@premium-product.com</a></p>
         <div className="mt-4 flex flex-wrap justify-center gap-4 text-xs">
-          <button onClick={() => setLegal("refund")} className="hover:text-terra underline">Refund Policy</button>
-          <button onClick={() => setLegal("privacy")} className="hover:text-terra underline">Privacy Policy</button>
-          <button onClick={() => setLegal("terms")} className="hover:text-terra underline">Terms of Service</button>
+          <button onClick={() => setLegal("refund")} className="min-h-11 underline hover:text-[#D9A05B]">Refund Policy</button>
+          <button onClick={() => setLegal("privacy")} className="min-h-11 underline hover:text-[#D9A05B]">Privacy Policy</button>
+          <button onClick={() => setLegal("terms")} className="min-h-11 underline hover:text-[#D9A05B]">Terms of Service</button>
         </div>
-        <p className="mt-4 text-xs text-ink/45">© {new Date().getFullYear()} MINDORA BOOKS — THINK · RELAX · DISCOVER</p>
+        <p className="mt-4 text-xs text-[#EDE3DA]/45">© {new Date().getFullYear()} MINDORA BOOKS — THINK · RELAX · DISCOVER</p>
       </footer>
 
       <div className="hidden md:block">
