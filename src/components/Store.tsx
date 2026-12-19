@@ -8,7 +8,8 @@ import { priceOrder } from "@/lib/pricing";
 import { CROCHET_CATEGORY, isCrochetCategory, normalizeCategory, sameCategory, uniqueCategories } from "@/lib/categories";
 import Book3D from "./Book3D";
 import BooksArchiveHero from "./BooksArchiveHero";
-import CrochetScrollFilm, { CrochetCatalogThread } from "./CrochetScrollFilm";
+import CrochetScrollFilm from "./CrochetScrollFilm";
+import LuxuryThread, { YarnBallMark } from "./LuxuryThread";
 import Flipbook from "./Flipbook";
 import Checkout from "./Checkout";
 
@@ -134,6 +135,22 @@ export default function Store() {
       }
     }
   }, []);
+
+  // Mask-slide reveals for the luxury sections below the heroes.
+  useEffect(() => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-lux-reveal]"));
+    if (!els.length) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      els.forEach((el) => el.classList.add("lux-in"));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("lux-in"); io.unobserve(e.target); } }),
+      { rootMargin: "0px 0px -60px 0px" }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [view, tab]);
 
   const selectBook = (book: Book | null) => {
     setOpen(book);
@@ -263,12 +280,14 @@ export default function Store() {
           books={BOOKS.filter((b) => !isCrochetCategory(b.category))}
           onOpen={(b) => selectBook(b)}
         />
-        <div className="marquee overflow-hidden border-y border-gold/40 bg-burgundy py-3" aria-hidden>
-          <div className="marquee-track flex w-max gap-10 whitespace-nowrap font-display text-sm font-semibold uppercase tracking-[.25em] text-cream">
+        <div className="marquee overflow-hidden bg-burgundy" aria-hidden>
+          <div className="lux-stitch-band" />
+          <div className="marquee-track flex w-max gap-10 whitespace-nowrap py-3 font-display text-sm font-semibold uppercase tracking-[.25em] text-cream">
             {Array.from({ length: 2 }).map((_, k) => (
               <span key={k} className="flex gap-10">{["Colouring", "Puzzles", "Kids Activities", "Reading", "Instant PDF", "Print at Home", "MindoraCraft"].map((w) => <span key={w}>{w} <span className="text-gold">✦</span></span>)}</span>
             ))}
           </div>
+          <div className="lux-stitch-band" />
         </div>
       </section>
       ) : (
@@ -280,113 +299,138 @@ export default function Store() {
           onBrowse={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })}
           onOpen={(b) => selectBook(b)}
         />
-        <div className="marquee overflow-hidden border-y border-gold/40 bg-burgundy py-3" aria-hidden>
-          <div className="marquee-track flex w-max gap-10 whitespace-nowrap font-display text-sm font-semibold uppercase tracking-[.25em] text-cream">
+        <div className="marquee overflow-hidden bg-burgundy" aria-hidden>
+          <div className="lux-stitch-band" />
+          <div className="marquee-track flex w-max gap-10 whitespace-nowrap py-3 font-display text-sm font-semibold uppercase tracking-[.25em] text-cream">
             {Array.from({ length: 2 }).map((_, k) => (
               <span key={k} className="flex gap-10">{["Crochet", "Amigurumi", "Patterns", "Seasonal Makes", "Digital Downloads", "MindoraCraft"].map((w) => <span key={w}>{w} <span className="text-gold">✦</span></span>)}</span>
             ))}
           </div>
+          <div className="lux-stitch-band" />
         </div>
       </section>
       )}
 
+      <div className="lux-paper lux-halftone relative overflow-hidden">
+        <LuxuryThread />
       {(view === "books" || crochetBooks.length > 0) && (
-      <section id="catalog" className="relative mx-auto max-w-6xl scroll-mt-16 px-5 py-12">
-        {view === "crochet" && <CrochetCatalogThread />}
-        <div className="relative" style={{ zIndex: 1 }}>
-        <p className="text-xs font-bold uppercase tracking-[.3em] text-gold">{view === "crochet" ? "MindoraCraft crochet" : "Shop the library"}</p>
-        <h2 className="mt-2 font-display text-3xl font-bold text-burgundy sm:text-4xl">{view === "crochet" ? "Crochet patterns" : "Books"}</h2>
-        <p className="mt-2 max-w-xl text-ink/65">{view === "crochet" ? "Original crochet pattern books and digital downloads from MindoraCraft." : "Colouring, puzzles, activities and reading — every category added from the admin panel appears here automatically."}</p>
+      <section id="catalog" className="relative mx-auto max-w-6xl scroll-mt-16 px-5 py-14 sm:py-20" style={{ zIndex: 1 }}>
+        <div data-lux-reveal className="lux-reveal">
+        <p className="lux-eyebrow"><YarnBallMark className="h-7 w-7 shrink-0" />{view === "crochet" ? "MindoraCraft crochet" : "Shop the library"}</p>
+        <h2 className="lux-title mt-3">{view === "crochet" ? "Crochet patterns." : "The library."}</h2>
+        <p className="mt-3 max-w-xl leading-relaxed text-ink/75">{view === "crochet" ? "Original crochet pattern books and digital downloads from MindoraCraft." : "Colouring, puzzles, activities and reading — every category added from the admin panel appears here automatically."}</p>
+        <div className="lux-ruler mt-6" aria-hidden />
         {view === "books" && (
-          <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Book categories">
+          <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Book categories">
             {visibleTabs.map((t) => (
               <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-                className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${tab === t ? "border-burgundy bg-burgundy text-ivory shadow-lg shadow-burgundy/25" : "border-ink/20 bg-white/60 hover:border-gold hover:text-burgundy"}`}>{t}</button>
+                className="lux-chip">{t}</button>
             ))}
           </div>
         )}
         <motion.div key={`${view}-${tab}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((b) => (
-            <div key={b.id} className="book-card glass flex flex-col items-center rounded-[2rem] p-6 text-center">
-              <div className="mb-8 mt-2"><Book3D book={b} w={150} onClick={() => selectBook(b)} /></div>
-              <p className="text-xs font-bold uppercase tracking-[.2em] text-gold">{getCategory(b)}</p>
-              <Link href={`/book/${b.id}`} className="transition hover:text-terra">
-                <h3 className="font-display text-xl">{b.title}</h3>
+            <div key={b.id} className="lux-card flex flex-col items-center p-7 pl-9">
+              <div className="lux-cover relative z-[1] mb-8 mt-2"><Book3D book={b} w={150} onClick={() => selectBook(b)} /></div>
+              <p className="relative z-[1] text-[11px] font-bold uppercase tracking-[.28em] text-[#7A1628]">{getCategory(b)}</p>
+              <Link href={`/book/${b.id}`} className="relative z-[1] transition hover:text-terra">
+                <h3 className="mt-1 font-display text-[1.35rem] font-bold leading-snug text-burgundy">{b.title}</h3>
               </Link>
-              <p className="text-sm text-ink/60">{b.subtitle}</p>
-              <p className="mt-1 text-xs text-ink/50">{b.format}, {b.pagesCount} pages</p>
-              <p className="mt-3"><span className="text-xl font-semibold">${b.price}</span> <s className="text-sm text-ink/40">${b.originalPrice}</s></p>
-              <div className="mt-4 grid w-full gap-2">
+              <p className="relative z-[1] mt-1 text-sm leading-relaxed text-ink/70">{b.subtitle}</p>
+              <p className="relative z-[1] mt-2 text-[11px] font-semibold uppercase tracking-[.18em] text-ink/60">{b.format} · {b.pagesCount} pages</p>
+              <p className="relative z-[1] mt-3"><span className="font-display text-2xl font-bold text-burgundy">${b.price}</span> <s className="text-sm text-ink/55">${b.originalPrice}</s></p>
+              <div className="relative z-[1] mt-5 grid w-full gap-2">
                 <div className="flex gap-2">
-                  <button onClick={() => add(b.id)} className="flex-1 rounded-full border border-gold py-2 text-sm text-terra transition hover:bg-gold hover:text-white">Add to Cart</button>
-                  <button onClick={() => buyNow(b.id)} className="btn-gold flex-1 !px-3 !py-2 text-sm">Buy Now</button>
+                  <button onClick={() => add(b.id)} className="lux-btn flex-1 border border-burgundy/50 bg-white/70 text-burgundy hover:bg-burgundy hover:text-ivory">Add to Cart</button>
+                  <button onClick={() => buyNow(b.id)} className="lux-btn flex-1 bg-burgundy text-ivory shadow-lg shadow-burgundy/25 hover:bg-[#7A1628]">Get Instant PDF</button>
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={() => selectBook(b)} className="flex-1 rounded-full border border-ink/25 py-2 text-sm transition hover:bg-ink hover:text-white">Flip Inside</button>
-                  <Link href={`/book/${b.id}`} className="rounded-full border border-ink/15 px-3 py-2 text-sm text-ink/70 transition hover:border-ink hover:text-ink">Details</Link>
+                  <button onClick={() => selectBook(b)} className="lux-btn flex-1 border border-gold bg-transparent text-ink hover:bg-gold hover:text-white">Flip Inside</button>
+                  <Link href={`/book/${b.id}`} className="lux-btn border border-ink/25 px-4 text-ink/80 hover:border-burgundy hover:text-burgundy">Details</Link>
                 </div>
               </div>
             </div>
           ))}
         </motion.div>
+        {list.length === 0 && (
+          <div className="lux-panel mt-8 p-8 text-center">
+            <YarnBallMark className="mx-auto h-10 w-10" />
+            <p className="relative z-[1] mt-3 font-display text-xl font-bold text-burgundy">Nothing on this shelf yet.</p>
+            <p className="relative z-[1] mt-1 text-sm text-ink/70">New pieces are being prepared with care — please check back soon.</p>
+          </div>
+        )}
         </div>
       </section>
       )}
 
       {view === "books" && (
       <>
-      <section className="mx-auto max-w-6xl px-5 py-12">
-        <h2 className="font-display text-3xl">Print at home or use on iPad</h2>
-        <p className="mt-2 max-w-xl text-ink/70">One purchase, two ways to enjoy every MINDORA BOOKS PDF.</p>
+      <section className="relative mx-auto max-w-6xl px-5 py-14" style={{ zIndex: 1 }}>
+        <div data-lux-reveal className="lux-reveal">
+        <p className="lux-eyebrow"><YarnBallMark className="h-7 w-7 shrink-0" />How it works</p>
+        <h2 className="lux-title mt-3">Print at home, or use on iPad.</h2>
+        <p className="mt-3 max-w-xl leading-relaxed text-ink/75">One purchase, two ways to enjoy every MINDORA BOOKS PDF.</p>
+        <div className="lux-ruler mt-6" aria-hidden />
+        </div>
         <div className="mt-6 grid gap-5 md:grid-cols-2">
           {HOW.map((h) => (
-            <motion.div key={h.t} {...reveal} className="glass flex items-center gap-6 rounded-3xl p-6">
+            <motion.div key={h.t} {...reveal} className="lux-panel flex items-center gap-6 p-7">
               <div className="w-28 shrink-0">{h.art}</div>
-              <div><h3 className="font-display text-xl">{h.t}</h3><p className="mt-1 text-sm text-ink/70">{h.d}</p></div>
+              <div className="relative z-[1]"><h3 className="font-display text-xl font-bold text-burgundy">{h.t}</h3><p className="mt-1 text-sm leading-relaxed text-ink/75">{h.d}</p></div>
             </motion.div>
           ))}
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 py-12">
-        <h2 className="font-display text-3xl">Readers say</h2>
+      <section className="relative mx-auto max-w-6xl px-5 py-14" style={{ zIndex: 1 }}>
+        <div data-lux-reveal className="lux-reveal">
+        <p className="lux-eyebrow"><YarnBallMark className="h-7 w-7 shrink-0" />From our readers</p>
+        <h2 className="lux-title mt-3">Readers say.</h2>
+        <div className="lux-ruler mt-6" aria-hidden />
+        </div>
         <div className="mt-6 grid gap-5 md:grid-cols-3">
-          {REVIEWS.map(([n, t]) => <motion.figure key={n} {...reveal} className="glass rounded-2xl p-5"><blockquote className="text-ink/80">{t}</blockquote><figcaption className="mt-3 text-sm font-medium">{n}</figcaption></motion.figure>)}
+          {REVIEWS.map(([n, t]) => <motion.figure key={n} {...reveal} className="lux-panel p-7"><p aria-hidden className="relative z-[1] font-display text-4xl leading-none text-gold">&ldquo;</p><blockquote className="relative z-[1] mt-1 leading-relaxed text-ink/85">{t}</blockquote><div className="gold-rule relative z-[1] my-4" aria-hidden /><figcaption className="relative z-[1] text-sm font-bold uppercase tracking-[.14em] text-burgundy">{n}</figcaption></motion.figure>)}
         </div>
       </section>
 
       </>
       )}
 
-      <section id="faq" className="mx-auto max-w-3xl scroll-mt-16 px-5 py-12" aria-label={view === "crochet" ? "Crochet FAQ" : "Books FAQ"}>
-        <p className="text-xs font-bold uppercase tracking-[.3em] text-gold">{view === "crochet" ? "MindoraCraft Crochet" : "MindoraCraft Books"}</p>
-        <h2 className="mt-2 font-display text-3xl">{view === "crochet" ? "Crochet questions" : "Quick answers"}</h2>
-        <div className="mt-6 divide-y divide-ink/10">
-          {(view === "crochet" ? FAQ_CROCHET : FAQ_BOOKS).map(([q, a]) => <details key={q} className="py-4"><summary className="cursor-pointer font-medium">{q}</summary><p className="mt-2 text-ink/70">{a}</p></details>)}
+      <section id="faq" className="lux-faq relative mx-auto max-w-3xl scroll-mt-16 px-5 py-14 sm:py-20" style={{ zIndex: 1 }} aria-label={view === "crochet" ? "Crochet FAQ" : "Books FAQ"}>
+        <div data-lux-reveal className="lux-reveal">
+        <p className="lux-eyebrow"><YarnBallMark className="h-7 w-7 shrink-0" />{view === "crochet" ? "MindoraCraft Crochet" : "MindoraCraft Books"}</p>
+        <h2 className="lux-title mt-3">{view === "crochet" ? "Crochet questions." : "Quick answers."}</h2>
+        <div className="lux-ruler mt-6" aria-hidden />
+        </div>
+        <div className="mt-4">
+          {(view === "crochet" ? FAQ_CROCHET : FAQ_BOOKS).map(([q, a]) => <details key={q} className="py-2"><summary>{q}</summary><p className="pb-4 leading-relaxed text-ink/75">{a}</p></details>)}
         </div>
       </section>
+      </div>
 
       <section id="checkout" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-16">
         <h2 className="mb-6 font-display text-3xl">Your cart</h2>
         <Checkout items={items} setQty={setQty} onRate={setRate} view={view} />
       </section>
 
-      <footer className="border-t border-ink/10 px-5 pb-24 pt-10 text-center text-sm text-ink/60 md:pb-10">
-        <img src="/brand/mindoracraft-logo.svg" alt="MindoraCraft logo" className="mx-auto mb-3 h-16 w-16 rounded-full border border-gold/50 object-cover" />
-        <p className="font-display text-lg font-bold tracking-[.18em] text-burgundy">MindoraCraft</p>
-        <p className="mt-1 text-xs tracking-[.2em] text-ink/50">CROCHET PATTERNS &amp; CREATIVE BOOKS</p>
-        <nav aria-label="MindoraCraft social media" className="mt-5 flex flex-wrap justify-center gap-2 text-xs font-semibold">
+      <footer className="lux-footer px-5 pb-24 pt-14 text-center text-sm md:pb-12">
+        <div className="lux-stitch-band relative z-[1] mx-auto mb-10 max-w-3xl" aria-hidden />
+        <img src="/brand/mindoracraft-logo.svg" alt="MindoraCraft logo" className="relative z-[1] mx-auto mb-4 h-20 w-20 rounded-full border-2 border-gold object-cover shadow-2xl" />
+        <p className="relative z-[1] font-display text-2xl font-bold tracking-[.14em] text-cream">MindoraCraft</p>
+        <p className="relative z-[1] mt-1 text-[11px] font-semibold tracking-[.28em] text-gold">CROCHET PATTERNS &amp; CREATIVE BOOKS</p>
+        <nav aria-label="MindoraCraft social media" className="relative z-[1] mt-7 flex flex-wrap justify-center gap-2 text-xs font-semibold">
           {[["Facebook", "https://www.facebook.com/Mindoracraft"], ["Instagram", "https://www.instagram.com/mindoracraft_"], ["TikTok", "https://www.tiktok.com/@mindoracraft"], ["Pinterest", "https://www.pinterest.com/mindoracraftt"], ["Email", "mailto:mindoracraft@premium-product.com"]].map(([label, href]) => (
-            <a key={label} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="rounded-full border border-gold/60 bg-white/60 px-4 py-1.5 text-burgundy transition hover:bg-burgundy hover:text-ivory">{label}</a>
+            <a key={label} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="lux-btn relative z-[1] border border-gold/70 bg-white/5 px-5 text-cream hover:bg-gold hover:text-burgundy">{label}</a>
           ))}
         </nav>
-        <p className="mt-1 text-xs">Need help? <a href="mailto:support@premium-product.com" className="underline hover:text-terra">support@premium-product.com</a></p>
-        <div className="mt-4 flex flex-wrap justify-center gap-4 text-xs">
-          <button onClick={() => setLegal("refund")} className="hover:text-terra underline">Refund Policy</button>
-          <button onClick={() => setLegal("privacy")} className="hover:text-terra underline">Privacy Policy</button>
-          <button onClick={() => setLegal("terms")} className="hover:text-terra underline">Terms of Service</button>
+        <p className="relative z-[1] mt-6 text-sm text-cream/85">Need help? <a href="mailto:support@premium-product.com" className="font-semibold text-gold underline underline-offset-4 hover:text-cream">support@premium-product.com</a></p>
+        <div className="relative z-[1] mt-5 flex flex-wrap justify-center gap-5 text-xs font-semibold text-cream/85">
+          <button onClick={() => setLegal("refund")} className="min-h-11 underline underline-offset-4 hover:text-gold">Refund Policy</button>
+          <button onClick={() => setLegal("privacy")} className="min-h-11 underline underline-offset-4 hover:text-gold">Privacy Policy</button>
+          <button onClick={() => setLegal("terms")} className="min-h-11 underline underline-offset-4 hover:text-gold">Terms of Service</button>
         </div>
-        <p className="mt-4 text-xs text-ink/45">© {new Date().getFullYear()} MINDORA BOOKS — THINK · RELAX · DISCOVER</p>
+        <div className="lux-ruler relative z-[1] mx-auto mt-8 max-w-3xl opacity-70" aria-hidden />
+        <p className="relative z-[1] mt-5 text-[11px] font-semibold tracking-[.22em] text-cream/70">© {new Date().getFullYear()} MINDORA BOOKS — THINK · RELAX · DISCOVER</p>
       </footer>
 
       <div className="hidden md:block">
