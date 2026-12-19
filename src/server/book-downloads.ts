@@ -18,4 +18,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "halloween-gnome-cats": "https://drive.google.com/uc?export=download&id=1r2usZUv7_AjfKe6v2czk8DgMvrFA-tjG",
   "fruit-cat-hat": "https://drive.google.com/uc?export=download&id=1mYLeyLhWyZSkQ7ObhMnTmm7VlJTaTk8D",
   "merry-green-elf": "https://drive.google.com/uc?export=download&id=1ocx2OKgv1-f4taKOctAtCDmGbM_tOrQz",
+  "mint-sponge-buddy": "https://drive.google.com/uc?export=download&id=1mvck-aVo0FCsQ-jnrnOrEKNRVoFdOTQw",
 };

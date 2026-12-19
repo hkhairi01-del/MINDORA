@@ -432,4 +432,38 @@ export const BOOKS: Book[] = [
       "MindoraCraft",
     ],
   },
+  {
+    id: "mint-sponge-buddy",
+    title: "Mint Sponge Buddy Amigurumi Crochet Pattern PDF – Cute Sailor Sponge Plush with Hat, Tie and Collar, Instant Download",
+    subtitle: "6-page step-by-step mint sponge buddy amigurumi pattern with sailor hat, tie and collar – instant PDF download",
+    category: "Crochet",
+    price: 3.99,
+    originalPrice: 3.99,
+    pagesCount: 6,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/mint-sponge-buddy/cover.svg",
+    previewPages: [
+      "/books/mint-sponge-buddy/page-1.svg",
+      "/books/mint-sponge-buddy/page-2.svg"
+    ],
+    description: "Crochet a cute Mint Sponge Buddy with this 6-page amigurumi crochet pattern PDF from MindoraCraft! A rectangular sponge buddy in a sailor hat, shirt, tie and collar — a fun crochet plush, a handmade gift or a playful addition to your amigurumi collection.\n\nWHAT'S INCLUDED\n• 6-page crochet pattern PDF (instant download, no physical item shipped)\n• Body, pants and shirt, legs with socks and shoes, arms and belt\n• Felt eyes and teeth, nose, sailor hat with anchor, tie and collar\n• US stitch abbreviations and 2 reference photos\n\nMATERIALS YOU'LL NEED (not included)\n• 2 mm crochet hook\n• Yarn in yellow, white, brown, black, red, turquoise and blue\n• White and red felt, acetate or similar stiff sheet, glue, needle and scissors\n\nFinished size, yarn weight and difficulty level are not stated in the pattern, so your finished size will depend on your yarn, hook and tension.\n\nHOW IT WORKS\nPurchase, download the PDF instantly, print it at home or follow along on your tablet/iPad, and start stitching today.\n\nThis is a digital crochet pattern (PDF) only — not a finished toy. Colours may vary slightly by screen. Please respect the designer's work: do not share, copy or resell this pattern.",
+    highlights: [
+      "6-page step-by-step amigurumi pattern PDF",
+      "Sailor hat, tie and collar details",
+      "Felt eyes and teeth, 2 reference photos",
+      "Instant download – print or use on iPad",
+    ],
+    keywords: [
+      "mint sponge buddy crochet pattern",
+      "sponge amigurumi pattern",
+      "sailor hat plush crochet",
+      "cute crochet plush pdf",
+      "amigurumi pattern instant download",
+      "crochet toy pattern",
+      "felt eyes amigurumi",
+      "instant download pdf",
+      "MindoraCraft",
+    ],
+  },
 ];
