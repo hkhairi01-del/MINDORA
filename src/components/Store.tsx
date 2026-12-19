@@ -50,7 +50,7 @@ const FAQ_BOOKS = [
   ["What if something goes wrong?", "Email support@premium-product.com within 14 days if a file won't open or isn't as described, and we'll refund you."],
 ];
 const FAQ_CROCHET = [
-  ["How do I receive my crochet pattern?", "Crochet patterns are digital PDF downloads. When a pattern is available and your payment succeeds, your download page unlocks right away \u2014 no physical item is shipped."],
+  ["How do I receive my crochet pattern?", "Crochet patterns are digital PDF downloads. When a pattern is available and your payment succeeds, your download page unlocks right away — no physical item is shipped."],
   ["What skill level do I need?", "Each pattern listing states its skill level before you buy, so you can check whether it suits you. If you are unsure, email us and we will help you decide."],
   ["What materials do I need?", "The materials list (yarn, hook size and notions) is shown on each pattern listing. Materials are not included with the digital pattern."],
   ["Can I print the pattern or use it on iPad?", "Yes. Print the PDF at home for personal use, or open it on an iPad or tablet in any PDF app and tick off rows as you go."],
@@ -233,7 +233,7 @@ export default function Store() {
         </>
       )}
 
-      <div className="bg-burgundy px-4 py-2 text-center text-xs font-medium tracking-wide text-ivory">{view === "crochet" ? "MindoraCraft Crochet Patterns \u2022 Original Digital Downloads" : "Instant PDF Download \u2022 Buy 2+ Books: Save 15% Today + Unlock 20% OFF Your Next Order!"}</div>
+      <div className="bg-burgundy px-4 py-2 text-center text-xs font-medium tracking-wide text-ivory">{view === "crochet" ? "MindoraCraft Crochet Patterns • Original Digital Downloads" : "Instant PDF Download • Buy 2+ Books: Save 15% Today + Unlock 20% OFF Your Next Order!"}</div>
       <header className="glass sticky top-0 z-30 border-x-0 border-t-0">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3">
           <a href="#" onClick={(e) => { e.preventDefault(); goView("books"); }} className="flex min-w-0 items-center gap-3" aria-label="MindoraCraft home">
@@ -258,11 +258,11 @@ export default function Store() {
         <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-burgundy/15 blur-3xl" aria-hidden />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-14 pt-12 md:grid-cols-2 md:py-20">
           <motion.div {...reveal}>
-            <p className="text-xs font-bold uppercase tracking-[.3em] text-gold">MindoraCraft \u00b7 Books</p>
+            <p className="text-xs font-bold uppercase tracking-[.3em] text-gold">MindoraCraft · Books</p>
             <h1 className="mt-4 font-display text-5xl font-bold leading-[1.05] text-burgundy sm:text-6xl">Beautiful books, <span className="italic text-gold">made</span> to enjoy.</h1>
-            <p className="mt-5 max-w-md leading-relaxed text-ink/70">Creative PDF books from MindoraCraft \u2014 colouring, puzzles, kids activities and reading. Flip inside in 3D, download in seconds, print at home or enjoy on your iPad.</p>
+            <p className="mt-5 max-w-md leading-relaxed text-ink/70">Creative PDF books from MindoraCraft — colouring, puzzles, kids activities and reading. Flip inside in 3D, download in seconds, print at home or enjoy on your iPad.</p>
             <div className="mt-6 flex flex-wrap gap-2 text-sm">
-              {["Instant PDF Download", "Print Unlimited Copies", "Secure Checkout"].map((t) => <span key={t} className="glass rounded-full px-3 py-1">\u2713 {t}</span>)}
+              {["Instant PDF Download", "Print Unlimited Copies", "Secure Checkout"].map((t) => <span key={t} className="glass rounded-full px-3 py-1">✓ {t}</span>)}
             </div>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <button type="button" onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })} className="btn">Browse the books</button>
@@ -285,7 +285,7 @@ export default function Store() {
         <div className="marquee overflow-hidden border-y border-gold/40 bg-burgundy py-3" aria-hidden>
           <div className="marquee-track flex w-max gap-10 whitespace-nowrap font-display text-sm font-semibold uppercase tracking-[.25em] text-cream">
             {Array.from({ length: 2 }).map((_, k) => (
-              <span key={k} className="flex gap-10">{["Colouring", "Puzzles", "Kids Activities", "Reading", "Instant PDF", "Print at Home", "MindoraCraft"].map((w) => <span key={w}>{w} <span className="text-gold">\u2726</span></span>)}</span>
+              <span key={k} className="flex gap-10">{["Colouring", "Puzzles", "Kids Activities", "Reading", "Instant PDF", "Print at Home", "MindoraCraft"].map((w) => <span key={w}>{w} <span className="text-gold">✦</span></span>)}</span>
             ))}
           </div>
         </div>
@@ -296,7 +296,7 @@ export default function Store() {
         <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-burgundy/15 blur-3xl" aria-hidden />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-14 pt-12 md:grid-cols-2 md:py-20">
           <motion.div {...reveal}>
-            <p className="text-xs font-bold uppercase tracking-[.3em] text-gold">MindoraCraft \u00b7 Crochet</p>
+            <p className="text-xs font-bold uppercase tracking-[.3em] text-gold">MindoraCraft · Crochet</p>
             <h1 className="mt-4 font-display text-5xl font-bold leading-[1.05] text-burgundy sm:text-6xl">Crochet patterns, <span className="italic text-gold">stitched</span> with care.</h1>
             <p className="mt-5 max-w-md leading-relaxed text-ink/70">{crochetBooks.length === 0 ? "Our first original crochet patterns are being prepared with care. Follow MindoraCraft so you do not miss the launch." : "Original crochet pattern books and digital downloads from MindoraCraft, made to be enjoyed stitch by stitch."}</p>
             {crochetBooks.length === 0 ? (
@@ -326,7 +326,7 @@ export default function Store() {
         <div className="marquee overflow-hidden border-y border-gold/40 bg-burgundy py-3" aria-hidden>
           <div className="marquee-track flex w-max gap-10 whitespace-nowrap font-display text-sm font-semibold uppercase tracking-[.25em] text-cream">
             {Array.from({ length: 2 }).map((_, k) => (
-              <span key={k} className="flex gap-10">{["Crochet", "Amigurumi", "Patterns", "Seasonal Makes", "Digital Downloads", "MindoraCraft"].map((w) => <span key={w}>{w} <span className="text-gold">\u2726</span></span>)}</span>
+              <span key={k} className="flex gap-10">{["Crochet", "Amigurumi", "Patterns", "Seasonal Makes", "Digital Downloads", "MindoraCraft"].map((w) => <span key={w}>{w} <span className="text-gold">✦</span></span>)}</span>
             ))}
           </div>
         </div>

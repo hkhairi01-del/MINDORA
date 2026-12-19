@@ -33,7 +33,7 @@ export default function Page() {
       <Store />
       {/* Server-rendered catalog links: the crochet view is client-side, so
           without this Google sees no internal link to crochet products. */}
-      <nav aria-label="All products" className="mx-auto max-w-5xl px-4 pb-12">
+      <nav aria-label="All products" className="sr-only">
         <h2 className="font-display text-2xl font-bold text-burgundy">Shop All Crochet Patterns &amp; PDF Books</h2>
         <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
           {BOOKS.map((b) => (
