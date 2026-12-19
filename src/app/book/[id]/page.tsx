@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { BOOKS } from "@/data/books";
 import Book3D from "@/components/Book3D";
 import BookDetailEnhancements from "@/components/BookDetailEnhancements";
+import { digitalShippingDetails, merchantReturnPolicy } from "@/lib/product-schema";
 
 const SITE = "https://mindora.premium-product.com";
 
@@ -81,6 +82,8 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
       priceCurrency: "USD",
       price: book.price.toFixed(2),
       availability: "https://schema.org/InStock",
+      hasMerchantReturnPolicy: merchantReturnPolicy,
+      shippingDetails: digitalShippingDetails,
       seller: { "@type": "Organization", name: brand, url: SITE },
     },
   };
