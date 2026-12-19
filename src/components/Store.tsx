@@ -8,6 +8,7 @@ import { priceOrder } from "@/lib/pricing";
 import { CROCHET_CATEGORY, isCrochetCategory, normalizeCategory, sameCategory, uniqueCategories } from "@/lib/categories";
 import Book3D from "./Book3D";
 import BooksArchiveHero from "./BooksArchiveHero";
+import CrochetScrollFilm, { CrochetCatalogThread } from "./CrochetScrollFilm";
 import Flipbook from "./Flipbook";
 import Checkout from "./Checkout";
 
@@ -271,38 +272,14 @@ export default function Store() {
         </div>
       </section>
       ) : (
-      <section className="relative overflow-hidden" aria-label="MindoraCraft Crochet">
-        <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-gold/20 blur-3xl" aria-hidden />
-        <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-burgundy/15 blur-3xl" aria-hidden />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-14 pt-12 md:grid-cols-2 md:py-20">
-          <motion.div {...reveal}>
-            <p className="text-xs font-bold uppercase tracking-[.3em] text-gold">MindoraCraft · Crochet</p>
-            <h1 className="mt-4 font-display text-5xl font-bold leading-[1.05] text-burgundy sm:text-6xl">Crochet patterns, <span className="italic text-gold">stitched</span> with care.</h1>
-            <p className="mt-5 max-w-md leading-relaxed text-ink/70">{crochetBooks.length === 0 ? "Our first original crochet patterns are being prepared with care. Follow MindoraCraft so you do not miss the launch." : "Original crochet pattern books and digital downloads from MindoraCraft, made to be enjoyed stitch by stitch."}</p>
-            {crochetBooks.length === 0 ? (
-              <>
-                <p className="mt-6 inline-block rounded-full border border-gold/60 bg-white/70 px-4 py-1.5 text-xs font-bold uppercase tracking-[.2em] text-burgundy">Coming soon</p>
-                <div className="mt-6 flex flex-wrap gap-2 text-xs font-semibold">
-                  {[["Facebook", "https://www.facebook.com/Mindoracraft"], ["Instagram", "https://www.instagram.com/mindoracraft_"], ["TikTok", "https://www.tiktok.com/@mindoracraft"], ["Pinterest", "https://www.pinterest.com/mindoracraftt"]].map(([label, href]) => (
-                    <a key={label} href={href} target="_blank" rel="noreferrer" className="rounded-full border border-gold/60 bg-white/70 px-4 py-1.5 text-burgundy transition hover:bg-burgundy hover:text-ivory">{label}</a>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <div className="mt-8"><button type="button" onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })} className="btn">Browse crochet patterns</button></div>
-            )}
-          </motion.div>
-          <motion.div initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, ease: "easeOut" }} className="relative">
-            <div className="curved-frame-r overflow-hidden border-4 border-gold/60 shadow-2xl shadow-burgundy/25">
-              <img src="/brand/crochet-scene-2.svg" alt="MindoraCraft crochet amigurumi concept artwork" className="aspect-[16/10] w-full object-cover" />
-            </div>
-            <div className="floaty absolute -bottom-6 left-2 flex items-center gap-3 rounded-2xl bg-ivory/95 px-4 py-3 shadow-xl shadow-burgundy/20 backdrop-blur sm:left-6">
-              <img src="/brand/mindoracraft-logo.svg" alt="" className="h-11 w-11 rounded-full object-cover" />
-              <div className="leading-tight"><p className="font-display font-bold text-burgundy">MindoraCraft</p><p className="text-xs text-ink/60">Crochet patterns &amp; digital downloads</p></div>
-            </div>
-            <p className="mt-10 pl-2 text-[11px] italic text-ink/45 sm:text-right">Concept artwork from the MindoraCraft studio</p>
-          </motion.div>
-        </div>
+      <section aria-label="MindoraCraft Crochet">
+        {/* Scroll-film hero, crochet only. Same crochet list as the catalog
+            below, so admin-added patterns appear here automatically. */}
+        <CrochetScrollFilm
+          books={crochetBooks}
+          onBrowse={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })}
+          onOpen={(b) => selectBook(b)}
+        />
         <div className="marquee overflow-hidden border-y border-gold/40 bg-burgundy py-3" aria-hidden>
           <div className="marquee-track flex w-max gap-10 whitespace-nowrap font-display text-sm font-semibold uppercase tracking-[.25em] text-cream">
             {Array.from({ length: 2 }).map((_, k) => (
@@ -314,7 +291,9 @@ export default function Store() {
       )}
 
       {(view === "books" || crochetBooks.length > 0) && (
-      <section id="catalog" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-12">
+      <section id="catalog" className="relative mx-auto max-w-6xl scroll-mt-16 px-5 py-12">
+        {view === "crochet" && <CrochetCatalogThread />}
+        <div className="relative" style={{ zIndex: 1 }}>
         <p className="text-xs font-bold uppercase tracking-[.3em] text-gold">{view === "crochet" ? "MindoraCraft crochet" : "Shop the library"}</p>
         <h2 className="mt-2 font-display text-3xl font-bold text-burgundy sm:text-4xl">{view === "crochet" ? "Crochet patterns" : "Books"}</h2>
         <p className="mt-2 max-w-xl text-ink/65">{view === "crochet" ? "Original crochet pattern books and digital downloads from MindoraCraft." : "Colouring, puzzles, activities and reading — every category added from the admin panel appears here automatically."}</p>
@@ -350,6 +329,7 @@ export default function Store() {
             </div>
           ))}
         </motion.div>
+        </div>
       </section>
       )}
 
