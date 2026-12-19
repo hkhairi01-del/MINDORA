@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Playfair_Display, Montserrat } from "next/font/google";
 import { BOOKS } from "@/data/books";
 import PageTracker from "@/components/PageTracker";
+import { digitalShippingDetails, merchantReturnPolicy } from "@/lib/product-schema";
 
 const display = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", weight: ["500","600","700","800"] });
 const sans = Montserrat({ subsets: ["latin"], variable: "--font-montserrat", weight: ["400","500","600","700"] });
@@ -107,6 +108,8 @@ const catalogJsonLd = {
         price: book.price.toFixed(2),
         priceCurrency: "USD",
         availability: "https://schema.org/InStock",
+        hasMerchantReturnPolicy: merchantReturnPolicy,
+        shippingDetails: digitalShippingDetails,
       },
     },
   })),
