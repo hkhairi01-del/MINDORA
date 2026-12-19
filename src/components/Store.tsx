@@ -88,6 +88,21 @@ export default function Store() {
   useEffect(() => {
     if (window.location.hash === "#crochet") setView("crochet");
     const params = new URLSearchParams(window.location.search);
+    const buyId = params.get("buy");
+    if (buyId) {
+      const buyBook = BOOKS.find((b) => b.id === buyId);
+      if (buyBook) {
+        if (isCrochetCategory(buyBook.category)) setView("crochet");
+        setCart((c) => ({ ...c, [buyBook.id]: c[buyBook.id] ?? 1 }));
+        trackPixel("AddToCart", { content_name: buyBook.title, content_ids: [buyBook.id], content_type: "product", value: buyBook.price, currency: "USD" });
+        trackPixel("InitiateCheckout", { value: buyBook.price, currency: "USD", num_items: 1, content_ids: [buyBook.id] });
+        const url = new URL(window.location.href);
+        url.searchParams.delete("buy");
+        url.hash = "checkout";
+        window.history.replaceState({}, "", url.toString());
+        setTimeout(() => document.getElementById("checkout")?.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
+      }
+    }
     const id = params.get("book");
     if (id) {
       const found = BOOKS.find((b) => b.id === id);

@@ -13,7 +13,6 @@ export default function BookDetailEnhancements({
   allBooks: Book[];
 }) {
   const [copied, setCopied] = useState(false);
-  const [checkoutTracked, setCheckoutTracked] = useState(false);
 
   const bookUrl = `${SITE}/book/${book.id}`;
   const coverUrl = book.coverImage.startsWith("http")
@@ -47,7 +46,6 @@ export default function BookDetailEnhancements({
   }
 
   function handleCheckoutClick() {
-    setCheckoutTracked(true);
     fetch("/api/track", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -58,7 +56,8 @@ export default function BookDetailEnhancements({
       }),
       keepalive: true,
     }).catch(() => {});
-    setTimeout(() => setCheckoutTracked(false), 2000);
+    // Navigation happens via the link href: home reads ?buy=<id>, adds the
+    // item to the cart and scrolls to the checkout section.
   }
 
   return (
@@ -83,13 +82,13 @@ export default function BookDetailEnhancements({
         </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
+          <a
+            href={`/?buy=${book.id}#checkout`}
             onClick={handleCheckoutClick}
-            className="rounded-full bg-black px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+            className="rounded-full bg-burgundy px-5 py-2.5 text-sm font-semibold text-cream transition hover:opacity-90"
           >
-            {checkoutTracked ? "Checkout Click Recorded ✓" : `Get Instant PDF — $${book.price}`}
-          </button>
+            {`Get Instant PDF — $${book.price}`}
+          </a>
 
           <a
             href={pinterestHref}
