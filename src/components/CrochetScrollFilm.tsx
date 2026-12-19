@@ -3,30 +3,55 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Book } from "@/data/books";
 
 /*
- * Crochet scroll film — adapted from the "Ravel knitwear scroll film"
- * prompt Hamza supplied, rebuilt for MindoraCraft: no fictional brand,
- * film or product assets. The "film" is a scroll-scrubbed scene drawn in
- * code (SVG crochet landscape, yarn ball + trailing thread) in brand
- * burgundy/gold/cream, with Hamza's real crochet pattern covers.
+ * Crochet scroll film — realistic rebuild. The scene is one photorealistic
+ * brand artwork (public/brand/crochet-world.svg, decorative publicity,
+ * not a product): cream cable-knit hills, burgundy knitted wave, gold
+ * dunes, giant yarn ball. Scroll scrubs a cinematic camera pan/zoom
+ * across it (transform only, no video). Hamza's real pattern covers are
+ * the products shown in every beat, on mobile too.
  *
- * Dynamic: `books` is the same crochet list the catalog below uses
- * (BOOKS filtered by isCrochetCategory), so admin-added crochet patterns
- * appear in the beats/reveal automatically at redeploy.
+ * Dynamic: `books` is the same crochet list the catalog below uses, so
+ * admin-added crochet patterns appear automatically at redeploy.
  */
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
 const easeOut = (k: number) => 1 - Math.pow(1 - k, 3);
+const smooth = (k: number) => k * k * (3 - 2 * k);
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /* Beat timings in film progress p (0..1): [inFrom, inTo, outFrom, outTo] */
 const BEATS: [number, number, number, number][] = [
-  [-1, -0.5, 0.15, 0.21], // already in at the top
+  [-1, -0.5, 0.15, 0.21],
   [0.24, 0.3, 0.41, 0.46],
   [0.5, 0.56, 0.65, 0.7],
   [0.72, 0.76, 0.815, 0.845],
-  [0.86, 0.93, 2, 3], // stays
+  [0.86, 0.93, 2, 3],
 ];
+
+/* Camera keyframes: [p, scale, translateX %, translateY %, object-position x %]
+ * hills+yarn ball (left) -> burgundy wave (centre) -> gold dunes (right)
+ * -> pull back to the full panorama. */
+const CAM: [number, number, number, number, number][] = [
+  [0, 1.9, 13, 5, 16],
+  [0.24, 1.75, 5, 3, 34],
+  [0.46, 1.72, -1, 3, 50],
+  [0.62, 1.72, -12, 3, 80],
+  [0.76, 1.38, -5, 1, 64],
+  [0.9, 1.1, -1, 0, 53],
+  [1, 1.03, 0, 0, 50],
+];
+function camera(p: number) {
+  for (let i = 1; i < CAM.length; i++) {
+    if (p <= CAM[i][0]) {
+      const [p0, ...a] = CAM[i - 1];
+      const [p1, ...b] = CAM[i];
+      const k = smooth(clamp((p - p0) / (p1 - p0)));
+      return a.map((v, j) => lerp(v, b[j], k));
+    }
+  }
+  return CAM[CAM.length - 1].slice(1);
+}
 
 function YarnBall({ size, className }: { size: number; className?: string }) {
   return (
@@ -46,7 +71,6 @@ function YarnBall({ size, className }: { size: number; className?: string }) {
         <path d="M26 8 Q44 50 30 92" stroke="#2A050D" strokeWidth="2.6" opacity=".6" />
         <path d="M52 4 Q66 48 56 96" stroke="#F3E7D3" strokeWidth="2.2" opacity=".4" />
         <path d="M76 12 Q84 52 72 90" stroke="#2A050D" strokeWidth="2.6" opacity=".55" />
-        <path d="M10 24 Q54 44 92 20" stroke="#2A050D" strokeWidth="2.2" opacity=".45" />
       </g>
     </svg>
   );
@@ -62,18 +86,15 @@ export default function CrochetScrollFilm({
   onOpen: (b: Book) => void;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
-  const landRef = useRef<SVGGElement>(null);
-  const waveRef = useRef<SVGGElement>(null);
-  const dunesRef = useRef<SVGGElement>(null);
-  const frameRef = useRef<SVGGElement>(null);
-  const ballRef = useRef<HTMLDivElement>(null);
-  const threadRef = useRef<SVGPathElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const railBallRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const skipRef = useRef<HTMLDivElement>(null);
   const eyebrowRef = useRef<HTMLParagraphElement>(null);
   const lineRefs = useRef<(HTMLSpanElement | null)[][]>([]);
   const fadeRefs = useRef<(HTMLElement | null)[]>([]);
+  const groupRefs = useRef<(HTMLDivElement | null)[]>([]);
   const coverRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [reduced, setReduced] = useState(false);
 
@@ -88,46 +109,19 @@ export default function CrochetScrollFilm({
   const reveal = useMemo(() => books.slice(0, 5), [books]);
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const isReduced = mq.matches;
+    const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setReduced(isReduced);
 
     const apply = (p: number) => {
-      /* Landscape beats: cream hills -> burgundy wave -> gold dunes -> pull-back */
-      const waveIn = easeOut(seg(p, 0.17, 0.33));
-      const waveOut = easeOut(seg(p, 0.44, 0.57));
-      const dunesIn = easeOut(seg(p, 0.47, 0.62));
-      const pull = easeOut(seg(p, 0.7, 0.88));
-      if (waveRef.current)
-        waveRef.current.style.transform = `translateY(${lerp(560, 0, waveIn) + waveOut * 620}px)`;
-      if (dunesRef.current)
-        dunesRef.current.style.transform = `translateY(${lerp(580, 0, dunesIn)}px)`;
-      if (landRef.current) {
-        const s = lerp(1, 0.8, pull);
-        landRef.current.style.transform = `translate(${lerp(0, 144, pull)}px, ${lerp(0, -64, pull)}px) scale(${s})`;
+      const [scale, tx, ty, ox] = camera(p);
+      if (imgRef.current) {
+        imgRef.current.style.transform = `translate(${tx}%, ${ty}%) scale(${scale})`;
+        imgRef.current.style.objectPosition = `${ox}% 62%`;
       }
-      if (frameRef.current) frameRef.current.style.opacity = String(seg(p, 0.74, 0.9));
+      if (frameRef.current) frameRef.current.style.opacity = String(seg(p, 0.82, 0.94));
 
-      /* Yarn ball: rolls left -> right, bouncing, trailing thread behind it */
-      const bx = lerp(9, 80, easeOut(seg(p, 0, 0.9)));
-      const bounce = Math.abs(Math.sin(p * Math.PI * 5)) * lerp(9, 3, p);
-      const baseY = lerp(64, 46, seg(p, 0.2, 0.5)) + seg(p, 0.7, 0.9) * 6;
-      if (ballRef.current) {
-        ballRef.current.style.left = `${bx}%`;
-        ballRef.current.style.top = `${baseY - bounce}%`;
-        ballRef.current.style.transform = `translate(-50%,-50%) rotate(${p * 1080}deg) scale(${lerp(1, 0.72, pull)})`;
-        ballRef.current.style.opacity = String(1 - seg(p, 0.9, 0.97));
-      }
-      if (threadRef.current) {
-        threadRef.current.style.strokeDasharray = "100";
-        threadRef.current.style.strokeDashoffset = `${100 * (1 - clamp(p / 0.92))}`;
-        threadRef.current.style.opacity = String(seg(p, 0.005, 0.04) * (0.9 - seg(p, 0.88, 0.98) * 0.55));
-      }
-
-      /* Type beats: lines rise in one after another, leave upward together */
       BEATS.forEach(([inFrom, inTo, outFrom, outTo], bi) => {
-        const lines = lineRefs.current[bi] ?? [];
-        lines.forEach((el, n) => {
+        (lineRefs.current[bi] ?? []).forEach((el, n) => {
           if (!el) return;
           const gap = (inTo - inFrom) * 0.18 * n;
           const a = easeOut(seg(p, inFrom + gap, inTo + gap));
@@ -143,28 +137,40 @@ export default function CrochetScrollFilm({
         }
       });
 
-      /* Real covers: beat pairs, then the reveal fan */
+      /* Beat cover pairs (visible on every size, mobile included) */
+      const groups: [number, number, number][] = [
+        [0.26, 0.33, 0.44],
+        [0.52, 0.59, 0.68],
+      ];
+      groupRefs.current.forEach((el, i) => {
+        if (!el || !groups[i]) return;
+        const [from, to, out] = groups[i];
+        const a = easeOut(seg(p, from, to));
+        const b = seg(p, out, out + 0.05);
+        el.style.opacity = String(a * (1 - b));
+        el.style.transform = `translateY(${lerp(44, 0, a) - b * 32}px)`;
+        el.style.pointerEvents = a > 0.85 && b < 0.2 ? "auto" : "none";
+      });
+
+      /* Reveal fan */
       coverRefs.current.forEach((el) => {
         if (!el) return;
         const from = Number(el.dataset.from ?? 0);
         const to = Number(el.dataset.to ?? 1);
-        const out = Number(el.dataset.out ?? 2);
         const rot = Number(el.dataset.rot ?? 0);
         const a = easeOut(seg(p, from, to));
-        const b = seg(p, out, out + 0.05);
-        el.style.opacity = String(a * (1 - b));
-        el.style.transform = `translateY(${lerp(56, 0, a) - b * 40}px) rotate(${rot}deg) scale(${lerp(0.92, 1, a)})`;
-        el.style.pointerEvents = el.dataset.click === "1" && a > 0.85 ? "auto" : "none";
+        el.style.opacity = String(a);
+        el.style.transform = `translateY(${lerp(52, 0, a)}px) rotate(${rot}deg) scale(${lerp(0.92, 1, a)})`;
+        el.style.pointerEvents = a > 0.85 ? "auto" : "none";
       });
 
-      /* Rail ball + skip cue hand off near the end */
       if (railBallRef.current)
         railBallRef.current.style.transform = `translateY(${p * 100}%) rotate(${p * 900}deg)`;
       if (railRef.current) railRef.current.style.opacity = String(1 - seg(p, 0.93, 1));
       if (eyebrowRef.current) eyebrowRef.current.style.opacity = String(1 - seg(p, 0.14, 0.2));
       if (skipRef.current) {
-        skipRef.current.style.opacity = String(1 - seg(p, 0.82, 0.9));
-        skipRef.current.style.pointerEvents = p < 0.82 ? "auto" : "none";
+        skipRef.current.style.opacity = String(1 - seg(p, 0.8, 0.88));
+        skipRef.current.style.pointerEvents = p < 0.8 ? "auto" : "none";
       }
     };
 
@@ -220,204 +226,156 @@ export default function CrochetScrollFilm({
     fadeRefs.current[beat] = el;
   };
   let coverIdx = 0;
-  const coverRef = (from: number, to: number, out: number, rot: number, click = false) =>
-    (el: HTMLDivElement | null) => {
-      if (el) {
-        el.dataset.from = String(from);
-        el.dataset.to = String(to);
-        el.dataset.out = String(out);
-        el.dataset.rot = String(rot);
-        el.dataset.click = click ? "1" : "0";
-      }
-      coverRefs.current[coverIdx++] = el;
-    };
+  const coverRef = (from: number, to: number, rot: number) => (el: HTMLDivElement | null) => {
+    if (el) {
+      el.dataset.from = String(from);
+      el.dataset.to = String(to);
+      el.dataset.rot = String(rot);
+    }
+    coverRefs.current[coverIdx++] = el;
+  };
   coverIdx = 0;
 
-  const beatCover = (b: Book, from: number, out: number, rot: number, cls: string) => (
-    <div key={b.id} ref={coverRef(from, from + 0.06, out, rot)} className={`pointer-events-none absolute ${cls}`} style={{ opacity: 0 }} aria-hidden>
-      <img src={b.coverImage} alt="" loading="lazy" className="aspect-[3/4] w-full rounded-xl border-4 border-ivory object-cover shadow-2xl shadow-burgundy/40" />
-    </div>
-  );
+  const pill =
+    "mt-3 inline-block max-w-[80vw] rounded-2xl bg-burgundy px-4 py-2.5 text-sm font-semibold leading-snug text-cream shadow-lg shadow-burgundy/30 sm:max-w-md sm:text-base";
+
+  const beatPair = (pair: Book[], group: number, cls: string) =>
+    pair.length > 0 && (
+      <div
+        ref={(el) => {
+          groupRefs.current[group] = el;
+        }}
+        className={`absolute bottom-[19%] z-10 flex items-end gap-3 pr-6 sm:bottom-[14%] sm:gap-4 sm:pr-0 ${cls}`}
+        style={{ opacity: 0 }}
+      >
+        {pair.map((b, i) => (
+          <button
+            key={b.id}
+            type="button"
+            onClick={() => onOpen(b)}
+            aria-label={`View pattern: ${b.title}, $${b.price}`}
+            className={`relative block w-[30vw] max-w-[132px] shrink-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy sm:w-[168px] sm:max-w-none ${i ? "mb-5" : ""}`}
+            style={{ transform: `rotate(${i ? 4 : -4}deg)` }}
+          >
+            <img
+              src={b.coverImage}
+              alt=""
+              loading="lazy"
+              className="aspect-[3/4] w-full rounded-xl border-[3px] border-ivory object-cover shadow-2xl shadow-black/45"
+            />
+            <span className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-burgundy px-2.5 py-0.5 text-xs font-bold text-cream shadow-md">
+              ${b.price}
+            </span>
+          </button>
+        ))}
+      </div>
+    );
 
   return (
     <div ref={wrapRef} className="relative" style={{ height: reduced ? "auto" : "380svh" }}>
       <h1 className="sr-only">MindoraCraft crochet patterns — original amigurumi, hats and seasonal makes, instant PDF download</h1>
-      <div className={`${reduced ? "relative min-h-[92svh]" : "sticky top-[104px] h-[calc(100svh-152px)] min-h-[500px] sm:top-[68px] sm:h-[calc(100svh-96px)]"} overflow-hidden bg-cream`}>
-        {/* ---- Scene (decorative) ---- */}
-        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden>
-          <defs>
-            <linearGradient id="mc-sky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FAF3E6" />
-              <stop offset="55%" stopColor="#F3E7D3" />
-              <stop offset="100%" stopColor="#EBD9BC" />
-            </linearGradient>
-            <pattern id="mc-stitch" width="46" height="30" patternUnits="userSpaceOnUse">
-              <path d="M4 24 Q14 6 23 24 Q32 6 42 24" fill="none" stroke="#5C0E1E" strokeWidth="2.4" opacity=".28" />
-            </pattern>
-            <pattern id="mc-stitch-cream" width="46" height="30" patternUnits="userSpaceOnUse">
-              <path d="M4 24 Q14 6 23 24 Q32 6 42 24" fill="none" stroke="#F3E7D3" strokeWidth="2.4" opacity=".35" />
-            </pattern>
-            <pattern id="mc-scallop" width="72" height="36" patternUnits="userSpaceOnUse">
-              <path d="M0 8 A18 18 0 0 0 36 8 A18 18 0 0 0 72 8" fill="none" stroke="#B08A4F" strokeWidth="3" opacity=".5" />
-            </pattern>
-            <radialGradient id="mc-vignette" cx="50%" cy="42%" r="75%">
-              <stop offset="62%" stopColor="#5C0E1E" stopOpacity="0" />
-              <stop offset="100%" stopColor="#5C0E1E" stopOpacity=".18" />
-            </radialGradient>
-          </defs>
-
-          <rect width="1440" height="900" fill="url(#mc-sky)" />
-          <circle cx="1180" cy="150" r="64" fill="#B08A4F" opacity=".5" />
-          <circle cx="1180" cy="150" r="92" fill="none" stroke="#B08A4F" strokeWidth="3" strokeDasharray="2 10" strokeLinecap="round" opacity=".6" />
-          <g fill="#FFFDF8" opacity=".85">
-            <ellipse cx="240" cy="150" rx="120" ry="34" />
-            <ellipse cx="330" cy="128" rx="86" ry="30" />
-            <ellipse cx="880" cy="104" rx="104" ry="28" />
-          </g>
-
-          <g ref={landRef} style={{ willChange: "transform" }}>
-            {/* cream crochet hills */}
-            <path d="M0 540 C220 440 420 580 720 500 C1020 420 1220 560 1440 480 L1440 900 L0 900 Z" fill="#E7D3B2" />
-            <path d="M0 540 C220 440 420 580 720 500 C1020 420 1220 560 1440 480 L1440 900 L0 900 Z" fill="url(#mc-stitch)" />
-            <path d="M0 650 C260 560 480 690 780 620 C1060 555 1240 670 1440 610 L1440 900 L0 900 Z" fill="#DCC096" />
-            <path d="M0 650 C260 560 480 690 780 620 C1060 555 1240 670 1440 610 L1440 900 L0 900 Z" fill="url(#mc-stitch)" opacity=".7" />
-            <path d="M0 770 C300 700 560 800 900 740 C1160 695 1300 770 1440 730 L1440 900 L0 900 Z" fill="#F3E7D3" />
-            <path d="M0 770 C300 700 560 800 900 740 C1160 695 1300 770 1440 730 L1440 900 L0 900 Z" fill="url(#mc-stitch)" opacity=".55" />
-
-            {/* burgundy wave */}
-            <g ref={waveRef} style={{ willChange: "transform" }}>
-              <path d="M0 470 C180 380 340 540 560 460 C780 380 920 560 1140 470 C1280 415 1370 480 1440 440 L1440 900 L0 900 Z" fill="#5C0E1E" />
-              <path d="M0 470 C180 380 340 540 560 460 C780 380 920 560 1140 470 C1280 415 1370 480 1440 440 L1440 900 L0 900 Z" fill="url(#mc-scallop)" />
-              <path d="M0 600 C240 520 460 660 740 590 C1000 525 1220 640 1440 580 L1440 900 L0 900 Z" fill="#47101F" />
-              <path d="M0 600 C240 520 460 660 740 590 C1000 525 1220 640 1440 580 L1440 900 L0 900 Z" fill="url(#mc-stitch-cream)" />
-              <path d="M0 470 C180 380 340 540 560 460 C780 380 920 560 1140 470 C1280 415 1370 480 1440 440" fill="none" stroke="#B08A4F" strokeWidth="5" strokeDasharray="1 14" strokeLinecap="round" />
-            </g>
-
-            {/* gold dunes */}
-            <g ref={dunesRef} style={{ willChange: "transform" }}>
-              <path d="M0 560 C260 460 520 610 840 530 C1120 462 1290 570 1440 520 L1440 900 L0 900 Z" fill="#C9A15E" />
-              <path d="M0 560 C260 460 520 610 840 530 C1120 462 1290 570 1440 520 L1440 900 L0 900 Z" fill="url(#mc-stitch)" opacity=".8" />
-              <path d="M0 700 C320 620 620 740 960 680 C1200 640 1330 710 1440 675 L1440 900 L0 900 Z" fill="#B08A4F" />
-              <path d="M0 700 C320 620 620 740 960 680 C1200 640 1330 710 1440 675 L1440 900 L0 900 Z" fill="url(#mc-stitch-cream)" />
-              <path d="M0 560 C260 460 520 610 840 530 C1120 462 1290 570 1440 520" fill="none" stroke="#5C0E1E" strokeWidth="4" strokeDasharray="1 13" strokeLinecap="round" opacity=".7" />
-            </g>
-
-            {/* stitch flowers */}
-            <g opacity=".9">
-              {[
-                [180, 700, "#5C0E1E"], [420, 760, "#B08A4F"], [700, 720, "#5C0E1E"],
-                [980, 770, "#B08A4F"], [1240, 710, "#5C0E1E"], [560, 650, "#B08A4F"],
-              ].map(([cx, cy, fill], i) => (
-                <g key={i}>
-                  {[0, 72, 144, 216, 288].map((a) => (
-                    <ellipse key={a} cx={cx as number} cy={(cy as number) - 13} rx="8" ry="14" fill={fill as string} opacity=".75"
-                      transform={`rotate(${a} ${cx} ${cy})`} />
-                  ))}
-                  <circle cx={cx as number} cy={cy as number} r="6" fill="#F3E7D3" />
-                </g>
-              ))}
-            </g>
-          </g>
-
-          {/* patchwork frame for the pull-back reveal */}
-          <g ref={frameRef} style={{ opacity: 0 }}>
-            <rect x="150" y="190" width="1140" height="570" rx="40" fill="none" stroke="#5C0E1E" strokeWidth="7" />
-            <rect x="172" y="212" width="1096" height="526" rx="30" fill="none" stroke="#B08A4F" strokeWidth="4" strokeDasharray="2 14" strokeLinecap="round" />
-          </g>
-
-          <rect width="1440" height="900" fill="url(#mc-vignette)" />
-        </svg>
-
-        {/* trailing thread */}
-        <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-          <path ref={threadRef} pathLength={100} d="M2 66 C14 52 20 72 32 58 C44 45 50 66 62 54 C72 44 80 52 84 46"
-            fill="none" stroke="#5C0E1E" strokeWidth="0.34" strokeLinecap="round" />
-        </svg>
-
-        {/* yarn ball */}
-        <div ref={ballRef} className="pointer-events-none absolute z-10" style={{ left: "9%", top: "58%", willChange: "transform" }} aria-hidden>
-          <div className="h-[clamp(72px,11vw,150px)] w-[clamp(72px,11vw,150px)] drop-shadow-[0_18px_22px_rgba(92,14,30,.45)]">
-            <YarnBall size={150} className="h-full w-full" />
-          </div>
+      <div
+        className={`${reduced ? "relative min-h-[92svh]" : "sticky top-[104px] h-[calc(100svh-152px)] min-h-[500px] sm:top-[68px] sm:h-[calc(100svh-96px)]"} overflow-hidden bg-[#F3E7D3]`}
+      >
+        {/* Realistic crochet world (decorative brand artwork) */}
+        <picture>
+          <source media="(max-width: 640px)" srcSet="/brand/crochet-world-mobile.svg" />
+          <img
+            ref={imgRef}
+            src="/brand/crochet-world.svg"
+            alt=""
+            aria-hidden
+            fetchPriority="high"
+            decoding="async"
+            draggable={false}
+            className="absolute inset-0 h-full w-full select-none object-cover will-change-transform"
+            style={{ transform: "translate(13%,5%) scale(1.9)", objectPosition: "16% 62%" }}
+          />
+        </picture>
+        {/* legibility scrims: cream sky at top, soft burgundy at bottom */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FAF3E6]/70 via-transparent to-transparent" aria-hidden />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-burgundy/30 to-transparent" aria-hidden />
+        {/* stitched patchwork frame for the pull-back reveal */}
+        <div ref={frameRef} className="pointer-events-none absolute inset-3 rounded-[28px] border-[3px] border-burgundy/70 sm:inset-5" style={{ opacity: 0 }} aria-hidden>
+          <div className="absolute inset-1.5 rounded-[22px] border-2 border-dashed border-gold/80" />
         </div>
-
-        {/* legibility scrim for type */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ivory/55 via-transparent to-transparent" aria-hidden />
 
         {/* ---- Type beats ---- */}
-        <div className="absolute left-5 right-14 top-[15%] sm:left-12 sm:right-auto" aria-hidden={false}>
-          <p ref={eyebrowRef} className="text-[11px] font-bold uppercase tracking-[.32em] text-burgundy/80">MindoraCraft · Crochet</p>
-          <div className="mt-3 font-display font-bold leading-[.95] tracking-tight text-burgundy text-[clamp(42px,7.2vw,104px)]">
+        <div className="absolute left-5 right-12 top-[6%] sm:left-12 sm:right-auto sm:top-[9%]">
+          <p ref={eyebrowRef} className="text-[11px] font-bold uppercase tracking-[.32em] text-burgundy">
+            MindoraCraft · Crochet
+          </p>
+          <div className="mt-2 font-display font-bold leading-[.95] tracking-tight text-burgundy text-[clamp(40px,7.2vw,104px)] [text-shadow:0_2px_18px_rgba(250,243,230,.85)]">
             <span className="block overflow-hidden pb-[.08em] -mb-[.08em]"><span ref={line(0, 0)} className="block will-change-transform">It starts with</span></span>
-            <span className="block overflow-hidden pb-[.1em] -mb-[.1em]"><span ref={line(0, 1)} className="block will-change-transform">one <span className="italic text-gold">stitch.</span></span></span>
+            <span className="block overflow-hidden pb-[.1em] -mb-[.1em]"><span ref={line(0, 1)} className="block will-change-transform">one <span className="italic text-[#8A6524]">stitch.</span></span></span>
           </div>
           <div ref={fade(0)}>
-            <p className="mt-4 inline-block rounded-full bg-ivory/85 px-4 py-2 text-sm font-semibold text-ink/80 shadow-sm sm:text-base">
-              Original crochet patterns — instant PDF download.
-            </p>
+            <p className={pill}>Original crochet patterns — instant PDF download.</p>
           </div>
         </div>
 
-        <div className="absolute left-5 right-14 top-[16%] sm:left-[46%] sm:right-16">
-          <div className="font-display font-bold leading-[.95] tracking-tight text-burgundy text-[clamp(48px,9vw,140px)]">
+        <div className="absolute left-5 right-12 top-[6%] sm:left-[44%] sm:right-16 sm:top-[9%]">
+          <div className="font-display font-bold leading-[.95] tracking-tight text-burgundy text-[clamp(42px,8.6vw,132px)] [text-shadow:0_2px_18px_rgba(250,243,230,.9)]">
             <span className="block overflow-hidden pb-[.1em] -mb-[.1em]"><span ref={line(1, 0)} className="block will-change-transform">Amigurumi.</span></span>
           </div>
           <div ref={fade(1)} style={{ opacity: 0 }}>
-            <p className="mt-4 inline-block rounded-full bg-burgundy/85 px-4 py-2 text-sm font-semibold text-cream shadow-sm sm:text-base">
-              Cute characters to crochet, gift and keep.
-            </p>
+            <p className={pill}>Cute characters to crochet, gift and keep.</p>
           </div>
         </div>
-        {amigurumi[0] && beatCover(amigurumi[0], 0.26, 0.44, -6, "bottom-[15%] left-[6%] hidden w-[clamp(110px,13vw,180px)] sm:block")}
-        {amigurumi[1] && beatCover(amigurumi[1], 0.29, 0.44, 5, "bottom-[22%] left-[19%] hidden w-[clamp(96px,11vw,156px)] md:block")}
+        {beatPair(amigurumi, 0, "left-5 sm:left-[7%]")}
 
-        <div className="absolute left-5 right-14 top-[15%] sm:left-12 sm:right-auto">
-          <div className="font-display font-bold leading-[.95] tracking-tight text-burgundy text-[clamp(44px,8.4vw,128px)]">
+        <div className="absolute left-5 right-12 top-[6%] sm:left-12 sm:right-auto sm:top-[9%]">
+          <div className="font-display font-bold leading-[.95] tracking-tight text-burgundy text-[clamp(42px,8vw,122px)] [text-shadow:0_2px_18px_rgba(250,243,230,.9)]">
             <span className="block overflow-hidden pb-[.08em] -mb-[.08em]"><span ref={line(2, 0)} className="block will-change-transform">Seasonal</span></span>
-            <span className="block overflow-hidden pb-[.1em] -mb-[.1em]"><span ref={line(2, 1)} className="block will-change-transform italic text-gold">makes.</span></span>
+            <span className="block overflow-hidden pb-[.1em] -mb-[.1em]"><span ref={line(2, 1)} className="block will-change-transform italic text-[#8A6524]">makes.</span></span>
           </div>
           <div ref={fade(2)} style={{ opacity: 0 }}>
-            <p className="mt-4 inline-block rounded-full bg-ivory/85 px-4 py-2 text-sm font-semibold text-ink/80 shadow-sm sm:text-base">
-              Hats, holiday friends and cosy little projects.
-            </p>
+            <p className={pill}>Hats, holiday friends and cosy little projects.</p>
           </div>
         </div>
-        {seasonal[0] && beatCover(seasonal[0], 0.52, 0.68, 6, "bottom-[15%] right-[7%] hidden w-[clamp(110px,13vw,180px)] sm:block")}
-        {seasonal[1] && beatCover(seasonal[1], 0.55, 0.68, -5, "bottom-[23%] right-[20%] hidden w-[clamp(96px,11vw,156px)] md:block")}
+        {beatPair(seasonal, 1, "right-2 sm:right-[8%]")}
 
-        <div className="absolute inset-x-0 top-[30%] text-center">
-          <div className="font-display font-bold italic leading-none tracking-tight text-burgundy text-[clamp(52px,9vw,132px)] [text-shadow:0_3px_26px_rgba(250,243,230,.9)]">
+        <div className="absolute inset-x-0 top-[14%] px-8 text-center sm:top-[18%]">
+          <div className="font-display font-bold italic leading-none tracking-tight text-burgundy text-[clamp(52px,9vw,132px)] [text-shadow:0_3px_26px_rgba(250,243,230,.95)]">
             <span className="block overflow-hidden pb-[.12em] -mb-[.12em]"><span ref={line(3, 0)} className="block will-change-transform">Wait…</span></span>
           </div>
           <div ref={fade(3)} style={{ opacity: 0 }}>
-            <p className="mt-3 inline-block rounded-full bg-ivory/85 px-4 py-2 text-sm font-semibold text-ink/80 shadow-sm sm:text-base">
-              Every landscape is made of stitches.
-            </p>
+            <p className={pill}>Every landscape is made of stitches.</p>
           </div>
         </div>
 
         {/* final beat */}
-        <div className="absolute inset-x-0 top-[11%] px-5 sm:px-12">
-          <div className="flex items-start justify-between font-display font-bold leading-[.95] tracking-tight text-burgundy text-[clamp(36px,8vw,118px)]">
+        <div className="absolute inset-x-0 top-[6%] px-5 sm:top-[8%] sm:px-12">
+          <div className="flex items-start justify-between font-display font-bold leading-[.95] tracking-tight text-burgundy text-[clamp(36px,8vw,118px)] [text-shadow:0_2px_18px_rgba(250,243,230,.9)]">
             <span className="block overflow-hidden pb-[.1em] -mb-[.1em]"><span ref={line(4, 0)} className="block will-change-transform">One</span></span>
-            <span className="block overflow-hidden pb-[.1em] -mb-[.1em]"><span ref={line(4, 1)} className="block will-change-transform">pattern<span className="text-gold">.</span></span></span>
+            <span className="block overflow-hidden pb-[.1em] -mb-[.1em]"><span ref={line(4, 1)} className="block will-change-transform">pattern<span className="text-[#8A6524]">.</span></span></span>
           </div>
         </div>
 
-        {/* reveal fan of real covers */}
         {reveal.length > 0 && (
-          <div className="absolute inset-x-0 bottom-[24%] z-10 flex items-end justify-center px-4 sm:bottom-[17%]">
+          <div className="pointer-events-none absolute inset-x-0 bottom-[25%] z-10 flex items-end justify-center px-4 pr-10 sm:bottom-[18%] sm:pr-4">
             {reveal.map((b, i) => {
               const mid = (reveal.length - 1) / 2;
               const rot = (i - mid) * 6;
               return (
-                <div key={b.id} ref={coverRef(0.84 + i * 0.015, 0.92 + i * 0.015, 2, rot, true)}
-                  className="relative shrink-0" style={{ opacity: 0, marginLeft: i ? "-1.2rem" : 0, zIndex: 10 - Math.abs(i - mid) }}>
-                  <button type="button" onClick={() => onOpen(b)}
+                <div
+                  key={b.id}
+                  ref={coverRef(0.84 + i * 0.015, 0.92 + i * 0.015, rot)}
+                  className="relative shrink-0"
+                  style={{ opacity: 0, marginLeft: i ? "-1rem" : 0, zIndex: 10 - Math.abs(i - mid) }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => onOpen(b)}
                     aria-label={`View pattern: ${b.title}, $${b.price}`}
-                    className="block w-[clamp(68px,15vw,168px)] cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy">
-                    <img src={b.coverImage} alt="" loading={i === Math.round(mid) ? "eager" : "lazy"}
-                      className="aspect-[3/4] w-full rounded-xl border-4 border-ivory object-cover shadow-2xl shadow-burgundy/45 transition duration-300 hover:-translate-y-2" />
+                    className="block w-[clamp(64px,15vw,168px)] cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+                  >
+                    <img
+                      src={b.coverImage}
+                      alt=""
+                      loading={i === Math.round(mid) ? "eager" : "lazy"}
+                      className="aspect-[3/4] w-full rounded-xl border-[3px] border-ivory object-cover shadow-2xl shadow-black/45 transition duration-300 hover:-translate-y-2"
+                    />
                   </button>
                 </div>
               );
@@ -425,8 +383,8 @@ export default function CrochetScrollFilm({
           </div>
         )}
 
-        <div ref={fade(4)} className="absolute inset-x-0 bottom-[4.5%] z-10 flex flex-col items-center gap-3 px-5 text-center" style={{ opacity: 0 }}>
-          <p className="rounded-full bg-ivory/88 px-4 py-2 text-sm font-semibold text-ink/85 shadow-sm sm:text-base">
+        <div ref={fade(4)} className="absolute inset-x-0 bottom-[4%] z-10 flex flex-col items-center gap-2.5 px-5 text-center" style={{ opacity: 0 }}>
+          <p className="max-w-[86vw] rounded-2xl bg-burgundy px-4 py-2.5 text-sm font-semibold leading-snug text-cream shadow-lg shadow-burgundy/30 sm:text-base">
             {books.length > 0
               ? `The whole world, stitch by stitch — ${books.length} pattern${books.length === 1 ? "" : "s"} ready to download.`
               : "Our first original crochet patterns are being prepared with care."}
@@ -438,31 +396,33 @@ export default function CrochetScrollFilm({
           ) : (
             <div className="flex flex-wrap justify-center gap-2 text-xs font-semibold">
               {[["Facebook", "https://www.facebook.com/Mindoracraft"], ["Instagram", "https://www.instagram.com/mindoracraft_"], ["TikTok", "https://www.tiktok.com/@mindoracraft"], ["Pinterest", "https://www.pinterest.com/mindoracraftt"]].map(([label, href]) => (
-                <a key={label} href={href} target="_blank" rel="noreferrer" className="rounded-full border border-gold/60 bg-white/80 px-4 py-2 text-burgundy transition hover:bg-burgundy hover:text-ivory">{label}</a>
+                <a key={label} href={href} target="_blank" rel="noreferrer" className="rounded-full border border-gold/60 bg-white/85 px-4 py-2 text-burgundy transition hover:bg-burgundy hover:text-ivory">{label}</a>
               ))}
             </div>
           )}
         </div>
 
         {/* progress rail */}
-        <div ref={railRef} className="pointer-events-none absolute right-3 top-1/2 z-10 h-[34vh] w-7 -translate-y-1/2 sm:right-6" aria-hidden>
-          <div className="absolute left-1/2 top-0 h-full w-[2px] -translate-x-1/2 rounded bg-burgundy/35" />
+        <div ref={railRef} className="pointer-events-none absolute right-2.5 top-1/2 z-10 h-[34vh] w-7 -translate-y-1/2 sm:right-6" aria-hidden>
+          <div className="absolute left-1/2 top-0 h-full w-[2px] -translate-x-1/2 rounded bg-burgundy/40" />
           <div ref={railBallRef} className="absolute left-1/2 top-0 -ml-[11px] h-[22px] w-[22px] will-change-transform" style={{ marginTop: -11 }}>
             <YarnBall size={22} className="h-full w-full drop-shadow" />
           </div>
         </div>
 
-        {/* skip / scroll cue */}
         {books.length > 0 && (
-          <div ref={skipRef} className="absolute bottom-[4.5%] left-5 z-10 sm:left-12">
-            <button type="button" onClick={onBrowse}
-              className="flex min-h-[44px] items-center gap-2 rounded-full border border-burgundy/35 bg-ivory/88 px-4 py-2 text-sm font-bold text-burgundy shadow-sm backdrop-blur transition hover:bg-burgundy hover:text-ivory">
+          <div ref={skipRef} className="absolute bottom-[4%] left-5 z-10 sm:left-12">
+            <button
+              type="button"
+              onClick={onBrowse}
+              className="flex min-h-[44px] items-center gap-2 rounded-full border border-burgundy/40 bg-ivory/95 px-4 py-2 text-sm font-bold text-burgundy shadow-md transition hover:bg-burgundy hover:text-ivory"
+            >
               Skip to patterns
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
                 <path d="M12 4v16m0 0 6-6m-6 6-6-6" />
               </svg>
             </button>
-            <p className="mt-2 pl-2 text-[11px] font-semibold uppercase tracking-[.22em] text-burgundy/70">Scroll the story</p>
+            <p className="mt-2 rounded-full bg-burgundy/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.2em] text-cream">Scroll the story</p>
           </div>
         )}
       </div>
