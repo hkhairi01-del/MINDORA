@@ -13,4 +13,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "the-focused-mind-2": "https://drive.google.com/uc?export=download&id=13u0O_WDyAMeOni1L6Aek_GhIuu3B4sXL",
   "i-can-do-it": "https://drive.google.com/uc?export=download&id=1MY1m4CPbZCUt7GQdvYKBPnrL8BzMfyl6",
   "santa-christmas-cat": "https://drive.google.com/uc?export=download&id=1fQSVZKllzndQQSULYIHGJFZGhmgAhYYR",
+  "christmas-tree-cat": "https://drive.google.com/uc?export=download&id=16m_j15Ou4BSuB78fevbpv8oSLOIFyk9f",
 };
