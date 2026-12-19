@@ -43,11 +43,18 @@ const LEGAL: Record<string, { title: string; body: string }> = {
 };
 
 const reveal = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" }, transition: { duration: 0.6 } };
-const FAQ = [
+const FAQ_BOOKS = [
   ["How fast do I get my PDF?", "Right away. Your download page unlocks the moment payment succeeds."],
   ["Can I print it at home?", "Yes. Print as many copies as you like for personal and classroom use."],
   ["Does it work on an iPad?", "Yes. Open the PDF in GoodNotes, Notability or any PDF app and use an Apple Pencil."],
   ["What if something goes wrong?", "Email support@premium-product.com within 14 days if a file won't open or isn't as described, and we'll refund you."],
+];
+const FAQ_CROCHET = [
+  ["How do I receive my crochet pattern?", "Crochet patterns are digital PDF downloads. When a pattern is available and your payment succeeds, your download page unlocks right away \u2014 no physical item is shipped."],
+  ["What skill level do I need?", "Each pattern listing states its skill level before you buy, so you can check whether it suits you. If you are unsure, email us and we will help you decide."],
+  ["What materials do I need?", "The materials list (yarn, hook size and notions) is shown on each pattern listing. Materials are not included with the digital pattern."],
+  ["Can I print the pattern or use it on iPad?", "Yes. Print the PDF at home for personal use, or open it on an iPad or tablet in any PDF app and tick off rows as you go."],
+  ["What if I get stuck or the file will not open?", "Email mindoracraft@premium-product.com and we will help. If a file will not open, is damaged, or is not as described, contact us within 14 days and we will fix it or refund you."],
 ];
 const HOW = [
   { t: "Print at home", d: 'Every book is laid out for US Letter (8.5" x 11"). Print unlimited copies for your family or classroom.',
@@ -224,7 +231,7 @@ export default function Store() {
           <nav aria-label="Main menu" className="flex w-full items-center justify-between gap-4 border-t border-gold/25 pt-2 text-sm font-medium sm:ml-auto sm:w-auto sm:justify-end sm:gap-6 sm:border-t-0 sm:pt-0">
             <button type="button" onClick={() => goView("books")} aria-current={view === "books" ? "page" : undefined} className={view === "books" ? "whitespace-nowrap font-bold text-burgundy underline decoration-gold decoration-2 underline-offset-4" : "whitespace-nowrap hover:text-burgundy"}>Books</button>
             <button type="button" onClick={() => goView("crochet")} aria-current={view === "crochet" ? "page" : undefined} className={view === "crochet" ? "whitespace-nowrap font-bold text-burgundy underline decoration-gold decoration-2 underline-offset-4" : "whitespace-nowrap hover:text-burgundy"}>Crochet</button>
-            <button type="button" onClick={() => { if (view !== "books") { goView("books"); window.setTimeout(() => document.getElementById("faq")?.scrollIntoView({ behavior: "smooth" }), 350); } else document.getElementById("faq")?.scrollIntoView({ behavior: "smooth" }); }} className="whitespace-nowrap hover:text-burgundy">FAQ</button>
+            <button type="button" onClick={() => document.getElementById("faq")?.scrollIntoView({ behavior: "smooth" })} className="whitespace-nowrap hover:text-burgundy">FAQ</button>
             <a href="#checkout" className="whitespace-nowrap hover:text-burgundy" onClick={() => trackPixel("InitiateCheckout", { value: Number(order.total.toFixed(2)), currency: "USD", num_items: order.count })}>Cart ({order.count})</a>
           </nav>
         </div>
@@ -373,15 +380,16 @@ export default function Store() {
         </div>
       </section>
 
-      <section id="faq" className="mx-auto max-w-3xl scroll-mt-16 px-5 py-12">
-        <h2 className="font-display text-3xl">Quick answers</h2>
-        <div className="mt-6 divide-y divide-ink/10">
-          {FAQ.map(([q, a]) => <details key={q} className="py-4"><summary className="cursor-pointer font-medium">{q}</summary><p className="mt-2 text-ink/70">{a}</p></details>)}
-        </div>
-      </section>
-
       </>
       )}
+
+      <section id="faq" className="mx-auto max-w-3xl scroll-mt-16 px-5 py-12" aria-label={view === "crochet" ? "Crochet FAQ" : "Books FAQ"}>
+        <p className="text-xs font-bold uppercase tracking-[.3em] text-gold">{view === "crochet" ? "MindoraCraft Crochet" : "MindoraCraft Books"}</p>
+        <h2 className="mt-2 font-display text-3xl">{view === "crochet" ? "Crochet questions" : "Quick answers"}</h2>
+        <div className="mt-6 divide-y divide-ink/10">
+          {(view === "crochet" ? FAQ_CROCHET : FAQ_BOOKS).map(([q, a]) => <details key={q} className="py-4"><summary className="cursor-pointer font-medium">{q}</summary><p className="mt-2 text-ink/70">{a}</p></details>)}
+        </div>
+      </section>
 
       <section id="checkout" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-16">
         <h2 className="mb-6 font-display text-3xl">Your cart</h2>
