@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { BOOKS } from "@/data/books";
+import { isCrochetCategory } from "@/lib/categories";
 import { priceOrder, type CartItem } from "@/lib/pricing";
 
 const pk = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
@@ -74,12 +75,12 @@ function Bundle({ count }: { count: number }) {
       >
         {on
           ? "🎉 VIP Bonus Unlocked: 15% OFF Today + 20% OFF Your Next Order!"
-          : "🎁 Add 1 more book: Save 15% Today + Unlock a 20% OFF Bonus for Your Next Order!"}
+          : "🎁 Add 1 more item: Save 15% Today + Unlock a 20% OFF Bonus for Your Next Order!"}
       </motion.p>
       <p className="mb-2.5 text-xs text-ink/60">
         {on
           ? "Your VIP code MINDORA20 (20% OFF) will be waiting on your Thank You page."
-          : "Pick a companion book below in 1 tap to unlock both rewards."}
+          : "Pick a companion item below in 1 tap to unlock both rewards."}
       </p>
       <div className="h-2 overflow-hidden rounded-full bg-ink/10">
         <motion.div
@@ -97,11 +98,15 @@ function Bundle({ count }: { count: number }) {
 function UpsellSuggestions({
   inCartIds,
   onAdd,
+  view,
 }: {
   inCartIds: Set<string>;
   onAdd: (id: string) => void;
+  view: "books" | "crochet";
 }) {
-  const suggestions = BOOKS.filter((b) => !inCartIds.has(b.id)).slice(0, 2);
+  const suggestions = BOOKS.filter(
+    (b) => !inCartIds.has(b.id) && isCrochetCategory(b.category) === (view === "crochet")
+  ).slice(0, 2);
   if (!suggestions.length) return null;
   return (
     <div className="rounded-2xl border border-dashed border-gold/45 bg-amber-50/50 p-3.5 sm:p-4">
@@ -259,10 +264,12 @@ export default function Checkout({
   items,
   setQty,
   onRate,
+  view = "books",
 }: {
   items: CartItem[];
   setQty: (id: string, q: number) => void;
   onRate: (rate: number) => void;
+  view?: "books" | "crochet";
 }) {
   const [promo, setPromo] = useState<{ code: string; percent: number } | null>(null); // validated by the server
   const [promoInput, setPromoInput] = useState(""),
@@ -315,7 +322,7 @@ export default function Checkout({
   if (!order.count)
     return (
       <p className="py-10 text-center text-ink/60">
-        Your cart is empty. Add a book above to check out.
+        Your cart is empty. Add an item above to check out.
       </p>
     );
 
@@ -365,6 +372,7 @@ export default function Checkout({
         <UpsellSuggestions
           inCartIds={new Set(items.map((i) => i.id))}
           onAdd={(id) => setQty(id, 1)}
+          view={view}
         />
         <div className="space-y-1 rounded-2xl bg-white/70 p-4 text-sm">
           <Row l="Subtotal" v={money(order.subtotal)} />

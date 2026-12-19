@@ -146,7 +146,7 @@ export default function Store() {
     setView(next);
     if (next === "books") setTab("All");
     window.history.replaceState({}, "", next === "crochet" ? "#crochet" : "#books");
-    document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const jump = (id: string) => {
@@ -211,38 +211,84 @@ export default function Store() {
         </>
       )}
 
-      <div className="bg-burgundy px-4 py-2 text-center text-xs font-medium tracking-wide text-ivory">Instant PDF Download • Buy 2+ Books: Save 15% Today + Unlock 20% OFF Your Next Order!</div>
+      <div className="bg-burgundy px-4 py-2 text-center text-xs font-medium tracking-wide text-ivory">{view === "crochet" ? "MindoraCraft Crochet Patterns \u2022 Original Digital Downloads" : "Instant PDF Download \u2022 Buy 2+ Books: Save 15% Today + Unlock 20% OFF Your Next Order!"}</div>
       <header className="glass sticky top-0 z-30 border-x-0 border-t-0">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
-          <a href="#" className="flex items-center gap-2.5" aria-label="MINDORA BOOKS home">
-            <img src="/brand/mindoracraft-logo.svg" alt="MindoraCraft logo" className="h-11 w-11 rounded-full border border-gold/50 object-cover shadow-sm" />
-            <div className="leading-none">
-              <span className="block font-display text-base font-bold sm:text-lg tracking-[.18em] text-burgundy">MINDORA <span className="text-gold">BOOKS</span></span>
-              <span className="mt-0.5 block text-[9px] tracking-[.24em] text-ink/55">BY MINDORACRAFT · CROCHET &amp; CREATIVE BOOKS</span>
-            </div>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3">
+          <a href="#" onClick={(e) => { e.preventDefault(); goView("books"); }} className="flex min-w-0 items-center gap-3" aria-label="MindoraCraft home">
+            <img src="/brand/mindoracraft-logo.svg" alt="MindoraCraft logo" className="h-11 w-11 shrink-0 rounded-full border border-gold/50 object-cover shadow-sm" />
+            <span className="leading-tight">
+              <span className="block whitespace-nowrap font-display text-xl font-bold tracking-wide text-burgundy sm:text-2xl">Mindora<span className="text-gold">Craft</span></span>
+              <span className="block whitespace-nowrap text-[10px] font-medium uppercase tracking-[.18em] text-ink/55">Crochet patterns &amp; creative books</span>
+            </span>
           </a>
-          <nav aria-label="Main menu" className="flex items-center gap-3 text-[13px] font-medium sm:gap-5 sm:text-sm">
-            <button type="button" onClick={() => goView("books")} aria-current={view === "books" ? "page" : undefined} className={view === "books" ? "font-bold text-burgundy underline decoration-gold decoration-2 underline-offset-4" : "hover:text-burgundy"}>Books</button>
-            <button type="button" onClick={() => goView("crochet")} aria-current={view === "crochet" ? "page" : undefined} className={view === "crochet" ? "font-bold text-burgundy underline decoration-gold decoration-2 underline-offset-4" : "hover:text-burgundy"}>Crochet</button>
-            <a href="#faq" className="hover:text-burgundy">FAQ</a><a href="#checkout" onClick={() => trackPixel("InitiateCheckout", { value: Number(order.total.toFixed(2)), currency: "USD", num_items: order.count })}>Cart ({order.count})</a></nav>
+          <nav aria-label="Main menu" className="flex w-full items-center justify-between gap-4 border-t border-gold/25 pt-2 text-sm font-medium sm:ml-auto sm:w-auto sm:justify-end sm:gap-6 sm:border-t-0 sm:pt-0">
+            <button type="button" onClick={() => goView("books")} aria-current={view === "books" ? "page" : undefined} className={view === "books" ? "whitespace-nowrap font-bold text-burgundy underline decoration-gold decoration-2 underline-offset-4" : "whitespace-nowrap hover:text-burgundy"}>Books</button>
+            <button type="button" onClick={() => goView("crochet")} aria-current={view === "crochet" ? "page" : undefined} className={view === "crochet" ? "whitespace-nowrap font-bold text-burgundy underline decoration-gold decoration-2 underline-offset-4" : "whitespace-nowrap hover:text-burgundy"}>Crochet</button>
+            <button type="button" onClick={() => { if (view !== "books") { goView("books"); window.setTimeout(() => document.getElementById("faq")?.scrollIntoView({ behavior: "smooth" }), 350); } else document.getElementById("faq")?.scrollIntoView({ behavior: "smooth" }); }} className="whitespace-nowrap hover:text-burgundy">FAQ</button>
+            <a href="#checkout" className="whitespace-nowrap hover:text-burgundy" onClick={() => trackPixel("InitiateCheckout", { value: Number(order.total.toFixed(2)), currency: "USD", num_items: order.count })}>Cart ({order.count})</a>
+          </nav>
         </div>
       </header>
 
-      <section className="relative overflow-hidden">
+      {view === "books" ? (
+      <section className="relative overflow-hidden" aria-label="MindoraCraft Books">
         <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-gold/20 blur-3xl" aria-hidden />
         <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-burgundy/15 blur-3xl" aria-hidden />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-14 pt-14 md:grid-cols-2 md:py-20">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-14 pt-12 md:grid-cols-2 md:py-20">
           <motion.div {...reveal}>
-            <p className="text-xs font-bold uppercase tracking-[.3em] text-gold">Mindora Books · by MindoraCraft</p>
-            <h1 className="mt-4 font-display text-5xl font-bold leading-[1.05] text-burgundy sm:text-6xl">Beautiful books, <span className="italic text-gold">stitched</span> with care.</h1>
-            <p className="mt-5 max-w-md leading-relaxed text-ink/70">A cosy home for creative PDF books — from colouring, puzzles and kids activities to the crochet world of MindoraCraft. Flip inside in 3D, download in seconds, print at home or enjoy on your iPad.</p>
+            <p className="text-xs font-bold uppercase tracking-[.3em] text-gold">MindoraCraft \u00b7 Books</p>
+            <h1 className="mt-4 font-display text-5xl font-bold leading-[1.05] text-burgundy sm:text-6xl">Beautiful books, <span className="italic text-gold">made</span> to enjoy.</h1>
+            <p className="mt-5 max-w-md leading-relaxed text-ink/70">Creative PDF books from MindoraCraft \u2014 colouring, puzzles, kids activities and reading. Flip inside in 3D, download in seconds, print at home or enjoy on your iPad.</p>
             <div className="mt-6 flex flex-wrap gap-2 text-sm">
-              {["Instant PDF Download", "Print Unlimited Copies", "Secure Checkout"].map((t) => <span key={t} className="glass rounded-full px-3 py-1">✓ {t}</span>)}
+              {["Instant PDF Download", "Print Unlimited Copies", "Secure Checkout"].map((t) => <span key={t} className="glass rounded-full px-3 py-1">\u2713 {t}</span>)}
             </div>
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <button type="button" onClick={() => goView("books")} className="btn">Browse the collection</button>
-              <a href="#craft" className="font-semibold text-burgundy underline decoration-gold decoration-2 underline-offset-4 hover:text-gold">Discover MindoraCraft ↓</a>
+              <button type="button" onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })} className="btn">Browse the books</button>
             </div>
+          </motion.div>
+          <motion.div initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, ease: "easeOut" }} className="relative">
+            <div className="flex items-end justify-center gap-3 px-2 sm:gap-5">
+              {BOOKS.filter((b) => !isCrochetCategory(b.category)).slice(0, 3).map((b, i) => (
+                <Link key={b.id} href={`/book/${b.id}`} className={`block w-1/3 overflow-hidden rounded-xl border-4 border-white shadow-2xl shadow-burgundy/25 transition duration-500 hover:-translate-y-2 ${i === 1 ? "-translate-y-4 rotate-0" : i === 0 ? "-rotate-3" : "rotate-3"}`}>
+                  <img src={b.coverImage} alt={b.title} className="aspect-[3/4] w-full object-cover" />
+                </Link>
+              ))}
+            </div>
+            <div className="floaty mx-auto mt-8 flex w-fit items-center gap-3 rounded-2xl bg-ivory/95 px-4 py-3 shadow-xl shadow-burgundy/20 backdrop-blur">
+              <img src="/brand/mindoracraft-logo.svg" alt="" className="h-11 w-11 rounded-full object-cover" />
+              <div className="leading-tight"><p className="font-display font-bold text-burgundy">MindoraCraft</p><p className="text-xs text-ink/60">Creative books &amp; digital downloads</p></div>
+            </div>
+          </motion.div>
+        </div>
+        <div className="marquee overflow-hidden border-y border-gold/40 bg-burgundy py-3" aria-hidden>
+          <div className="marquee-track flex w-max gap-10 whitespace-nowrap font-display text-sm font-semibold uppercase tracking-[.25em] text-cream">
+            {Array.from({ length: 2 }).map((_, k) => (
+              <span key={k} className="flex gap-10">{["Colouring", "Puzzles", "Kids Activities", "Reading", "Instant PDF", "Print at Home", "MindoraCraft"].map((w) => <span key={w}>{w} <span className="text-gold">\u2726</span></span>)}</span>
+            ))}
+          </div>
+        </div>
+      </section>
+      ) : (
+      <section className="relative overflow-hidden" aria-label="MindoraCraft Crochet">
+        <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-gold/20 blur-3xl" aria-hidden />
+        <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-burgundy/15 blur-3xl" aria-hidden />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-14 pt-12 md:grid-cols-2 md:py-20">
+          <motion.div {...reveal}>
+            <p className="text-xs font-bold uppercase tracking-[.3em] text-gold">MindoraCraft \u00b7 Crochet</p>
+            <h1 className="mt-4 font-display text-5xl font-bold leading-[1.05] text-burgundy sm:text-6xl">Crochet patterns, <span className="italic text-gold">stitched</span> with care.</h1>
+            <p className="mt-5 max-w-md leading-relaxed text-ink/70">{crochetBooks.length === 0 ? "Our first original crochet patterns are being prepared with care. Follow MindoraCraft so you do not miss the launch." : "Original crochet pattern books and digital downloads from MindoraCraft, made to be enjoyed stitch by stitch."}</p>
+            {crochetBooks.length === 0 ? (
+              <>
+                <p className="mt-6 inline-block rounded-full border border-gold/60 bg-white/70 px-4 py-1.5 text-xs font-bold uppercase tracking-[.2em] text-burgundy">Coming soon</p>
+                <div className="mt-6 flex flex-wrap gap-2 text-xs font-semibold">
+                  {[["Facebook", "https://www.facebook.com/Mindoracraft"], ["Instagram", "https://www.instagram.com/mindoracraft_"], ["TikTok", "https://www.tiktok.com/@mindoracraft"], ["Pinterest", "https://www.pinterest.com/mindoracraftt"]].map(([label, href]) => (
+                    <a key={label} href={href} target="_blank" rel="noreferrer" className="rounded-full border border-gold/60 bg-white/70 px-4 py-1.5 text-burgundy transition hover:bg-burgundy hover:text-ivory">{label}</a>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="mt-8"><button type="button" onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })} className="btn">Browse crochet patterns</button></div>
+            )}
           </motion.div>
           <motion.div initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, ease: "easeOut" }} className="relative">
             <div className="curved-frame-r overflow-hidden border-4 border-gold/60 shadow-2xl shadow-burgundy/25">
@@ -252,38 +298,20 @@ export default function Store() {
               <img src="/brand/mindoracraft-logo.svg" alt="" className="h-11 w-11 rounded-full object-cover" />
               <div className="leading-tight"><p className="font-display font-bold text-burgundy">MindoraCraft</p><p className="text-xs text-ink/60">Crochet patterns &amp; digital downloads</p></div>
             </div>
-            <p className="mt-10 pl-2 text-[11px] italic text-ink/45 sm:pl-64">Concept artwork from the MindoraCraft studio</p>
+            <p className="mt-10 pl-2 text-[11px] italic text-ink/45 sm:text-right">Concept artwork from the MindoraCraft studio</p>
           </motion.div>
         </div>
         <div className="marquee overflow-hidden border-y border-gold/40 bg-burgundy py-3" aria-hidden>
           <div className="marquee-track flex w-max gap-10 whitespace-nowrap font-display text-sm font-semibold uppercase tracking-[.25em] text-cream">
             {Array.from({ length: 2 }).map((_, k) => (
-              <span key={k} className="flex gap-10">{["Crochet", "Amigurumi", "Colouring", "Puzzles", "Kids Activities", "Instant PDF", "Print at Home", "MindoraCraft"].map((w) => <span key={w}>{w} <span className="text-gold">✦</span></span>)}</span>
+              <span key={k} className="flex gap-10">{["Crochet", "Amigurumi", "Patterns", "Seasonal Makes", "Digital Downloads", "MindoraCraft"].map((w) => <span key={w}>{w} <span className="text-gold">\u2726</span></span>)}</span>
             ))}
           </div>
         </div>
       </section>
+      )}
 
-      <section id="craft" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-14">
-        <motion.div {...reveal} className="text-center">
-          <p className="text-xs font-bold uppercase tracking-[.3em] text-gold">The craft behind the books</p>
-          <h2 className="mt-3 font-display text-3xl font-bold text-burgundy sm:text-4xl">From yarn to page</h2>
-          <div className="gold-rule mx-auto mt-5 w-40" />
-        </motion.div>
-        <div className="mt-9 grid gap-5 sm:grid-cols-3">
-          {[
-            { img: "/brand/crochet-scene-3.svg", t: "Crochet Flowers", d: "Blooms that never fade — the floral world of MindoraCraft." },
-            { img: "/brand/crochet-scene-1.svg", t: "Seasonal Makes", d: "Festive friends and cosy celebrations, stitch by stitch." },
-            { img: "/brand/crochet-scene-4.svg", t: "Handmade Spirit", d: "Every Mindora book is made to be enjoyed slowly and shared." },
-          ].map((c, i) => (
-            <motion.figure key={c.t} {...reveal} transition={{ duration: 0.6, delay: i * 0.12 }} className="book-card group overflow-hidden rounded-[2rem] bg-white/70 shadow-lg shadow-burgundy/10">
-              <div className="overflow-hidden"><img src={c.img} alt={`${c.t} — MindoraCraft concept artwork`} loading="lazy" className="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-105" /></div>
-              <figcaption className="p-5"><h3 className="font-display text-xl font-bold text-burgundy">{c.t}</h3><p className="mt-1 text-sm text-ink/65">{c.d}</p></figcaption>
-            </motion.figure>
-          ))}
-        </div>
-      </section>
-
+      {(view === "books" || crochetBooks.length > 0) && (
       <section id="catalog" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-12">
         <p className="text-xs font-bold uppercase tracking-[.3em] text-gold">{view === "crochet" ? "MindoraCraft crochet" : "Shop the library"}</p>
         <h2 className="mt-2 font-display text-3xl font-bold text-burgundy sm:text-4xl">{view === "crochet" ? "Crochet patterns" : "Books"}</h2>
@@ -295,24 +323,6 @@ export default function Store() {
                 className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${tab === t ? "border-burgundy bg-burgundy text-ivory shadow-lg shadow-burgundy/25" : "border-ink/20 bg-white/60 hover:border-gold hover:text-burgundy"}`}>{t}</button>
             ))}
           </div>
-        )}
-        {view === "crochet" && crochetBooks.length === 0 && (
-          <motion.div {...reveal} className="glass mt-8 grid items-center gap-6 rounded-[2rem] p-6 text-center sm:p-10 md:grid-cols-2 md:text-left">
-            <div className="curved-frame-r overflow-hidden border-4 border-gold/50 shadow-xl shadow-burgundy/15">
-              <img src="/brand/crochet-scene-1.svg" alt="MindoraCraft crochet concept artwork" className="aspect-[16/10] w-full object-cover" />
-            </div>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[.3em] text-gold">Coming soon</p>
-              <h3 className="mt-3 font-display text-3xl font-bold text-burgundy">Crochet patterns coming soon</h3>
-              <p className="mt-3 leading-relaxed text-ink/70">Our first original crochet pattern books are being prepared with care. Follow MindoraCraft so you do not miss the launch.</p>
-              <div className="mt-5 flex flex-wrap justify-center gap-2 text-xs font-semibold md:justify-start">
-                {[["Facebook", "https://www.facebook.com/Mindoracraft"], ["Instagram", "https://www.instagram.com/mindoracraft_"], ["TikTok", "https://www.tiktok.com/@mindoracraft"], ["Pinterest", "https://www.pinterest.com/mindoracraftt"]].map(([label, href]) => (
-                  <a key={label} href={href} target="_blank" rel="noreferrer" className="rounded-full border border-gold/60 bg-white/70 px-4 py-1.5 text-burgundy transition hover:bg-burgundy hover:text-ivory">{label}</a>
-                ))}
-              </div>
-              <button type="button" onClick={() => goView("books")} className="btn mt-6">Browse Books meanwhile</button>
-            </div>
-          </motion.div>
         )}
         <motion.div key={`${view}-${tab}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((b) => (
@@ -339,7 +349,10 @@ export default function Store() {
           ))}
         </motion.div>
       </section>
+      )}
 
+      {view === "books" && (
+      <>
       <section className="mx-auto max-w-6xl px-5 py-12">
         <h2 className="font-display text-3xl">Print at home or use on iPad</h2>
         <p className="mt-2 max-w-xl text-ink/70">One purchase, two ways to enjoy every MINDORA BOOKS PDF.</p>
@@ -367,15 +380,18 @@ export default function Store() {
         </div>
       </section>
 
+      </>
+      )}
+
       <section id="checkout" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-16">
         <h2 className="mb-6 font-display text-3xl">Your cart</h2>
-        <Checkout items={items} setQty={setQty} onRate={setRate} />
+        <Checkout items={items} setQty={setQty} onRate={setRate} view={view} />
       </section>
 
       <footer className="border-t border-ink/10 px-5 pb-24 pt-10 text-center text-sm text-ink/60 md:pb-10">
         <img src="/brand/mindoracraft-logo.svg" alt="MindoraCraft logo" className="mx-auto mb-3 h-16 w-16 rounded-full border border-gold/50 object-cover" />
-        <p className="font-display text-lg font-bold tracking-[.18em] text-burgundy">MINDORA BOOKS</p>
-        <p className="mt-1 text-xs tracking-[.2em] text-ink/50">BY MINDORACRAFT · CROCHET PATTERNS &amp; DIGITAL DOWNLOADS</p>
+        <p className="font-display text-lg font-bold tracking-[.18em] text-burgundy">MindoraCraft</p>
+        <p className="mt-1 text-xs tracking-[.2em] text-ink/50">CROCHET PATTERNS &amp; CREATIVE BOOKS</p>
         <nav aria-label="MindoraCraft social media" className="mt-5 flex flex-wrap justify-center gap-2 text-xs font-semibold">
           {[["Facebook", "https://www.facebook.com/Mindoracraft"], ["Instagram", "https://www.instagram.com/mindoracraft_"], ["TikTok", "https://www.tiktok.com/@mindoracraft"], ["Pinterest", "https://www.pinterest.com/mindoracraftt"], ["Email", "mailto:mindoracraft@premium-product.com"]].map(([label, href]) => (
             <a key={label} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="rounded-full border border-gold/60 bg-white/60 px-4 py-1.5 text-burgundy transition hover:bg-burgundy hover:text-ivory">{label}</a>
