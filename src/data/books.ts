@@ -287,4 +287,40 @@ export const BOOKS: Book[] = [
       "MindoraCraft",
     ],
   },
+  {
+    id: "christmas-giftbox-cat",
+    title: "Christmas Cat Amigurumi Crochet Pattern PDF – Cat in a Gift Box Crochet Pattern, Cute Holiday Plush with Bow, Instant Download",
+    subtitle: "6-page step-by-step Christmas giftbox cat amigurumi pattern – white kitty with red bow in a green gift box, instant PDF download",
+    category: "Crochet",
+    price: 5.99,
+    originalPrice: 5.99,
+    pagesCount: 6,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/christmas-giftbox-cat/cover.svg",
+    previewPages: [
+      "/books/christmas-giftbox-cat/page-1.svg",
+      "/books/christmas-giftbox-cat/page-2.svg"
+    ],
+    description: "Crochet your own Christmas Giftbox Cat with this cute amigurumi crochet pattern PDF from MindoraCraft! A sweet white kitty with pink inner ears and a big red bow peeks out of a green gift box with a red ribbon — the perfect handmade Christmas decoration, holiday gift, craft-fair make or festive addition to your amigurumi collection. This Christmas cat crochet pattern guides you step by step through every part: head, ears, bow, gift-box body and arms, plus assembly and face embroidery.\n\nWHAT'S INCLUDED\n• 6-page crochet pattern PDF (instant download, no physical item shipped)\n• Full materials list and stitch abbreviations (US terms: MR, SC, INC, DEC, DC, BLO, FLO, slst)\n• Round-by-round instructions for the head, ears, bow, gift-box body and arms\n• Assembly guidance (ear and eye placement, embroidered nose/eyelids, bow attachment)\n\nMATERIALS YOU'LL NEED (not included)\n• Fine (2) yarn in white, green, red and pink (plus small amounts of black and yellow yarn for the embroidered face, as called for in the assembly steps)\n• 2.5mm (C) crochet hook\n• Safety eyes (size not specified in the pattern — choose to suit your yarn), stitch marker, sewing needle, scissors\n• Fiberfill stuffing and a hot glue gun\n\nSKILL LEVEL\nConfident beginner to intermediate: you should be comfortable with magic ring, single crochet, increases/decreases, working in the back loop only, basic colour changes and simple sewing/assembly. Finished size is not stated in the pattern and depends on your yarn and tension.\n\nHOW IT WORKS\nPurchase, download the PDF instantly, print it at home or follow along on your tablet/iPad, and start stitching your giftbox cat today.\n\nThis is a digital crochet pattern (PDF) only — not a finished toy. Colours may vary slightly by screen. Please respect the designer's work: do not share, copy or resell this pattern.",
+    highlights: [
+      "6-page step-by-step amigurumi pattern PDF",
+      "Cat in a gift box with red bow included",
+      "Instant download – print or use on iPad",
+      "Materials & abbreviations included",
+    ],
+    keywords: [
+      "christmas cat crochet pattern",
+      "cat in a gift box crochet",
+      "amigurumi crochet pattern pdf",
+      "christmas amigurumi pattern",
+      "cute cat crochet pattern",
+      "holiday plush crochet tutorial",
+      "crochet gift box pattern",
+      "kitty amigurumi pdf",
+      "handmade christmas gift crochet",
+      "instant download crochet pdf",
+      "MindoraCraft"
+],
+  },
 ];
