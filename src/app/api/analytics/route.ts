@@ -1,12 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  ANALYTICS_TIME_ZONE,
+  buildAllPeriods,
+  casablancaDay,
+  lastNDays,
+  type DailyAnalytics,
+  type NamedCount,
+} from "@/lib/analytics-periods";
 
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
-function parseZRangeWithScores(arr: unknown): { name: string; count: number }[] {
+function parseZRangeWithScores(arr: unknown): NamedCount[] {
   if (!Array.isArray(arr)) return [];
-  const out: { name: string; count: number }[] = [];
+  const out: NamedCount[] = [];
   for (let i = 0; i < arr.length; i += 2) {
     const name = String(arr[i] ?? "");
     const count = Number(arr[i + 1] ?? 0);
@@ -15,19 +23,28 @@ function parseZRangeWithScores(arr: unknown): { name: string; count: number }[] 
   return out;
 }
 
-function getLastNDays(daysCount: number): string[] {
-  const out: string[] = [];
-  const now = Date.now();
-  for (let i = 0; i < daysCount; i++) {
-    const d = new Date(now - i * 86400000);
-    out.push(d.toISOString().slice(0, 10));
-  }
-  return out;
-}
+// Per-day sorted-set dimensions. These keys only exist for days after the
+// per-day tracking deploy; older days return empty and are never backfilled
+// from the all-time sets (that would present all-time data as "today").
+const ZSET_DIMENSIONS = [
+  ["countriesByDay", "mindora:countries"],
+  ["sourcesByDay", "mindora:sources"],
+  ["humanSourcesByDay", "mindora:human_sources"],
+  ["booksByDay", "mindora:books"],
+  ["humanBooksByDay", "mindora:human_books"],
+  ["checkoutBooksByDay", "mindora:checkout_books"],
+  ["saleBooksByDay", "mindora:sale_books"],
+  ["pagesByDay", "mindora:pages"],
+] as const;
 
-function sumDays(days: string[], map: Record<string, number>): number {
-  return days.reduce((acc, day) => acc + (map[day] ?? 0), 0);
-}
+const COUNTER_DIMENSIONS = [
+  ["viewsByDay", "mindora:views"],
+  ["humansByDay", "mindora:humans"],
+  ["botsByDay", "mindora:bots"],
+  ["checkoutsByDay", "mindora:checkouts"],
+  ["salesByDay", "mindora:sales"],
+  ["revenueCentsByDay", "mindora:sales:revenue_cents"],
+] as const;
 
 export async function POST(req: NextRequest) {
   try {
@@ -35,7 +52,6 @@ export async function POST(req: NextRequest) {
     if (!ADMIN_PASSWORD || password !== ADMIN_PASSWORD) {
       return NextResponse.json({ error: "Invalid password" }, { status: 401 });
     }
-
     if (!REDIS_URL || !REDIS_TOKEN) {
       return NextResponse.json(
         { error: "Upstash Redis keys are missing in Vercel Environment Variables." },
@@ -43,136 +59,115 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const last30Days = getLastNDays(30);
-    const today = last30Days[0];
-    const yesterday = last30Days[1];
-    const last7Days = last30Days.slice(0, 7);
+    const days = lastNDays(30);
+    const today = days[0];
 
-    const viewDayCommands: (string | number)[][] = last30Days.map((day) => [
-      "GET",
-      `mindora:views:day:${day}`,
-    ]);
-    const humanDayCommands: (string | number)[][] = last30Days.map((day) => [
-      "GET",
-      `mindora:humans:day:${day}`,
-    ]);
-    const checkoutDayCommands: (string | number)[][] = last30Days.map((day) => [
-      "GET",
-      `mindora:checkouts:day:${day}`,
-    ]);
-    const salesDayCommands: (string | number)[][] = last30Days.map((day) => [
-      "GET",
-      `mindora:sales:day:${day}`,
-    ]);
-    const revenueDayCommands: (string | number)[][] = last30Days.map((day) => [
-      "GET",
-      `mindora:sales:revenue_cents:day:${day}`,
-    ]);
-
-    const baseCommands: (string | number)[][] = [
+    // All-time totals, kept strictly separate from the period breakdowns.
+    const allTimeCommands: (string | number)[][] = [
       ["GET", "mindora:views:total"],
-      ["GET", `mindora:views:day:${today}`],
-      ["ZREVRANGE", "mindora:countries", 0, 9, "WITHSCORES"],
-      ["ZREVRANGE", "mindora:books", 0, 9, "WITHSCORES"],
-      ["ZREVRANGE", "mindora:pages", 0, 9, "WITHSCORES"],
-      ["GET", "mindora:checkouts:total"],
-      ["ZREVRANGE", "mindora:checkout_books", 0, 9, "WITHSCORES"],
       ["GET", "mindora:humans:total"],
       ["GET", "mindora:bots:total"],
-      ["ZREVRANGE", "mindora:human_books", 0, 9, "WITHSCORES"],
-      ["ZREVRANGE", "mindora:sources", 0, 9, "WITHSCORES"],
-      ["ZREVRANGE", "mindora:human_sources", 0, 9, "WITHSCORES"],
+      ["GET", "mindora:checkouts:total"],
       ["GET", "mindora:sales:total"],
       ["GET", "mindora:sales:revenue_cents"],
+      ["ZREVRANGE", "mindora:countries", 0, 9, "WITHSCORES"],
+      ["ZREVRANGE", "mindora:sources", 0, 9, "WITHSCORES"],
+      ["ZREVRANGE", "mindora:human_sources", 0, 9, "WITHSCORES"],
+      ["ZREVRANGE", "mindora:books", 0, 9, "WITHSCORES"],
+      ["ZREVRANGE", "mindora:human_books", 0, 9, "WITHSCORES"],
+      ["ZREVRANGE", "mindora:checkout_books", 0, 9, "WITHSCORES"],
       ["ZREVRANGE", "mindora:sale_books", 0, 9, "WITHSCORES"],
-      ...viewDayCommands,
-      ...humanDayCommands,
-      ...checkoutDayCommands,
-      ...salesDayCommands,
-      ...revenueDayCommands,
+      ["ZREVRANGE", "mindora:pages", 0, 9, "WITHSCORES"],
     ];
 
+    const counterCommands = COUNTER_DIMENSIONS.flatMap(([, prefix]) =>
+      days.map((day) => ["GET", `${prefix}:day:${day}`] as (string | number)[])
+    );
+    const zsetCommands = ZSET_DIMENSIONS.flatMap(([, prefix]) =>
+      days.map(
+        (day) =>
+          ["ZREVRANGE", `${prefix}:day:${day}`, 0, 49, "WITHSCORES"] as (string | number)[]
+      )
+    );
+
+    const commands = [...allTimeCommands, ...counterCommands, ...zsetCommands];
     const res = await fetch(`${REDIS_URL}/pipeline`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${REDIS_TOKEN}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(baseCommands),
+      body: JSON.stringify(commands),
     });
-
     const data = await res.json();
+    const result = (idx: number) => data?.[idx]?.result;
 
-    const totalViews = Number(data?.[0]?.result ?? 0);
-    const todayViews = Number(data?.[1]?.result ?? 0);
-    const countries = parseZRangeWithScores(data?.[2]?.result);
-    const books = parseZRangeWithScores(data?.[3]?.result);
-    const pages = parseZRangeWithScores(data?.[4]?.result);
-    const totalCheckouts = Number(data?.[5]?.result ?? 0);
-    const checkoutBooks = parseZRangeWithScores(data?.[6]?.result);
-    const humanViews = Number(data?.[7]?.result ?? 0);
-    const suspectedBots = Number(data?.[8]?.result ?? 0);
-    const humanBooks = parseZRangeWithScores(data?.[9]?.result);
-    const sources = parseZRangeWithScores(data?.[10]?.result);
-    const humanSources = parseZRangeWithScores(data?.[11]?.result);
-    const totalSales = Number(data?.[12]?.result ?? 0);
-    const revenueCents = Number(data?.[13]?.result ?? 0);
-    const totalRevenue = Number((revenueCents / 100).toFixed(2));
-    const saleBooks = parseZRangeWithScores(data?.[14]?.result);
-
-    const n = last30Days.length;
-    const viewOffset = 15;
-    const humanOffset = viewOffset + n;
-    const checkoutOffset = humanOffset + n;
-    const salesOffset = checkoutOffset + n;
-    const revenueOffset = salesOffset + n;
-
-    const viewsByDay: Record<string, number> = {};
-    const humansByDay: Record<string, number> = {};
-    const checkoutsByDay: Record<string, number> = {};
-    const salesByDay: Record<string, number> = {};
-    const revenueCentsByDay: Record<string, number> = {};
-
-    last30Days.forEach((day, idx) => {
-      viewsByDay[day] = Number(data?.[viewOffset + idx]?.result ?? 0);
-      humansByDay[day] = Number(data?.[humanOffset + idx]?.result ?? 0);
-      checkoutsByDay[day] = Number(data?.[checkoutOffset + idx]?.result ?? 0);
-      salesByDay[day] = Number(data?.[salesOffset + idx]?.result ?? 0);
-      revenueCentsByDay[day] = Number(data?.[revenueOffset + idx]?.result ?? 0);
-    });
-
-    const buildPeriod = (days: string[]) => ({
-      views: sumDays(days, viewsByDay),
-      humans: sumDays(days, humansByDay),
-      checkouts: sumDays(days, checkoutsByDay),
-      sales: sumDays(days, salesByDay),
-      revenue: Number((sumDays(days, revenueCentsByDay) / 100).toFixed(2)),
-    });
-
-    const periods = {
-      today: buildPeriod([today]),
-      yesterday: buildPeriod([yesterday]),
-      sevenDays: buildPeriod(last7Days),
-      oneMonth: buildPeriod(last30Days),
+    const allTime = {
+      views: Number(result(0) ?? 0),
+      humans: Number(result(1) ?? 0),
+      bots: Number(result(2) ?? 0),
+      checkouts: Number(result(3) ?? 0),
+      sales: Number(result(4) ?? 0),
+      revenue: Number((Number(result(5) ?? 0) / 100).toFixed(2)),
+      countries: parseZRangeWithScores(result(6)),
+      sources: parseZRangeWithScores(result(7)),
+      humanSources: parseZRangeWithScores(result(8)),
+      books: parseZRangeWithScores(result(9)),
+      humanBooks: parseZRangeWithScores(result(10)),
+      checkoutBooks: parseZRangeWithScores(result(11)),
+      saleBooks: parseZRangeWithScores(result(12)),
+      pages: parseZRangeWithScores(result(13)),
     };
 
+    const daily = {} as DailyAnalytics;
+    let offset = allTimeCommands.length;
+    for (const [field] of COUNTER_DIMENSIONS) {
+      const map: Record<string, number> = {};
+      days.forEach((day, i) => {
+        map[day] = Number(result(offset + i) ?? 0);
+      });
+      daily[field] = map;
+      offset += days.length;
+    }
+    for (const [field] of ZSET_DIMENSIONS) {
+      const map: Record<string, NamedCount[]> = {};
+      days.forEach((day, i) => {
+        map[day] = parseZRangeWithScores(result(offset + i));
+      });
+      daily[field] = map;
+      offset += days.length;
+    }
+
+    const periods = buildAllPeriods(daily);
+
     return NextResponse.json({
-      totalViews,
-      todayViews,
-      countries,
-      books,
-      pages,
-      totalCheckouts,
-      checkoutBooks,
-      humanViews,
-      suspectedBots,
-      humanBooks,
-      sources,
-      humanSources,
-      totalSales,
-      totalRevenue,
-      saleBooks,
+      timeZone: ANALYTICS_TIME_ZONE,
+      today,
+      generatedAt: new Date().toISOString(),
+      // Detailed per-period breakdowns (sources/countries/products) are
+      // recorded per day from the per-day tracking deploy onward.
+      breakdownNote:
+        "Period breakdowns use per-day data recorded from the latest analytics update onward; earlier visits remain in the separate all-time totals.",
       periods,
+      allTime,
+      // Legacy top-level fields (dashboard summary only; always all-time
+      // except todayViews, which is today's Casablanca day).
+      totalViews: allTime.views,
+      todayViews: periods.today.views,
+      totalCheckouts: allTime.checkouts,
+      totalSales: allTime.sales,
+      totalRevenue: allTime.revenue,
+      humanViews: allTime.humans,
+      suspectedBots: allTime.bots,
+      countries: allTime.countries,
+      books: allTime.books,
+      pages: allTime.pages,
+      checkoutBooks: allTime.checkoutBooks,
+      humanBooks: allTime.humanBooks,
+      sources: allTime.sources,
+      humanSources: allTime.humanSources,
+      saleBooks: allTime.saleBooks,
+      casablancaToday: casablancaDay(),
     });
   } catch (err: unknown) {
     return NextResponse.json(

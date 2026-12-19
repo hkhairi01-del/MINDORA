@@ -24,12 +24,41 @@ type SeoReport = {
   pinDescription: string;
 };
 
+type NamedCount = { name: string; count: number };
+
 type PeriodStats = {
+  days?: string[];
   views: number;
   humans: number;
+  bots: number;
   checkouts: number;
   sales: number;
   revenue: number;
+  countries: NamedCount[];
+  sources: NamedCount[];
+  humanSources: NamedCount[];
+  books: NamedCount[];
+  humanBooks: NamedCount[];
+  checkoutBooks: NamedCount[];
+  saleBooks: NamedCount[];
+  pages: NamedCount[];
+};
+
+type AllTimeStats = {
+  views: number;
+  humans: number;
+  bots: number;
+  checkouts: number;
+  sales: number;
+  revenue: number;
+  countries: NamedCount[];
+  sources: NamedCount[];
+  humanSources: NamedCount[];
+  books: NamedCount[];
+  humanBooks: NamedCount[];
+  checkoutBooks: NamedCount[];
+  saleBooks: NamedCount[];
+  pages: NamedCount[];
 };
 
 type AnalyticsData = {
@@ -48,11 +77,15 @@ type AnalyticsData = {
   totalSales?: number;
   totalRevenue?: number;
   saleBooks?: { name: string; count: number }[];
+  timeZone?: string;
+  today?: string;
+  breakdownNote?: string;
+  allTime?: AllTimeStats;
   periods?: {
-    today: Partial<PeriodStats>;
-    yesterday: Partial<PeriodStats>;
-    sevenDays: Partial<PeriodStats>;
-    oneMonth: Partial<PeriodStats>;
+    today: PeriodStats;
+    yesterday: PeriodStats;
+    sevenDays: PeriodStats;
+    oneMonth: PeriodStats;
   };
 };
 
@@ -149,7 +182,9 @@ function buildSmartKeywords(params: {
     "Activities";
   const bank = CATEGORY_US_BANK[catKey] ?? CATEGORY_US_BANK.Activities;
   const topicPhrases = extractTopicPhrases(params.title, params.subtitle, params.category);
-  const audiencePhrase = /kid|child|ages?\s*\d|preschool|kindergarten/i.test(
+  const audiencePhrase = /crochet/i.test(params.category)
+    ? "amigurumi crochet pattern instant download"
+    : /kid|child|ages?\s*\d|preschool|kindergarten/i.test(
     `${params.title} ${params.subtitle}`
   )
     ? "kids printable pdf us letter"
@@ -196,6 +231,7 @@ function evaluateStrictSeo(params: {
 }): SeoReport {
   const title = params.title.trim();
   const subtitle = params.subtitle.trim();
+  const isCrochetSeo = /crochet/i.test(params.category);
   const category = params.category.trim() || "Activities";
   const desc = params.description.trim();
   const hl = params.highlights.map((h) => h.trim()).filter(Boolean);
@@ -253,30 +289,31 @@ function evaluateStrictSeo(params: {
   const mediaOk = params.hasCover && params.previewsLength >= 2;
   const mediaPts = (hlOk ? 8 : 0) + (mediaOk ? 7 : 0);
   checks.push({
-    label: "Highlights & Book Visuals",
+    label: isCrochetSeo ? "Highlights & Listing Photos" : "Highlights & Book Visuals",
     points: mediaPts,
     maxPoints: 15,
     ok: mediaPts === 15,
     tip: !hlOk
       ? "Add at least 3 highlights (one per line)."
-      : "Include a cover image and at least 2 preview pages.",
+      : "Include a cover photo and at least 2 preview photos.",
   });
 
   const slugOk = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(params.id.trim());
-  const pinTitle = `${title || `${category} Book`} — Printable PDF (${params.pagesCount || 24} Pages)`.slice(
-    0,
-    100
-  );
+  const pinTitle = (
+    isCrochetSeo
+      ? `${title || "Crochet Pattern"} — Amigurumi Pattern PDF Instant Download`
+      : `${title || `${category} Book`} — Printable PDF (${params.pagesCount || 24} Pages)`
+  ).slice(0, 100);
   const pinOk = slugOk && pinTitle.length <= 100 && title.length >= 10;
   const pinPts = (slugOk ? 7 : 0) + (pinOk ? 8 : 0);
   checks.push({
-    label: "Book URL Slug & Pin Title",
+    label: isCrochetSeo ? "Pattern URL Slug & Pin Title" : "Book URL Slug & Pin Title",
     points: pinPts,
     maxPoints: 15,
     ok: pinPts === 15,
     tip: !slugOk
       ? "Book ID must use lowercase letters, numbers, and hyphens only."
-      : "Ensure a clear book title so the Pin title stays under 100 chars.",
+      : "Ensure a clear title so the Pin title stays under 100 chars.",
   });
 
   const score = checks.reduce((acc, c) => acc + c.points, 0);
@@ -288,11 +325,13 @@ function evaluateStrictSeo(params: {
     existingKeywords: cleanKw,
   });
 
-  const pinDescription = `${
-    subtitle || `${title} printable ${category.toLowerCase()} book.`
-  } Formatted for US Letter (8.5" x 11") with ${
-    params.pagesCount || 24
-  } pages — instant PDF download to print at home or use on your iPad. Available on MINDORA BOOKS.`;
+  const pinDescription = isCrochetSeo
+    ? `${subtitle || `${title} step-by-step crochet pattern.`} ${params.pagesCount || ""}-page PDF pattern with materials list — instant download to print or use on your tablet. Available from MindoraCraft.`
+    : `${
+        subtitle || `${title} printable ${category.toLowerCase()} book.`
+      } Formatted for US Letter (8.5" x 11") with ${
+        params.pagesCount || 24
+      } pages — instant PDF download to print at home or use on your iPad. Available on MINDORA BOOKS.`;
 
   return {
     score,
@@ -301,6 +340,86 @@ function evaluateStrictSeo(params: {
     pinTitle,
     pinDescription,
   };
+}
+
+
+function useObjectUrls(files: File[]): string[] {
+  const [urls, setUrls] = useState<string[]>([]);
+  useEffect(() => {
+    const next = files.map((f) => URL.createObjectURL(f));
+    setUrls(next);
+    return () => next.forEach((u) => URL.revokeObjectURL(u));
+  }, [files]);
+  return urls;
+}
+
+function ImageDropzone(props: {
+  label: string;
+  hint: string;
+  files: File[];
+  multiple?: boolean;
+  required?: boolean;
+  existingUrl?: string;
+  onChange: (files: File[]) => void;
+}) {
+  const previews = useObjectUrls(props.files);
+  const inputId = useMemo(
+    () => `upload-${props.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+    [props.label]
+  );
+  return (
+    <div>
+      <label className="mb-1 block text-xs font-semibold" htmlFor={inputId}>{props.label}</label>
+      <label
+        htmlFor={inputId}
+        className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-gold/60 bg-cream/60 px-4 py-5 text-center transition hover:border-burgundy hover:bg-cream"
+      >
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-burgundy font-display text-xl text-cream">+</span>
+        <span className="text-sm font-semibold text-burgundy">
+          {props.files.length > 0 ? "Beddel / zid tsawer" : "Khtar tsawra"}
+        </span>
+        <span className="text-[11px] leading-snug text-ink/55">{props.hint}</span>
+      </label>
+      <input
+        id={inputId}
+        type="file"
+        accept="image/*"
+        multiple={props.multiple}
+        required={props.required && props.files.length === 0 && !props.existingUrl}
+        className="sr-only"
+        onChange={(e) => {
+          const picked = Array.from(e.target.files ?? []);
+          if (picked.length === 0) return;
+          props.onChange(props.multiple ? [...props.files, ...picked] : [picked[0]]);
+          e.target.value = "";
+        }}
+      />
+      {props.files.length === 0 && props.existingUrl && (
+        <div className="mt-2 flex items-center gap-3 rounded-xl bg-white/80 p-2">
+          <img src={props.existingUrl} alt="" className="h-14 w-12 rounded-lg border border-gold/40 object-cover" />
+          <p className="text-xs text-ink/60">Tsawra l7aliya — khtar jdida ila bghiti tbeddelha.</p>
+        </div>
+      )}
+      {props.files.length > 0 && (
+        <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {props.files.map((file, i) => (
+            <li key={`${file.name}-${i}`} className="relative overflow-hidden rounded-xl border border-gold/40 bg-white">
+              {previews[i] && <img src={previews[i]} alt={file.name} className="aspect-[4/5] w-full object-cover" />}
+              <p className="truncate px-2 py-1.5 text-[11px] text-ink/70">{file.name}</p>
+              <button
+                type="button"
+                aria-label={`Remove ${file.name}`}
+                onClick={() => props.onChange(props.files.filter((_, j) => j !== i))}
+                className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-burgundy text-sm font-bold text-white shadow"
+              >
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }
 
 async function compressImage(file: File): Promise<string> {
@@ -366,7 +485,16 @@ export default function AdminPage() {
       if (sec && valid.includes(sec)) setActiveTab(sec);
       setSectionCategory(q.get("category") ?? "");
       const cat = q.get("addCategory");
-      if (sec === "add" && cat) setCategory(normalizeCategory(cat));
+      if (sec === "add" && cat) {
+        const normalized = normalizeCategory(cat);
+        setCategory(normalized);
+        if (isCrochetCategory(normalized)) {
+          setPrice("");
+          setOriginalPrice("");
+          setPagesCount("");
+          setAccent("#5C0E1E");
+        }
+      }
     };
     readUrl();
     window.addEventListener("popstate", readUrl);
@@ -376,7 +504,11 @@ export default function AdminPage() {
   function navigate(section: AdminSection, opts?: { category?: string; addCategory?: string }) {
     setActiveTab(section);
     if (opts?.category !== undefined) setSectionCategory(opts.category);
-    if (opts?.addCategory) setCategory(normalizeCategory(opts.addCategory));
+    if (opts?.addCategory) {
+      const normalized = normalizeCategory(opts.addCategory);
+      setCategory(normalized);
+      if (!editingId) applyFreshDefaults(normalized);
+    }
     const q = new URLSearchParams({ section });
     if (section === "category" && opts?.category) q.set("category", opts.category);
     if (section === "add" && opts?.addCategory) q.set("addCategory", categorySlug(opts.addCategory));
@@ -402,6 +534,7 @@ export default function AdminPage() {
   const categoryName = usedCategories.find((c) => categorySlug(c) === sectionCategory) ?? normalizeCategory(sectionCategory.replace(/-/g, " "), "");
 
   const activeCategory = normalizeCategory(category, "Activities");
+  const isCrochet = isCrochetCategory(category);
   const parsedPages = Math.max(1, Number(pagesCount) || 24);
   const parsedHighlights = useMemo(
     () => highlights.split("\n").map((s) => s.trim()).filter(Boolean),
@@ -507,23 +640,36 @@ export default function AdminPage() {
       existingKeywords: parsedKeywords,
     });
 
+    const crochetMode = isCrochetCategory(cleanCategory);
     const nextSubtitle =
       subtitle.trim().length >= 20
         ? subtitle.trim()
-        : `Printable ${cleanCategory} PDF Book — US Letter (8.5" x 11") Instant Download`;
+        : crochetMode
+          ? `${parsedPages}-page step-by-step crochet pattern PDF — instant download`
+          : `Printable ${cleanCategory} PDF Book — US Letter (8.5" x 11") Instant Download`;
 
     const nextDesc =
       description.trim().length >= 110 && /pdf|8\.5|11|letter|print|download/i.test(description)
         ? description.trim()
-        : `${
-            description.trim() ? `${description.trim()} ` : ""
-          }Includes ${parsedPages} printable pages formatted for US Letter (8.5" x 11"). Instant PDF download — print unlimited copies at home or use on your iPad.`;
+        : crochetMode
+          ? `${
+              description.trim() ? `${description.trim()} ` : ""
+            }Includes a ${parsedPages}-page step-by-step crochet pattern PDF with materials list and abbreviations. Instant download — print it or follow along on your tablet. Digital pattern only, no physical item will be shipped.`
+          : `${
+              description.trim() ? `${description.trim()} ` : ""
+            }Includes ${parsedPages} printable pages formatted for US Letter (8.5" x 11"). Instant PDF download — print unlimited copies at home or use on your iPad.`;
 
-    const defaultHl = [
-      `${parsedPages} printable pages`,
-      `US Letter (8.5" x 11") instant PDF`,
-      "Print unlimited copies at home or iPad",
-    ];
+    const defaultHl = crochetMode
+      ? [
+          `${parsedPages}-page step-by-step PDF pattern`,
+          "Materials list & abbreviations included",
+          "Instant download — print or use on tablet",
+        ]
+      : [
+          `${parsedPages} printable pages`,
+          `US Letter (8.5" x 11") instant PDF`,
+          "Print unlimited copies at home or iPad",
+        ];
     const nextHl = Array.from(new Set([...parsedHighlights, ...defaultHl])).slice(0, 4);
 
     setSubtitle(nextSubtitle);
@@ -632,16 +778,37 @@ export default function AdminPage() {
     }
   };
 
-  function resetForm() {
+  // Crochet listings start clean: no book defaults (8.99 / 14.99 / 24 pages /
+  // orange) leaking into a pattern listing. Books keep their usual defaults.
+  function applyFreshDefaults(cat: string) {
+    if (isCrochetCategory(cat)) {
+      setPrice("");
+      setOriginalPrice("");
+      setPagesCount("");
+      setAccent("#5C0E1E");
+    } else {
+      setPrice("8.99");
+      setOriginalPrice("14.99");
+      setPagesCount("24");
+      setAccent("#C2410C");
+    }
+  }
+
+  function clearBookDefaultsIfUntouched(cat: string) {
+    if (!isCrochetCategory(cat) || editingId) return;
+    if (price === "8.99") setPrice("");
+    if (originalPrice === "14.99") setOriginalPrice("");
+    if (pagesCount === "24") setPagesCount("");
+    if (accent.toLowerCase() === "#c2410c") setAccent("#5C0E1E");
+  }
+
+  function resetForm(nextCategory = "Coloring") {
     setEditingId(null);
     setId("");
     setTitle("");
     setSubtitle("");
-    setCategory("Coloring");
-    setPrice("8.99");
-    setOriginalPrice("14.99");
-    setPagesCount("24");
-    setAccent("#C2410C");
+    setCategory(nextCategory);
+    applyFreshDefaults(nextCategory);
     setDriveUrl("");
     setDescription("");
     setHighlights("");
@@ -700,7 +867,7 @@ export default function AdminPage() {
     e.preventDefault();
     const finalCategory = normalizeCategory(category, "");
     if (!finalCategory) return setMsg({ text: "Kteb smiya dyal l-Category jdida." });
-    if (!editingId && !coverFile) return setMsg({ text: "Khtar taswira dyal l-Cover awalan." });
+    if (!editingId && !coverFile) return setMsg({ text: isCrochetCategory(finalCategory) ? "Khtar Listing Cover Photo awalan." : "Khtar taswira dyal l-Cover awalan." });
 
     setBusy(true);
     setMsg(null);
@@ -765,11 +932,13 @@ export default function AdminPage() {
       setMsg({
         ok: true,
         text: editingId
-          ? "L-ktab t-beddel! Tsena dqiqa bma y-salii Vercel Build."
-          : "L-ktab t-zad! Tsena dqiqa bma y-salii Vercel Build w ghadi yban f site.",
+          ? "Listing t-beddel! Tsena dqiqa bma y-salii Vercel Build."
+          : isCrochetCategory(finalCategory)
+            ? "Crochet listing t-zad! Tsena dqiqa bma y-salii Vercel Build w ghadi yban f Crochet."
+            : "L-ktab t-zad! Tsena dqiqa bma y-salii Vercel Build w ghadi yban f site.",
         link: data.adsLink,
       });
-      resetForm();
+      resetForm(finalCategory);
     } catch (err: unknown) {
       setMsg({ text: err instanceof Error ? err.message : "Error" });
     } finally {
@@ -784,37 +953,45 @@ export default function AdminPage() {
       ? "bg-amber-500 text-white"
       : "bg-red-600 text-white";
 
+  const EMPTY_PERIOD: PeriodStats = { days: [], views: 0, humans: 0, bots: 0, checkouts: 0, sales: 0, revenue: 0, countries: [], sources: [], humanSources: [], books: [], humanBooks: [], checkoutBooks: [], saleBooks: [], pages: [] };
+
+  // Strictly the selected period only — never fall back to all-time totals.
+  const activePeriodStats = useMemo<PeriodStats>(() => {
+    const raw = analytics?.periods?.[period];
+    if (!raw) return EMPTY_PERIOD;
+    return {
+      days: raw.days ?? [],
+      views: Number(raw.views ?? 0),
+      humans: Number(raw.humans ?? 0),
+      bots: Number(raw.bots ?? 0),
+      checkouts: Number(raw.checkouts ?? 0),
+      sales: Number(raw.sales ?? 0),
+      revenue: Number(raw.revenue ?? 0),
+      countries: raw.countries ?? [],
+      sources: raw.sources ?? [],
+      humanSources: raw.humanSources ?? [],
+      books: raw.books ?? [],
+      humanBooks: raw.humanBooks ?? [],
+      checkoutBooks: raw.checkoutBooks ?? [],
+      saleBooks: raw.saleBooks ?? [],
+      pages: raw.pages ?? [],
+    };
+  }, [analytics, period]);
+
   const humanSourceMap = useMemo(() => {
     const map = new Map<string, number>();
-    (analytics?.humanSources ?? []).forEach((s) => map.set(s.name, s.count));
+    activePeriodStats.humanSources.forEach((src) => map.set(src.name, src.count));
     return map;
-  }, [analytics?.humanSources]);
+  }, [activePeriodStats.humanSources]);
 
-  const activePeriodStats = useMemo<PeriodStats>(() => {
-    if (!analytics) {
-      return { views: 0, humans: 0, checkouts: 0, sales: 0, revenue: 0 };
-    }
-    const raw = analytics.periods?.[period];
-    if (raw) {
-      return {
-        views: Number(raw.views ?? 0),
-        humans: Number(raw.humans ?? 0),
-        checkouts: Number(raw.checkouts ?? 0),
-        sales: Number(raw.sales ?? 0),
-        revenue: Number(raw.revenue ?? 0),
-      };
-    }
-    if (period === "today") {
-      return {
-        views: Number(analytics.todayViews ?? 0),
-        humans: Number(analytics.humanViews ?? 0),
-        checkouts: Number(analytics.totalCheckouts ?? 0),
-        sales: Number(analytics.totalSales ?? 0),
-        revenue: Number(analytics.totalRevenue ?? 0),
-      };
-    }
-    return { views: 0, humans: 0, checkouts: 0, sales: 0, revenue: 0 };
-  }, [analytics, period]);
+  const periodLabel =
+    period === "today" ? "Today" : period === "yesterday" ? "Yesterday" : period === "sevenDays" ? "Last 7 days" : "Last 30 days";
+  const periodRange =
+    activePeriodStats.days && activePeriodStats.days.length > 0
+      ? activePeriodStats.days.length === 1
+        ? activePeriodStats.days[0]
+        : `${activePeriodStats.days[activePeriodStats.days.length - 1]} → ${activePeriodStats.days[0]}`
+      : "";
 
   const renderListing = ({ book, report }: (typeof catalogAudit)[number]) => (
     <article key={book.id} className="glass flex items-center justify-between gap-2 rounded-2xl p-3">
@@ -896,7 +1073,7 @@ export default function AdminPage() {
         {editingId && (
           <button
             type="button"
-            onClick={resetForm}
+            onClick={() => resetForm()}
             className="shrink-0 rounded-full border border-ink/20 px-3 py-1.5 text-xs"
           >
             Cancel Edit
@@ -961,7 +1138,7 @@ export default function AdminPage() {
           <div className="glass rounded-3xl p-5">
             <h2 className="font-display text-xl text-burgundy">Visitors & sales</h2>
             {analytics ? (
-              <p className="mt-2 text-sm text-ink/70">Total views <strong>{analytics.totalViews}</strong> · Today <strong>{analytics.todayViews}</strong> · Sales <strong>{analytics.totalSales ?? 0}</strong> — details f Analytics.</p>
+              <p className="mt-2 text-sm text-ink/70">All-time views <strong>{analytics.totalViews}</strong> · Today (Casablanca) <strong>{analytics.todayViews}</strong> · All-time sales <strong>{analytics.totalSales ?? 0}</strong> — details b lmoda f Analytics.</p>
             ) : (
               <p className="mt-2 text-sm text-ink/70">Dkhel Admin Password w ftah Analytics bach tchouf chhal men wahed dkhol site. Ma kayn ta ra9m inventé.</p>
             )}
@@ -1052,23 +1229,23 @@ export default function AdminPage() {
             <p className="text-sm text-ink/60">{isCrochetCategory(category) ? "Ghadi yban f Crochet bo7do, machi m3a ktoba." : "Khtar Category — Crochet kaymchi l blasto bo7do, w category jdida katban automatiquement."}</p>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold">Book Title</label>
+            <label className="mb-1 block text-xs font-semibold">{isCrochet ? "Pattern Title" : "Book Title"}</label>
             <input
               required
               className={inp}
-              placeholder="Ex: Cozy Autumn Coloring Book"
+              placeholder={isCrochet ? "Ex: Santa Cat Amigurumi Crochet Pattern PDF" : "Ex: Cozy Autumn Coloring Book"}
               value={title}
               onChange={(e) => handleTitleChange(e.target.value)}
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold">Folder / Book ID (bla espaces)</label>
+            <label className="mb-1 block text-xs font-semibold">{isCrochet ? "Pattern ID (bla espaces)" : "Folder / Book ID (bla espaces)"}</label>
             <input
               required
               disabled={Boolean(editingId)}
               className={inp}
-              placeholder="Ex: cozy-autumn"
+              placeholder={isCrochet ? "Ex: santa-christmas-cat" : "Ex: cozy-autumn"}
               value={id}
               onChange={(e) => setId(e.target.value)}
             />
@@ -1078,7 +1255,7 @@ export default function AdminPage() {
             <label className="mb-1 block text-xs font-semibold">Subtitle</label>
             <input
               className={inp}
-              placeholder="Ex: 30 Relaxing Pages for Adults & Teens"
+              placeholder={isCrochet ? "Ex: 8-page step-by-step amigurumi pattern with hat & beard — instant PDF download" : "Ex: 30 Relaxing Pages for Adults & Teens"}
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
             />
@@ -1093,8 +1270,15 @@ export default function AdminPage() {
                 list="category-options"
                 placeholder="Crochet, Coloring… wla kteb category jdida"
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                onBlur={(e) => setCategory(normalizeCategory(e.target.value, ""))}
+                onChange={(e) => {
+                  setCategory(e.target.value);
+                  clearBookDefaultsIfUntouched(e.target.value);
+                }}
+                onBlur={(e) => {
+                  const normalized = normalizeCategory(e.target.value, "");
+                  setCategory(normalized);
+                  clearBookDefaultsIfUntouched(normalized);
+                }}
                 autoComplete="off"
               />
               <datalist id="category-options">
@@ -1109,6 +1293,8 @@ export default function AdminPage() {
               <input
                 type="number"
                 required
+                min="1"
+                placeholder={isCrochetCategory(category) ? "Ex: 8" : "Ex: 24"}
                 className={inp}
                 value={pagesCount}
                 onChange={(e) => setPagesCount(e.target.value)}
@@ -1124,6 +1310,8 @@ export default function AdminPage() {
                 type="number"
                 step="0.01"
                 required
+                min="0"
+                placeholder={isCrochetCategory(category) ? "Ex: 5.99" : "Ex: 8.99"}
                 className={inp}
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
@@ -1135,6 +1323,8 @@ export default function AdminPage() {
                 type="number"
                 step="0.01"
                 required
+                min="0"
+                placeholder={isCrochetCategory(category) ? "Nafs price ila ma kaynch discount" : "Ex: 14.99"}
                 className={inp}
                 value={originalPrice}
                 onChange={(e) => setOriginalPrice(e.target.value)}
@@ -1169,7 +1359,7 @@ export default function AdminPage() {
             <textarea
               rows={3}
               className={inp}
-              placeholder="Wasf sghir dyal l-ktab..."
+              placeholder={isCrochet ? "Wasf dyal pattern: chnou ghadi tsawb, niveau, materials, w instant PDF download..." : "Wasf sghir dyal l-ktab..."}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
@@ -1182,7 +1372,7 @@ export default function AdminPage() {
             <textarea
               rows={3}
               className={inp}
-              placeholder={"30 relaxing pages\nPrintable 8.5 x 11 PDF\nPrint unlimited copies"}
+              placeholder={isCrochet ? "8-page step-by-step PDF pattern\nMaterials list included\nInstant download — print or use on tablet" : "30 relaxing pages\nPrintable 8.5 x 11 PDF\nPrint unlimited copies"}
               value={highlights}
               onChange={(e) => setHighlights(e.target.value)}
             />
@@ -1195,52 +1385,35 @@ export default function AdminPage() {
             <textarea
               rows={2}
               className={inp}
-              placeholder="Ex: printable coloring book, relaxing pdf, adult coloring pages, cozy autumn"
+              placeholder={isCrochet ? "Ex: santa cat crochet pattern, amigurumi pattern pdf, christmas cat crochet, instant download" : "Ex: printable coloring book, relaxing pdf, adult coloring pages, cozy autumn"}
               value={keywords}
               onChange={(e) => setKeywords(e.target.value)}
             />
           </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-semibold">
-              Cover Image — Front {editingId ? "(ikhtiyari ila bghiti t-beddlo)" : "(Darouri)"}
-            </label>
-            <input
-              type="file"
-              accept="image/*"
-              required={!editingId}
-              onChange={(e) => setCoverFile(e.target.files?.[0] ?? null)}
-              className="w-full text-sm"
-            />
-          </div>
+          <ImageDropzone
+            label={isCrochet ? `Listing Cover Photo ${editingId ? "(ikhtiyari ila bghiti t-beddlo)" : "(Darouri)"}` : `Cover Image — Front ${editingId ? "(ikhtiyari ila bghiti t-beddlo)" : "(Darouri)"}`}
+            hint={isCrochet ? "Tsawra l-oula li kaychoufha client — high quality, produit bayen mzyan." : "Tsawra l-oula dyal l-ktab — high quality w bayna mzyan."}
+            files={coverFile ? [coverFile] : []}
+            required={!editingId}
+            existingUrl={editingId ? existingBookMatch?.coverImage : undefined}
+            onChange={(files) => setCoverFile(files[0] ?? null)}
+          />
 
-          <div>
-            <label className="mb-1 block text-xs font-semibold">
-              Preview Pages — Images west l-ktab (khtar 3 wla 4 tsawer)
-            </label>
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={(e) => setPreviewFiles(Array.from(e.target.files ?? []))}
-              className="w-full text-sm"
-            />
-            {previewFiles.length > 0 && (
-              <p className="mt-1 text-xs text-ink/60">{previewFiles.length} pages selected</p>
-            )}
-          </div>
+          <ImageDropzone
+            label={isCrochet ? "Pattern Preview Photos (khtar 3 wla 4 tsawer)" : "Preview Pages — Images west l-ktab (khtar 3 wla 4 tsawer)"}
+            hint={isCrochet ? "Tsawer men west pattern w details dyal produit bach client yti9 w ydkhol." : "Tsawer men west l-ktab bach client ychouf chnou fih."}
+            files={previewFiles}
+            multiple
+            onChange={setPreviewFiles}
+          />
 
-          <div>
-            <label className="mb-1 block text-xs font-semibold">
-              Back Cover Image — Nihaya dyal l-ktab (ikhtiyari)
-            </label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => setBackCoverFile(e.target.files?.[0] ?? null)}
-              className="w-full text-sm"
-            />
-          </div>
+          <ImageDropzone
+            label={isCrochet ? "Extra Listing Photo (ikhtiyari)" : "Back Cover Image — Nihaya dyal l-ktab (ikhtiyari)"}
+            hint={isCrochet ? "Tsawra zayda dyal produit men angle akhor, ila 3ndek." : "Tsawra dyal nihaya dyal l-ktab, ila 3ndek."}
+            files={backCoverFile ? [backCoverFile] : []}
+            onChange={(files) => setBackCoverFile(files[0] ?? null)}
+          />
 
           <button disabled={busy} className="btn-gold w-full">
             {busy ? "Saving to GitHub..." : editingId ? "Save Changes" : isCrochetCategory(category) ? "Publish Crochet listing" : "Publish listing"}
@@ -1413,76 +1586,34 @@ export default function AdminPage() {
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div className="min-w-0 rounded-xl bg-ink/[0.03] p-3">
-                    <p className="truncate text-[11px] text-ink/60">Period Views</p>
-                    <p className="mt-1 font-display text-lg font-bold">{activePeriodStats.views}</p>
+                <p className="text-[11px] leading-snug text-ink/55">
+                  {periodLabel}{periodRange ? ` · ${periodRange}` : ""} · Africa/Casablanca — kolchi lte7t ghir dyal had lmoda, bla total.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                {[
+                  { label: `${periodLabel} views`, value: String(activePeriodStats.views), cls: "text-ink" },
+                  { label: `${periodLabel} human engaged`, value: String(activePeriodStats.humans), cls: "text-emerald-700" },
+                  { label: `${periodLabel} suspected bots`, value: String(activePeriodStats.bots), cls: "text-red-700" },
+                  { label: `${periodLabel} checkouts`, value: String(activePeriodStats.checkouts), cls: "text-amber-700" },
+                  { label: `${periodLabel} sales`, value: String(activePeriodStats.sales), cls: "text-emerald-700" },
+                  { label: `${periodLabel} revenue`, value: `$${activePeriodStats.revenue.toFixed(2)}`, cls: "text-ink" },
+                ].map((card) => (
+                  <div key={card.label} className="min-w-0 rounded-2xl bg-white/90 p-3.5">
+                    <p className="text-[11px] font-medium leading-tight text-ink/60">{card.label}</p>
+                    <p className={`mt-1 font-display text-xl font-bold ${card.cls}`}>{card.value}</p>
                   </div>
-                  <div className="min-w-0 rounded-xl bg-ink/[0.03] p-3">
-                    <p className="truncate text-[11px] text-ink/60">Period Human Engaged</p>
-                    <p className="mt-1 font-display text-lg font-bold text-emerald-700">
-                      {activePeriodStats.humans}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2">
-                <div className="min-w-0 rounded-2xl bg-white/90 p-3">
-                  <p className="truncate text-[11px] text-ink/60">Total Views</p>
-                  <p className="mt-1 font-display text-xl font-bold">{analytics.totalViews}</p>
-                </div>
-                <div className="min-w-0 rounded-2xl bg-white/90 p-3">
-                  <p className="truncate text-[11px] text-ink/60">Period Views</p>
-                  <p className="mt-1 font-display text-xl font-bold text-emerald-700">
-                    {activePeriodStats.views}
-                  </p>
-                </div>
-                <div className="min-w-0 rounded-2xl bg-white/90 p-3">
-                  <p className="truncate text-[11px] text-ink/60">Period Checkouts</p>
-                  <p className="mt-1 font-display text-xl font-bold text-amber-700">
-                    {activePeriodStats.checkouts}
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="min-w-0 rounded-2xl bg-white/90 p-3.5">
-                  <p className="truncate text-[11px] text-ink/60">Period Sales</p>
-                  <p className="mt-1 font-display text-xl font-bold text-emerald-700">
-                    {activePeriodStats.sales}
-                  </p>
-                </div>
-                <div className="min-w-0 rounded-2xl bg-white/90 p-3.5">
-                  <p className="truncate text-[11px] text-ink/60">Period Revenue ($)</p>
-                  <p className="mt-1 font-display text-xl font-bold text-ink">
-                    ${activePeriodStats.revenue.toFixed(2)}
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="min-w-0 rounded-2xl bg-white/90 p-3.5">
-                  <p className="truncate text-[11px] text-ink/60">Period Human Engaged</p>
-                  <p className="mt-1 font-display text-xl font-bold text-emerald-700">
-                    {activePeriodStats.humans}
-                  </p>
-                </div>
-                <div className="min-w-0 rounded-2xl bg-white/90 p-3.5">
-                  <p className="truncate text-[11px] text-ink/60">Suspected Bots</p>
-                  <p className="mt-1 font-display text-xl font-bold text-red-700">
-                    {analytics.suspectedBots ?? 0}
-                  </p>
-                </div>
+                ))}
               </div>
 
               <div className="rounded-2xl bg-white/90 p-4 text-xs">
-                <p className="mb-2 font-semibold">Traffic Sources</p>
-                {!analytics.sources || analytics.sources.length === 0 ? (
-                  <p className="text-ink/50">No traffic source data yet.</p>
+                <p className="mb-2 font-semibold">Traffic Sources — {periodLabel}</p>
+                {activePeriodStats.sources.length === 0 ? (
+                  <p className="text-ink/50">No traffic sources in this period yet.</p>
                 ) : (
                   <div className="space-y-1.5">
-                    {analytics.sources.map((s) => {
+                    {activePeriodStats.sources.map((s) => {
                       const engagedCount = humanSourceMap.get(s.name) ?? 0;
                       return (
                         <div
@@ -1506,12 +1637,12 @@ export default function AdminPage() {
               </div>
 
               <div className="rounded-2xl bg-white/90 p-4 text-xs">
-                <p className="mb-2 font-semibold">Top Countries</p>
-                {analytics.countries.length === 0 ? (
-                  <p className="text-ink/50">No country data yet.</p>
+                <p className="mb-2 font-semibold">Top Countries — {periodLabel}</p>
+                {activePeriodStats.countries.length === 0 ? (
+                  <p className="text-ink/50">No country data in this period yet.</p>
                 ) : (
                   <div className="space-y-1.5">
-                    {analytics.countries.map((c) => (
+                    {activePeriodStats.countries.map((c) => (
                       <div
                         key={c.name}
                         className="flex items-center justify-between border-b border-ink/5 pb-1 last:border-0"
@@ -1525,12 +1656,12 @@ export default function AdminPage() {
               </div>
 
               <div className="rounded-2xl bg-white/90 p-4 text-xs">
-                <p className="mb-2 font-semibold">Human Engaged Books</p>
-                {!analytics.humanBooks || analytics.humanBooks.length === 0 ? (
-                  <p className="text-ink/50">No engaged book views yet.</p>
+                <p className="mb-2 font-semibold">Human Engaged Products — {periodLabel}</p>
+                {activePeriodStats.humanBooks.length === 0 ? (
+                  <p className="text-ink/50">No engaged product views in this period yet.</p>
                 ) : (
                   <div className="space-y-1.5">
-                    {analytics.humanBooks.map((b) => {
+                    {activePeriodStats.humanBooks.map((b) => {
                       const found = booksList.find((item) => item.id === b.name);
                       return (
                         <div
@@ -1549,12 +1680,12 @@ export default function AdminPage() {
               </div>
 
               <div className="rounded-2xl bg-white/90 p-4 text-xs">
-                <p className="mb-2 font-semibold">Most Viewed Books (All)</p>
-                {analytics.books.length === 0 ? (
-                  <p className="text-ink/50">No book views yet.</p>
+                <p className="mb-2 font-semibold">Most Viewed Products — {periodLabel}</p>
+                {activePeriodStats.books.length === 0 ? (
+                  <p className="text-ink/50">No product views in this period yet.</p>
                 ) : (
                   <div className="space-y-1.5">
-                    {analytics.books.map((b) => {
+                    {activePeriodStats.books.map((b) => {
                       const found = booksList.find((item) => item.id === b.name);
                       return (
                         <div
@@ -1571,12 +1702,12 @@ export default function AdminPage() {
               </div>
 
               <div className="rounded-2xl bg-white/90 p-4 text-xs">
-                <p className="mb-2 font-semibold">Top Checkout Books</p>
-                {!analytics.checkoutBooks || analytics.checkoutBooks.length === 0 ? (
-                  <p className="text-ink/50">No checkout clicks yet.</p>
+                <p className="mb-2 font-semibold">Top Checkout Products — {periodLabel}</p>
+                {activePeriodStats.checkoutBooks.length === 0 ? (
+                  <p className="text-ink/50">No checkout clicks in this period yet.</p>
                 ) : (
                   <div className="space-y-1.5">
-                    {analytics.checkoutBooks.map((b) => {
+                    {activePeriodStats.checkoutBooks.map((b) => {
                       const found = booksList.find((item) => item.id === b.name);
                       return (
                         <div
@@ -1592,11 +1723,11 @@ export default function AdminPage() {
                 )}
               </div>
 
-              {analytics.saleBooks && analytics.saleBooks.length > 0 && (
+              {activePeriodStats.saleBooks.length > 0 && (
                 <div className="rounded-2xl bg-white/90 p-4 text-xs">
-                  <p className="mb-2 font-semibold">Top Sold Books</p>
+                  <p className="mb-2 font-semibold">Top Sold Products — {periodLabel}</p>
                   <div className="space-y-1.5">
-                    {analytics.saleBooks.map((b) => {
+                    {activePeriodStats.saleBooks.map((b) => {
                       const found = booksList.find((item) => item.id === b.name);
                       return (
                         <div
@@ -1611,6 +1742,22 @@ export default function AdminPage() {
                       );
                     })}
                   </div>
+                </div>
+              )}
+
+              <p className="rounded-2xl bg-cream/70 p-3 text-[11px] leading-relaxed text-ink/65">
+                Sources, countries w products kayt7asbo b nhar men had l-update l jdid l goddam.
+                Ziyarat l9dam kaynin ghir f All-time lte7t — ma kaytzadoch 3la Today wla ay moda.
+              </p>
+
+              {analytics.allTime && (
+                <div className="rounded-2xl border border-ink/10 bg-white/60 p-4 text-xs">
+                  <p className="mb-1 font-semibold text-ink/70">All-time totals (separate — machi dyal lmoda lmkhtara)</p>
+                  <p className="leading-relaxed text-ink/60">
+                    Views <strong>{analytics.allTime.views}</strong> · Human engaged <strong>{analytics.allTime.humans}</strong> ·
+                    Bots <strong>{analytics.allTime.bots}</strong> · Checkouts <strong>{analytics.allTime.checkouts}</strong> ·
+                    Sales <strong>{analytics.allTime.sales}</strong> · Revenue <strong>${analytics.allTime.revenue.toFixed(2)}</strong>
+                  </p>
                 </div>
               )}
             </>

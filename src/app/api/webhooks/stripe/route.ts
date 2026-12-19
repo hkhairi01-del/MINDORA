@@ -3,6 +3,7 @@ import crypto from "crypto";
 import { BOOKS } from "@/data/books";
 import { sendDownloadEmail } from "@/server/email";
 import { BOOK_DOWNLOADS } from "@/server/book-downloads";
+import { casablancaDay } from "@/lib/analytics-periods";
 
 export const runtime = "nodejs";
 
@@ -42,7 +43,7 @@ async function recordSaleInRedis(params: {
 }) {
   if (!REDIS_URL || !REDIS_TOKEN) return;
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = casablancaDay();
   const commands: (string | number)[][] = [
     ["INCR", "mindora:sales:total"],
     ["INCR", `mindora:sales:day:${today}`],
@@ -56,6 +57,7 @@ async function recordSaleInRedis(params: {
   for (const it of params.items) {
     if (it.id) {
       commands.push(["ZINCRBY", "mindora:sale_books", Math.max(1, it.qty), it.id]);
+      commands.push(["ZINCRBY", `mindora:sale_books:day:${today}`, Math.max(1, it.qty), it.id]);
     }
   }
 
