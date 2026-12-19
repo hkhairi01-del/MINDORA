@@ -398,4 +398,38 @@ export const BOOKS: Book[] = [
       "MindoraCraft",
     ],
   },
+  {
+    id: "merry-green-elf",
+    title: "Merry Green Elf Amigurumi Crochet Pattern PDF – Christmas Elf Plush with Santa Coat and Hat, Instant Download",
+    subtitle: "14-page step-by-step Christmas elf amigurumi pattern with Santa coat and hat – about 26 inches tall, instant PDF download",
+    category: "Crochet",
+    price: 5.99,
+    originalPrice: 5.99,
+    pagesCount: 14,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/merry-green-elf/cover.svg",
+    previewPages: [
+      "/books/merry-green-elf/page-1.svg",
+      "/books/merry-green-elf/page-2.svg"
+    ],
+    description: "Crochet a Merry Green Elf with this 14-page amigurumi crochet pattern PDF from MindoraCraft! A tall green Christmas elf with pointy ears, dressed in a Santa coat and Santa hat with pompom \u2014 a festive holiday decoration, a handmade Christmas gift or a standout addition to your amigurumi collection.\n\nWHAT'S INCLUDED\n\u2022 14-page crochet pattern PDF (instant download, no physical item shipped)\n\u2022 Legs, body, face shaping, eyes and arms, worked from the feet up in a continuous spiral\n\u2022 Santa coat and Santa hat with pompom\n\u2022 Materials list, stitch glossary and hints & tips (US terms)\n\nMATERIALS YOU'LL NEED (not included)\n\u2022 Green worsted yarn, about 400 yds (Caron One Pound in Limeade, or Keylime yarn)\n\u2022 Scraps of white and black/dark green for the eyes\n\u2022 Red and white yarn for the Santa coat and hat\n\u2022 20mm safety eyes, G/4mm hook for the body and 5mm hook for the coat and hat\n\u2022 Stuffing, stitch marker, needle, scissors; optional foam rollers for the feet\n\nSKILL LEVEL\nIntermediate: you should be comfortable with spiral crochet, single crochet, increases/decreases, invisible decrease, face shaping and simple sewing/assembly. Finished size is about 26 inches (66 cm) tall with the suggested yarn and hooks; different materials will change the size.\n\nHOW IT WORKS\nPurchase, download the PDF instantly, print it at home or follow along on your tablet/iPad, and start stitching your Merry Green Elf today.\n\nThis is a digital crochet pattern (PDF) only \u2014 not a finished toy. Colours may vary slightly by screen. Please respect the designer's work: do not share, copy or resell this pattern.",
+    highlights: [
+      "14-page step-by-step amigurumi pattern PDF",
+      "Tall green elf with Santa coat and hat",
+      "About 26 inches tall finished size",
+      "Instant download – print or use on iPad",
+    ],
+    keywords: [
+      "christmas elf crochet pattern",
+      "green elf amigurumi",
+      "santa coat elf plush",
+      "christmas amigurumi pdf",
+      "elf crochet tutorial",
+      "holiday plush pattern",
+      "tall elf doll crochet",
+      "instant download crochet pattern",
+      "MindoraCraft",
+    ],
+  },
 ];
