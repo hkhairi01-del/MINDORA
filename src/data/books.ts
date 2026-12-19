@@ -466,4 +466,41 @@ export const BOOKS: Book[] = [
       "MindoraCraft",
     ],
   },
+  {
+    id: "chameleon-musical-toy",
+    title: "Chameleon Crochet Pattern PDF – Musical Pull-String Amigurumi Toy, 3 Colour Options, Baby Music Box Crochet, Instant Download",
+    subtitle: "27-page chameleon amigurumi pattern with pull-string music box and fly pull – orange, green or rainbow, approx. 17 cm, instant PDF download",
+    category: "Crochet",
+    price: 5.99,
+    originalPrice: 5.99,
+    pagesCount: 27,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/chameleon-musical-toy/cover.svg",
+    previewPages: [
+      "/books/chameleon-musical-toy/page-1.svg",
+      "/books/chameleon-musical-toy/page-2.svg"
+    ],
+    description: "Pull the little fly… and the chameleon plays music! Crochet your own Chameleon Musical Toy with this detailed 27-page amigurumi crochet pattern PDF from MindoraCraft. A sweet striped chameleon with a curled tail hides a mechanical pull-string music box inside its head — the crochet fly on the pull string is the handle, so every gentle pull plays the tune. Choose from three colour options included in the pattern: orange, green or rainbow.\n\nWHAT'S INCLUDED\n• 27-page crochet pattern PDF, A4 (instant download, no physical item shipped)\n• Step-by-step instructions with process photos, tutorials (invisible decrease, colour changes, x-shape single crochet) and abbreviations\n• All 3 colour options: orange, green and rainbow\n• Music-box insert and fly-pull assembly guidance\n• Finished size approx. 17 cm long × 15 cm high with the recommended yarn\n\nMATERIALS YOU'LL NEED (not included)\n• DK / light-worsted cotton yarn in your chosen colourway (main colour approx. 70 g, small amounts of accent colours)\n• 3.5 mm crochet hook\n• Mechanical pull-string music box insert\n• Safety eyes 8 mm and 10 mm\n• Soft stuffing, yarn needle, pins, stitch markers, scissors\n\nSKILL LEVEL\nIntermediate to advanced: short rows shape the colour stripes, x-shape single crochet keeps the fabric tight, and the music box is fitted and secured during assembly. Best for crocheters already comfortable with amigurumi construction.\n\nSAFETY NOTE\nContains a music-box insert and safety eyes. For a child under 3, embroider the eyes instead, sew every part on very securely, and always supervise use.\n\nHOW IT WORKS\nPurchase, download the PDF instantly, print it at home or follow along on your tablet/iPad, and start stitching your musical chameleon today.\n\nPlease note: the cover image is concept artwork showing the intended finished design; your result will vary slightly with yarn, tension and finishing. This is a digital crochet pattern (PDF) only — not a finished toy, and the music box is not included. Colours may vary slightly by screen. Please respect the designer's work: do not share, copy or resell this pattern.",
+    highlights: [
+      "27-page step-by-step amigurumi pattern PDF",
+      "Pull-string music box + crochet fly pull",
+      "3 colour options: orange, green, rainbow",
+      "Approx. 17 × 15 cm finished size",
+      "Instant download – print or use on iPad"
+    ],
+    keywords: [
+      "chameleon crochet pattern",
+      "musical toy crochet pattern",
+      "amigurumi crochet pattern pdf",
+      "pull string music box crochet",
+      "baby musical toy pattern",
+      "crochet chameleon plush",
+      "rainbow chameleon crochet",
+      "nursery crochet pattern",
+      "handmade baby gift crochet",
+      "instant download crochet pdf",
+      "MindoraCraft"
+    ],
+  },
 ];
