@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { casablancaDay } from "@/lib/analytics-periods";
 
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -46,7 +47,7 @@ export async function POST(req: NextRequest) {
     }
 
     const isBot = detectBot(req);
-    const today = new Date().toISOString().slice(0, 10);
+    const today = casablancaDay();
 
     if (event === "checkout_click") {
       const commands: (string | number)[][] = [
@@ -55,6 +56,7 @@ export async function POST(req: NextRequest) {
       ];
       if (bookId) {
         commands.push(["ZINCRBY", "mindora:checkout_books", 1, bookId]);
+        commands.push(["ZINCRBY", `mindora:checkout_books:day:${today}`, 1, bookId]);
       }
       if (!isBot) {
         commands.push(["INCR", "mindora:human_checkouts:total"]);
@@ -74,9 +76,11 @@ export async function POST(req: NextRequest) {
       ];
       if (bookId) {
         commands.push(["ZINCRBY", "mindora:human_books", 1, bookId]);
+        commands.push(["ZINCRBY", `mindora:human_books:day:${today}`, 1, bookId]);
       }
       if (source && source !== "Internal") {
         commands.push(["ZINCRBY", "mindora:human_sources", 1, source]);
+        commands.push(["ZINCRBY", `mindora:human_sources:day:${today}`, 1, source]);
       }
       await redisPipeline(commands);
       return NextResponse.json({ ok: true, event: "engaged" });
@@ -92,7 +96,9 @@ export async function POST(req: NextRequest) {
       ["INCR", "mindora:views:total"],
       ["INCR", `mindora:views:day:${today}`],
       ["ZINCRBY", "mindora:countries", 1, country],
+      ["ZINCRBY", `mindora:countries:day:${today}`, 1, country],
       ["ZINCRBY", "mindora:pages", 1, path],
+      ["ZINCRBY", `mindora:pages:day:${today}`, 1, path],
     ];
 
     if (isBot) {
@@ -100,13 +106,16 @@ export async function POST(req: NextRequest) {
       commands.push(["INCR", `mindora:bots:day:${today}`]);
     } else {
       commands.push(["ZINCRBY", "mindora:real_countries", 1, country]);
+      commands.push(["ZINCRBY", `mindora:real_countries:day:${today}`, 1, country]);
       if (source && source !== "Internal") {
         commands.push(["ZINCRBY", "mindora:sources", 1, source]);
+        commands.push(["ZINCRBY", `mindora:sources:day:${today}`, 1, source]);
       }
     }
 
     if (bookId) {
       commands.push(["ZINCRBY", "mindora:books", 1, bookId]);
+      commands.push(["ZINCRBY", `mindora:books:day:${today}`, 1, bookId]);
     }
 
     await redisPipeline(commands);

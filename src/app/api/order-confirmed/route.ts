@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { casablancaDay } from "@/lib/analytics-periods";
 
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -78,13 +79,17 @@ export async function POST(req: NextRequest) {
       "Unknown"
     ).toUpperCase();
 
+    const today = casablancaDay();
     const commands: (string | number)[][] = [
       ["INCR", "mindora:sales:total"],
+      ["INCR", `mindora:sales:day:${today}`],
       ["ZINCRBY", "mindora:sale_books", 1, bookId],
+      ["ZINCRBY", `mindora:sale_books:day:${today}`, 1, bookId],
     ];
 
     if (cents > 0) {
       commands.push(["INCRBY", "mindora:sales:revenue_cents", cents]);
+      commands.push(["INCRBY", `mindora:sales:revenue_cents:day:${today}`, cents]);
     }
 
     await redisPipeline(commands);
