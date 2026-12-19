@@ -1,14 +1,16 @@
 export const CROCHET_CATEGORY = "Crochet";
 
-/** Categories always offered in the admin panel, even before a listing uses them. */
-export const DEFAULT_CATEGORIES = [
-  CROCHET_CATEGORY,
+/** Book categories always offered in the Add Book form, even before a listing uses them. */
+export const DEFAULT_BOOK_CATEGORIES = [
   "Coloring",
+  "Reading",
   "Puzzles",
   "Activities",
-  "Reading",
   "Cooking",
 ];
+
+/** Categories always offered in the admin panel, even before a listing uses them. */
+export const DEFAULT_CATEGORIES = [CROCHET_CATEGORY, ...DEFAULT_BOOK_CATEGORIES];
 
 /**
  * Normalise a category typed in the admin panel so the same category is

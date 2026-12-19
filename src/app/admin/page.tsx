@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { BOOKS, type Book } from "@/data/books";
-import { CROCHET_CATEGORY, DEFAULT_CATEGORIES, categorySlug, isCrochetCategory, normalizeCategory, sameCategory, uniqueCategories } from "@/lib/categories";
+import { CROCHET_CATEGORY, DEFAULT_BOOK_CATEGORIES, DEFAULT_CATEGORIES, categorySlug, isCrochetCategory, normalizeCategory, sameCategory, uniqueCategories } from "@/lib/categories";
 
+type FormMode = "books" | "crochet";
 type AdminSection = "dashboard" | "books" | "crochet" | "categories" | "category" | "add" | "seo" | "analytics";
 
 const inp =
@@ -456,6 +457,7 @@ export default function AdminPage() {
   const [id, setId] = useState("");
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
+  const [formMode, setFormMode] = useState<FormMode>("books");
   const [category, setCategory] = useState<string>("Coloring");
   const [price, setPrice] = useState("8.99");
   const [originalPrice, setOriginalPrice] = useState("14.99");
@@ -485,14 +487,16 @@ export default function AdminPage() {
       if (sec && valid.includes(sec)) setActiveTab(sec);
       setSectionCategory(q.get("category") ?? "");
       const cat = q.get("addCategory");
-      if (sec === "add" && cat) {
-        const normalized = normalizeCategory(cat);
-        setCategory(normalized);
-        if (isCrochetCategory(normalized)) {
-          setPrice("");
-          setOriginalPrice("");
-          setPagesCount("");
-          setAccent("#5C0E1E");
+      if (sec === "add") {
+        // Mode comes from the link, never from whatever category was typed last.
+        if (cat && isCrochetCategory(cat)) {
+          setFormMode("crochet");
+          setCategory(CROCHET_CATEGORY);
+          setPrice(""); setOriginalPrice(""); setPagesCount(""); setAccent("#5C0E1E");
+        } else {
+          setFormMode("books");
+          setCategory(cat && categorySlug(cat) !== "books" ? normalizeCategory(cat) : "Coloring");
+          setPrice("8.99"); setOriginalPrice("14.99"); setPagesCount("24"); setAccent("#C2410C");
         }
       }
     };
@@ -501,17 +505,27 @@ export default function AdminPage() {
     return () => window.removeEventListener("popstate", readUrl);
   }, []);
 
-  function navigate(section: AdminSection, opts?: { category?: string; addCategory?: string }) {
+  function navigate(section: AdminSection, opts?: { category?: string; addCategory?: string; formMode?: FormMode }) {
     setActiveTab(section);
     if (opts?.category !== undefined) setSectionCategory(opts.category);
-    if (opts?.addCategory) {
-      const normalized = normalizeCategory(opts.addCategory);
-      setCategory(normalized);
-      if (!editingId) applyFreshDefaults(normalized);
+    let addParam: string | undefined;
+    if (section === "add" && !editingId) {
+      const mode: FormMode = opts?.formMode ?? (opts?.addCategory && isCrochetCategory(opts.addCategory) ? "crochet" : "books");
+      setFormMode(mode);
+      if (mode === "crochet") {
+        setCategory(CROCHET_CATEGORY);
+        addParam = "crochet";
+      } else {
+        const bookCat = opts?.addCategory && categorySlug(opts.addCategory) !== "books" && !isCrochetCategory(opts.addCategory)
+          ? normalizeCategory(opts.addCategory) : "Coloring";
+        setCategory(bookCat);
+        addParam = opts?.addCategory ? categorySlug(bookCat) : "books";
+      }
+      applyFreshDefaults(mode);
     }
     const q = new URLSearchParams({ section });
     if (section === "category" && opts?.category) q.set("category", opts.category);
-    if (section === "add" && opts?.addCategory) q.set("addCategory", categorySlug(opts.addCategory));
+    if (section === "add" && addParam) q.set("addCategory", addParam);
     window.history.pushState(null, "", `/admin?${q.toString()}`);
     window.scrollTo({ top: 0, behavior: "smooth" });
     if (section === "analytics" && password && !analytics) fetchAnalytics();
@@ -533,8 +547,13 @@ export default function AdminPage() {
   );
   const categoryName = usedCategories.find((c) => categorySlug(c) === sectionCategory) ?? normalizeCategory(sectionCategory.replace(/-/g, " "), "");
 
-  const activeCategory = normalizeCategory(category, "Activities");
-  const isCrochet = isCrochetCategory(category);
+  const bookCategories = useMemo(
+    () => uniqueCategories([...DEFAULT_BOOK_CATEGORIES, ...bookListings.map((b) => b.category)]),
+    [bookListings]
+  );
+  const formCategories = formMode === "crochet" ? [CROCHET_CATEGORY] : bookCategories;
+  const activeCategory = formMode === "crochet" ? CROCHET_CATEGORY : normalizeCategory(category, "Activities");
+  const isCrochet = formMode === "crochet";
   const parsedPages = Math.max(1, Number(pagesCount) || 24);
   const parsedHighlights = useMemo(
     () => highlights.split("\n").map((s) => s.trim()).filter(Boolean),
@@ -640,7 +659,7 @@ export default function AdminPage() {
       existingKeywords: parsedKeywords,
     });
 
-    const crochetMode = isCrochetCategory(cleanCategory);
+    const crochetMode = formMode === "crochet";
     const nextSubtitle =
       subtitle.trim().length >= 20
         ? subtitle.trim()
@@ -780,8 +799,8 @@ export default function AdminPage() {
 
   // Crochet listings start clean: no book defaults (8.99 / 14.99 / 24 pages /
   // orange) leaking into a pattern listing. Books keep their usual defaults.
-  function applyFreshDefaults(cat: string) {
-    if (isCrochetCategory(cat)) {
+  function applyFreshDefaults(mode: FormMode) {
+    if (mode === "crochet") {
       setPrice("");
       setOriginalPrice("");
       setPagesCount("");
@@ -794,21 +813,24 @@ export default function AdminPage() {
     }
   }
 
-  function clearBookDefaultsIfUntouched(cat: string) {
-    if (!isCrochetCategory(cat) || editingId) return;
-    if (price === "8.99") setPrice("");
-    if (originalPrice === "14.99") setOriginalPrice("");
-    if (pagesCount === "24") setPagesCount("");
-    if (accent.toLowerCase() === "#c2410c") setAccent("#5C0E1E");
+  // Explicit mode switch: only category + untouched defaults change,
+  // the other mode's categories are never touched.
+  function switchFormMode(mode: FormMode) {
+    if (editingId) return;
+    setFormMode(mode);
+    setCategory(mode === "crochet" ? CROCHET_CATEGORY : "Coloring");
+    applyFreshDefaults(mode);
+    window.history.pushState(null, "", `/admin?section=add&addCategory=${mode === "crochet" ? "crochet" : "books"}`);
   }
 
-  function resetForm(nextCategory = "Coloring") {
+  function resetForm(nextCategory = "Coloring", mode: FormMode = isCrochetCategory(nextCategory) ? "crochet" : "books") {
     setEditingId(null);
+    setFormMode(mode);
     setId("");
     setTitle("");
     setSubtitle("");
-    setCategory(nextCategory);
-    applyFreshDefaults(nextCategory);
+    setCategory(mode === "crochet" ? CROCHET_CATEGORY : nextCategory);
+    applyFreshDefaults(mode);
     setDriveUrl("");
     setDescription("");
     setHighlights("");
@@ -820,6 +842,7 @@ export default function AdminPage() {
 
   function startEdit(book: Book) {
     setEditingId(book.id);
+    setFormMode(isCrochetCategory(book.category) ? "crochet" : "books");
     setId(book.id);
     setTitle(book.title);
     setSubtitle(book.subtitle);
@@ -835,7 +858,8 @@ export default function AdminPage() {
     setCoverFile(null);
     setPreviewFiles([]);
     setBackCoverFile(null);
-    navigate("add");
+    setActiveTab("add");
+    window.history.pushState(null, "", "/admin?section=add");
     setMsg({ text: `Editing "${book.title}". Beddel li bghiti w wrrek Save Changes.` });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -865,9 +889,11 @@ export default function AdminPage() {
 
   async function publish(e: React.FormEvent) {
     e.preventDefault();
-    const finalCategory = normalizeCategory(category, "");
+    const finalCategory = formMode === "crochet" ? CROCHET_CATEGORY : normalizeCategory(category, "");
     if (!finalCategory) return setMsg({ text: "Kteb smiya dyal l-Category jdida." });
-    if (!editingId && !coverFile) return setMsg({ text: isCrochetCategory(finalCategory) ? "Khtar Listing Cover Photo awalan." : "Khtar taswira dyal l-Cover awalan." });
+    if (formMode === "books" && isCrochetCategory(finalCategory))
+      return setMsg({ text: "Had l-form dyal Books — bach tzid Crochet, sta3mel Add Crochet listing." });
+    if (!editingId && !coverFile) return setMsg({ text: formMode === "crochet" ? "Khtar Listing Cover Photo awalan." : "Khtar taswira dyal l-Cover awalan." });
 
     setBusy(true);
     setMsg(null);
@@ -933,12 +959,12 @@ export default function AdminPage() {
         ok: true,
         text: editingId
           ? "Listing t-beddel! Tsena dqiqa bma y-salii Vercel Build."
-          : isCrochetCategory(finalCategory)
+          : formMode === "crochet"
             ? "Crochet listing t-zad! Tsena dqiqa bma y-salii Vercel Build w ghadi yban f Crochet."
             : "L-ktab t-zad! Tsena dqiqa bma y-salii Vercel Build w ghadi yban f site.",
         link: data.adsLink,
       });
-      resetForm(finalCategory);
+      resetForm(finalCategory, formMode);
     } catch (err: unknown) {
       setMsg({ text: err instanceof Error ? err.message : "Error" });
     } finally {
@@ -1145,7 +1171,7 @@ export default function AdminPage() {
             <a href="/admin?section=analytics" onClick={(e) => { e.preventDefault(); navigate("analytics"); }} className="btn mt-3">Open Analytics</a>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <a href="/admin?section=add" onClick={(e) => { e.preventDefault(); navigate("add"); }} className="glass book-card rounded-3xl p-5"><h3 className="font-display text-lg text-burgundy">+ Add a Book</h3><p className="text-sm text-ink/60">Listing jdid f Books.</p></a>
+            <a href="/admin?section=add&addCategory=books" onClick={(e) => { e.preventDefault(); navigate("add", { formMode: "books" }); }} className="glass book-card rounded-3xl p-5"><h3 className="font-display text-lg text-burgundy">+ Add a Book</h3><p className="text-sm text-ink/60">Listing jdid f Books.</p></a>
             <a href="/admin?section=add&addCategory=crochet" onClick={(e) => { e.preventDefault(); navigate("add", { addCategory: CROCHET_CATEGORY }); }} className="glass book-card rounded-3xl p-5"><h3 className="font-display text-lg text-burgundy">+ Add Crochet</h3><p className="text-sm text-ink/60">Category Crochet m3ammra automatiquement.</p></a>
           </div>
         </section>
@@ -1155,6 +1181,7 @@ export default function AdminPage() {
         <section className="mt-4 space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div><h2 className="font-display text-2xl text-burgundy">Books ({bookListings.length})</h2><p className="text-sm text-ink/60">Ghir ktoba — Crochet ma kaynch hna.</p></div>
+            <a href="/admin?section=add&addCategory=books" onClick={(e) => { e.preventDefault(); navigate("add", { formMode: "books" }); }} className="btn">+ Add Book</a>
             <a href="/#books" className="text-sm font-semibold text-gold hover:underline">View Books on site ↗</a>
           </div>
           {uniqueCategories(bookListings.map((b) => b.category)).map((cat) => (
@@ -1171,6 +1198,7 @@ export default function AdminPage() {
         <section className="mt-4 space-y-3">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div><h2 className="font-display text-2xl text-burgundy">Crochet ({crochetListings.length})</h2><p className="text-sm text-ink/60">Ghir listings dyal category Crochet — ktoba ma kayninch hna.</p></div>
+            <a href="/admin?section=add&addCategory=crochet" onClick={(e) => { e.preventDefault(); navigate("add", { addCategory: CROCHET_CATEGORY }); }} className="btn">+ Add Crochet</a>
             <a href="/#crochet" className="text-sm font-semibold text-gold hover:underline">View Crochet on site ↗</a>
           </div>
           {auditFor(crochetListings).map(renderListing)}
@@ -1225,8 +1253,14 @@ export default function AdminPage() {
       {activeTab === "add" && (
         <form onSubmit={publish} className="glass mt-4 space-y-4 rounded-3xl p-5">
           <div>
-            <h2 className="font-display text-2xl text-burgundy">{editingId ? "Edit listing" : isCrochetCategory(category) ? "Add Crochet listing" : "Add listing"}</h2>
-            <p className="text-sm text-ink/60">{isCrochetCategory(category) ? "Ghadi yban f Crochet bo7do, machi m3a ktoba." : "Khtar Category — Crochet kaymchi l blasto bo7do, w category jdida katban automatiquement."}</p>
+            <h2 className="font-display text-2xl text-burgundy">{editingId ? "Edit listing" : isCrochet ? "Add Crochet listing" : "Add Book listing"}</h2>
+            <p className="text-sm text-ink/60">{isCrochet ? "Ghadi yban f Crochet bo7do, machi m3a ktoba." : "Ghadi yban f Books bo7do. Khtar category dyal ktoba wla kteb wa7da jdida."}</p>
+            {!editingId && (
+              <div className="mt-3 grid grid-cols-2 gap-1 rounded-2xl bg-ink/5 p-1" role="tablist" aria-label="Listing type">
+                <button type="button" role="tab" aria-selected={!isCrochet} onClick={() => switchFormMode("books")} className={`rounded-xl px-3 py-2 text-sm font-semibold ${!isCrochet ? "bg-burgundy text-cream" : "text-ink/60"}`}>📚 Add Book</button>
+                <button type="button" role="tab" aria-selected={isCrochet} onClick={() => switchFormMode("crochet")} className={`rounded-xl px-3 py-2 text-sm font-semibold ${isCrochet ? "bg-burgundy text-cream" : "text-ink/60"}`}>🧶 Add Crochet</button>
+              </div>
+            )}
           </div>
           <div>
             <label className="mb-1 block text-xs font-semibold">{isCrochet ? "Pattern Title" : "Book Title"}</label>
@@ -1268,25 +1302,30 @@ export default function AdminPage() {
                 id="category-input"
                 className={inp}
                 list="category-options"
-                placeholder="Crochet, Coloring… wla kteb category jdida"
-                value={category}
-                onChange={(e) => {
-                  setCategory(e.target.value);
-                  clearBookDefaultsIfUntouched(e.target.value);
-                }}
-                onBlur={(e) => {
-                  const normalized = normalizeCategory(e.target.value, "");
-                  setCategory(normalized);
-                  clearBookDefaultsIfUntouched(normalized);
-                }}
+                placeholder={isCrochet ? "Crochet" : "Coloring, Reading… wla kteb category jdida"}
+                value={isCrochet ? CROCHET_CATEGORY : category}
+                readOnly={isCrochet}
+                onChange={(e) => { if (!isCrochet) setCategory(e.target.value); }}
+                onBlur={(e) => { if (!isCrochet) setCategory(normalizeCategory(e.target.value, "")); }}
                 autoComplete="off"
               />
               <datalist id="category-options">
-                {allCategories.map((c) => (
+                {formCategories.map((c) => (
                   <option key={c} value={c} />
                 ))}
               </datalist>
-              <p className="mt-1 text-[11px] leading-snug text-ink/55">Khtar men list (Crochet kayn) wla kteb smiya jdida — ghadi tzad bo7dha f site.</p>
+              {isCrochet ? (
+                <p className="mt-1 text-[11px] leading-snug text-ink/55">Category Crochet sabit — listing ghadi yban f Crochet bo7do.</p>
+              ) : (
+                <>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {bookCategories.map((c) => (
+                      <button key={c} type="button" onClick={() => setCategory(c)} className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${sameCategory(category, c) ? "border-burgundy bg-burgundy text-cream" : "border-gold/50 text-burgundy"}`}>{c}</button>
+                    ))}
+                  </div>
+                  <p className="mt-1 text-[11px] leading-snug text-ink/55">Khtar category dyal ktoba men lfo9, wla kteb smiya jdida — ghadi tzad bo7dha f Books.</p>
+                </>
+              )}
             </div>
             <div className="min-w-0">
               <label className="mb-1 block text-xs font-semibold">Pages Count</label>
@@ -1294,7 +1333,7 @@ export default function AdminPage() {
                 type="number"
                 required
                 min="1"
-                placeholder={isCrochetCategory(category) ? "Ex: 8" : "Ex: 24"}
+                placeholder={isCrochet ? "Ex: 8" : "Ex: 24"}
                 className={inp}
                 value={pagesCount}
                 onChange={(e) => setPagesCount(e.target.value)}
@@ -1311,7 +1350,7 @@ export default function AdminPage() {
                 step="0.01"
                 required
                 min="0"
-                placeholder={isCrochetCategory(category) ? "Ex: 5.99" : "Ex: 8.99"}
+                placeholder={isCrochet ? "Ex: 5.99" : "Ex: 8.99"}
                 className={inp}
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
@@ -1324,7 +1363,7 @@ export default function AdminPage() {
                 step="0.01"
                 required
                 min="0"
-                placeholder={isCrochetCategory(category) ? "Nafs price ila ma kaynch discount" : "Ex: 14.99"}
+                placeholder={isCrochet ? "Nafs price ila ma kaynch discount" : "Ex: 14.99"}
                 className={inp}
                 value={originalPrice}
                 onChange={(e) => setOriginalPrice(e.target.value)}
@@ -1416,7 +1455,7 @@ export default function AdminPage() {
           />
 
           <button disabled={busy} className="btn-gold w-full">
-            {busy ? "Saving to GitHub..." : editingId ? "Save Changes" : isCrochetCategory(category) ? "Publish Crochet listing" : "Publish listing"}
+            {busy ? "Saving to GitHub..." : editingId ? "Save Changes" : isCrochet ? "Publish Crochet listing" : "Publish Book listing"}
           </button>
         </form>
       )}
