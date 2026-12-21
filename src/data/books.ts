@@ -503,4 +503,35 @@ export const BOOKS: Book[] = [
       "MindoraCraft"
     ],
   },
+  {
+    id: "rosewood-bottle-sling",
+    title: "Rosewood Bottle Sling Crochet Pattern – Water Bottle Holder with Phone Pocket, 2 Sizes",
+    subtitle: "8-page illustrated crochet pattern in 2 sizes — instant PDF download",
+    category: "Crochet",
+    price: 5.99,
+    originalPrice: 5.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/rosewood-bottle-sling/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD – PDF CROCHET PATTERN – NOT A FINISHED ITEM.\n\nCarry your bottle and phone hands-free with the Rosewood Bottle Sling, an original MindoraCraft crochet pattern. A firm solid base, airy mesh body, burgundy top band with drawstring, buttoned phone pocket and a wide crossbody strap (short-handle option included).\n\nWhat is included: 8-page illustrated PDF pattern, 2 sizes (fits approx. 500–750 ml and 750 ml–1 L bottles), materials and gauge, abbreviations with US terms and UK equivalents, step-by-step rounds with stitch counts, assembly, troubleshooting and a test checklist. Skill level: confident beginner. Yarn: worsted-weight (#4) cotton, approx. 200 g. Hook: 4.0 mm.\n\nPlease note: cover shows concept artwork. This pattern has been count-checked but not yet physically test-crocheted, so small fit adjustments may be needed for your bottle and tension.",
+    highlights: [
+      "8-page illustrated PDF pattern",
+      "2 sizes for 500 ml–1 L bottles",
+      "Buttoned phone pocket and wide crossbody strap",
+      "Confident beginner — worsted-weight cotton, 4.0 mm hook",
+    ],
+    keywords: [
+      "crochet water bottle holder pattern",
+      "bottle sling crochet",
+      "crochet phone pocket bag",
+      "crossbody bottle bag pattern",
+      "mesh bottle holder",
+      "crochet gift pattern",
+      "digital crochet pattern pdf",
+    ],
+  },
 ];
