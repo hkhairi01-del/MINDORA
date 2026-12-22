@@ -22,4 +22,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "chameleon-musical-toy": "https://drive.google.com/uc?export=download&id=1stS9kqaPoxQXYrmjwr9yIprtR5VttmLT",
   "rosewood-bottle-sling": "https://drive.google.com/uc?export=download&id=1Tr9LODz713XJBhtBt8BPEjeepk6eIFkR",
   "plaid-crochet-ear-warmer-pattern": "https://drive.google.com/uc?export=download&id=1Dm3KZ3OOR-kI2D9XxKwvx1SgJu2SqaEn",
+  "crochet-heart-box-pattern": "https://drive.google.com/uc?export=download&id=1GOMM3nnplT-fqrWW0C5hiro-J0tFl_Iz",
 };

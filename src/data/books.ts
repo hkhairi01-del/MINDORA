@@ -549,4 +549,33 @@ export const BOOKS: Book[] = [
       "bonus scrunchie pattern",
     ],
   },
+  {
+    id: "crochet-heart-box-pattern",
+    title: "Crochet Heart Box Pattern PDF | Burgundy Keepsake Box with Lid, Note Pocket & Gold Heart Knob | Valentine Jewellery Box, Wedding Favour, Anniversary Gift Pattern | Small & Large, DK Cotton",
+    subtitle: "",
+    category: "Crochet",
+    price: 5.99,
+    originalPrice: 5.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/crochet-heart-box-pattern/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD – PDF CROCHET PATTERN – NOT A FINISHED ITEM. Please read: the cover image is concept artwork, not a photograph of a finished item; this pattern is count-checked but not yet physically test-crocheted. Crochet a burgundy heart keepsake box with fitted lid, hidden inner note pocket and gold mini-heart knob — for Valentine's Day, anniversaries, weddings, Mother's Day, jewellery and love notes. Includes step-by-step counts, two sizes (Small approx. 11 x 8.5 x 4 cm, Large approx. 15.5 x 11 x 5 cm at stated gauge), materials, gauge, abbreviations, assembly, checkpoints, lid-fit troubleshooting, printable note card wording. Materials: DK cotton burgundy/cream/gold, 3.5 mm and 4.0 mm hooks, markers, needle, small amount of stuffing, optional stiffener. Skill: confident beginner / easy intermediate. You may sell finished boxes you personally crochet in small quantities with credit; do not copy/share/resell the pattern. Thank you for supporting MindoraCraft!",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "crochet heart box pattern",
+      "heart keepsake box crochet",
+      "crochet box with lid pattern",
+      "valentine crochet pattern pdf",
+      "crochet jewellery box pattern",
+      "wedding favour crochet pattern",
+    ],
+  },
 ];
