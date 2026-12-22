@@ -521,4 +521,32 @@ export const BOOKS: Book[] = [
     highlights: ["8-page illustrated PDF pattern","2 sizes for 500 ml–1 L bottles","Buttoned phone pocket and wide crossbody strap","Confident beginner — worsted-weight cotton, 4.0 mm hook"],
     keywords: ["crochet water bottle holder pattern","bottle sling crochet","crochet phone pocket bag","crossbody bottle bag pattern","mesh bottle holder","crochet gift pattern","digital crochet pattern pdf"],
   },
+  {
+    id: "plaid-crochet-ear-warmer-pattern",
+    title: "Plaid Crochet Ear Warmer Pattern PDF, Tapestry Headband with Button Tab, Burgundy Winter Ear Warmer, Child and Adult Sizes, Bonus Scrunchie Pattern",
+    subtitle: "",
+    category: "Crochet",
+    price: 4.99,
+    originalPrice: 4.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/plaid-crochet-ear-warmer-pattern/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD – PDF CROCHET PATTERN – NOT A FINISHED ITEM. Please read: the cover image is concept artwork showing the intended design; this pattern has not yet been physically test-crocheted, so measurements are calculated from gauge — check your swatch and try on. Crochet a cosy tapestry-plaid ear warmer in burgundy, plum and cream with a centred button tab and statement gold button; the flat band buttons over itself for an adjustable fit, plus a bonus matching scrunchie pattern. Includes: 8-stitch x 14-row plaid chart + written rows, tapestry guidance, checkpoints, troubleshooting. Sizes Child (48 cm), Adult S (54 cm), Adult M/L (58 cm), band width approx. 10 cm. Skill: confident beginner to intermediate. Materials: worsted/aran yarn burgundy/plum/cream, 5.0 mm hook, 20-25 mm button, elastic hair tie. Gauge 14 sc x 16 rows = 10 cm. You may sell finished items you crochet yourself; do not copy/share/resell the pattern. Thank you for supporting MindoraCraft!",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "plaid ear warmer crochet pattern",
+      "tapestry crochet headband pattern",
+      "crochet ear warmer pdf",
+      "winter headband pattern",
+      "bonus scrunchie pattern",
+    ],
+  },
 ];
