@@ -578,4 +578,33 @@ export const BOOKS: Book[] = [
       "wedding favour crochet pattern",
     ],
   },
+  {
+    id: "carrot-crochet-pattern-pouch",
+    title: "Carrot Crochet Pattern PDF, Easter Egg Hunt Pouch, Gingham Cuff Drawstring Bag, Spring Treat Bag, 2 Sizes, Digital Download",
+    subtitle: "",
+    category: "Crochet",
+    price: 5.99,
+    originalPrice: 5.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/carrot-crochet-pattern-pouch/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD – PDF CROCHET PATTERN – NOT A FINISHED ITEM. Please read: the cover image is concept artwork, not a photograph of a finished sample; this pattern is count-checked but not yet physically test-crocheted. Crochet a carrot-shaped pouch for Easter egg hunts and spring treats: orange cone body with back-loop ridges, cream-and-sage gingham cuff, drawstring with leaf ends, five sage leaves, detachable button-on handle, optional leaf name tag. Two sizes: Small approx. 9 x 18 cm, Large approx. 11 x 24 cm including leaves (depends on gauge). Skill: confident beginner to intermediate. Materials: DK cotton orange/sage/cream, 4.0 mm hook (gauge 16 sc x 18 rounds = 10 cm), 2 buttons 18-20 mm, markers, needle. Safety: not a toy; buttons choking hazard, drawstrings strangulation risk — adult supervision, lightweight wrapped items only, no load capacity guaranteed. You may sell finished pouches you personally crochet with credit; do not copy/share/resell the pattern. Thank you for supporting MindoraCraft!",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "carrot crochet pattern",
+      "easter egg hunt pouch",
+      "crochet easter pattern",
+      "drawstring bag pattern",
+      "spring treat bag crochet",
+      "gingham cuff pouch pdf",
+    ],
+  },
 ];
