@@ -607,4 +607,33 @@ export const BOOKS: Book[] = [
       "gingham cuff pouch pdf",
     ],
   },
+  {
+    id: "seasonal-desk-goose-wardrobe",
+    title: "Seasonal Desk Goose Wardrobe Crochet Pattern PDF - 3 Outfits for 7 Inch Desk Goose",
+    subtitle: "3 outfits for a 7-inch desk goose — Valentine, St Patrick's and Easter dresses, instant PDF download",
+    category: "Crochet",
+    price: 6.99,
+    originalPrice: 6.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/seasonal-desk-goose-wardrobe/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD - PDF CROCHET PATTERN - NOT A FINISHED ITEM. Dress your 7-inch desk goose for three seasons with one adjustable wrap-panel pattern: Valentine burgundy heart dress with bow, St Patrick's green shamrock dress, and Easter cream dress with bunny-ear bonnet. 8-page PDF, US terms, DK yarn, 4.0 mm hook, confident beginner, exact stitch counts, measure-your-goose size guide and adjustment steps (fit varies by goose model; sleeveless wrap panel with ties, no armholes). Concept artwork cover; pattern not yet physically test-crocheted - counts calculated and cross-checked from gauge. Instant download after payment.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "desk goose clothes pattern",
+      "goose outfit crochet",
+      "valentine goose dress",
+      "st patricks goose",
+      "easter goose bonnet",
+      "crochet pattern pdf",
+    ],
+  },
 ];

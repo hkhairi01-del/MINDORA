@@ -24,4 +24,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "plaid-crochet-ear-warmer-pattern": "https://drive.google.com/uc?export=download&id=1Dm3KZ3OOR-kI2D9XxKwvx1SgJu2SqaEn",
   "crochet-heart-box-pattern": "https://drive.google.com/uc?export=download&id=1GOMM3nnplT-fqrWW0C5hiro-J0tFl_Iz",
   "carrot-crochet-pattern-pouch": "https://drive.google.com/uc?export=download&id=1-7vaWuWYNLiURuKy8hhaERZ53Iz7OYbR",
+  "seasonal-desk-goose-wardrobe": "https://drive.google.com/uc?export=download&id=13yz280i_MDWePpFzMeLFXiZ2L8rKlEaZ",
 };
