@@ -664,4 +664,32 @@ export const BOOKS: Book[] = [
       "crochet home decor pattern",
     ],
   },
+  {
+    id: "swan-pair-table-centrepiece",
+    title: "Swan Pair Table Centrepiece Crochet Pattern PDF - Two Swans Heart Necks",
+    subtitle: "Two swans whose curved necks form a heart, on a scalloped pond mat — instant PDF download",
+    category: "Crochet",
+    price: 6.99,
+    originalPrice: 6.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/swan-pair-table-centrepiece/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD - PDF CROCHET PATTERN - NOT A FINISHED ITEM. Crochet two elegant swans (cream and blush) whose curved necks form a heart, on a scalloped oval pond mat - a romantic centrepiece for Valentine's Day, anniversaries, weddings and Mother's Day. 8-page PDF, US terms, DK yarn, 3.5/4.0 mm hooks, intermediate (short-row neck curve, mirror assembly), exact stitch counts, safety notes (decor, not a toy). Concept artwork cover; pattern not yet physically test-crocheted - counts calculated and cross-checked from gauge. Instant download after payment.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "swan crochet pattern",
+      "amigurumi swan pair",
+      "valentine crochet decor",
+      "wedding centrepiece crochet",
+      "mothers day crochet pattern",
+    ],
+  },
 ];
