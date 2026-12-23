@@ -636,4 +636,32 @@ export const BOOKS: Book[] = [
       "crochet pattern pdf",
     ],
   },
+  {
+    id: "blooming-flower-coaster-basket",
+    title: "Blooming Flower Coaster Basket Set Crochet Pattern PDF - 4 Flower Coasters",
+    subtitle: "4 cotton flower coasters in a woven-look basket — instant PDF download",
+    category: "Crochet",
+    price: 5.99,
+    originalPrice: 5.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/blooming-flower-coaster-basket/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD - PDF CROCHET PATTERN - NOT A FINISHED ITEM. Crochet four cotton flower coasters (burgundy, blush, cream, gold) that stand upright in a woven-look basket, so the stored set looks like a little flower arrangement. 8-page PDF, US terms, DK cotton, 4.0 mm hook, beginner-friendly, exact counts, colourways for Valentine's Day, Mother's Day and spring, blocking and care guidance. Concept artwork cover; pattern not yet physically test-crocheted - counts calculated and cross-checked from gauge. Instant download after payment.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "flower coaster crochet pattern",
+      "coaster basket pattern",
+      "mothers day crochet gift",
+      "cotton coaster pdf",
+      "crochet home decor pattern",
+    ],
+  },
 ];

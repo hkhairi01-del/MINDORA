@@ -25,4 +25,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "crochet-heart-box-pattern": "https://drive.google.com/uc?export=download&id=1GOMM3nnplT-fqrWW0C5hiro-J0tFl_Iz",
   "carrot-crochet-pattern-pouch": "https://drive.google.com/uc?export=download&id=1-7vaWuWYNLiURuKy8hhaERZ53Iz7OYbR",
   "seasonal-desk-goose-wardrobe": "https://drive.google.com/uc?export=download&id=13yz280i_MDWePpFzMeLFXiZ2L8rKlEaZ",
+  "blooming-flower-coaster-basket": "https://drive.google.com/uc?export=download&id=1bpD13BV9t6IADtuJm2FwC8McOE4Q2Rb4",
 };
