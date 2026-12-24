@@ -750,4 +750,33 @@ export const BOOKS: Book[] = [
       "baby shower crochet",
     ],
   },
+  {
+    id: "mushroom-cottage-keychain-trio",
+    title: "Mushroom Cottage Keychain Trio Crochet Pattern PDF",
+    subtitle: "8-page step-by-step PDF — three tiny mushroom cottages, approx 7 cm, low-sew, instant PDF download",
+    category: "Crochet",
+    price: 5.99,
+    originalPrice: 5.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/mushroom-cottage-keychain-trio/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD — PDF CROCHET PATTERN, NOT A FINISHED ITEM. Three tiny mushroom cottages (burgundy, gold and sage caps, cream spots, arched doors and round windows), approx 7 cm, low-sew body-and-cap construction — keychains, bag charms and quick market makes. 8-page step-by-step PDF with stitch counts, DK cotton, 3.0 mm hook. Not a toy (small parts). Please note: cover is concept artwork and this pattern is not yet physically test-crocheted; counts are calculated and cross-checked, real sample still to be made and photographed.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "crochet mushroom keychain",
+      "cottagecore amigurumi",
+      "low sew crochet pattern",
+      "bag charm pdf",
+      "mushroom cottage",
+      "market make crochet",
+    ],
+  },
 ];
