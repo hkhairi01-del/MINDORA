@@ -692,4 +692,33 @@ export const BOOKS: Book[] = [
       "mothers day crochet pattern",
     ],
   },
+  {
+    id: "poetcore-rose-brooch-lace-collar",
+    title: "Poetcore Rose Brooch & Lace Collar Crochet Pattern PDF",
+    subtitle: "8-page step-by-step PDF — burgundy layered rose brooch and cream lace collar, instant PDF download",
+    category: "Crochet",
+    price: 4.99,
+    originalPrice: 4.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/poetcore-rose-brooch-lace-collar/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD — PDF CROCHET PATTERN, NOT A FINISHED ITEM. One burgundy layered rose, two ways to wear: as a brooch, or pinned on the matching cream lace collar. 8-page step-by-step PDF with stitch counts, 2 collar sizes (approx 32/38 cm neck), DK cotton, 3.5 mm hook, confident beginner. Please note: cover is concept artwork and this pattern is not yet physically test-crocheted; counts are calculated and cross-checked, and a real sample is still to be made and photographed.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "crochet rose brooch pattern",
+      "lace collar crochet",
+      "poetcore crochet",
+      "flower brooch pdf",
+      "valentine crochet gift",
+      "crochet choker pattern",
+    ],
+  },
 ];
