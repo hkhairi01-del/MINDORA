@@ -28,4 +28,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "blooming-flower-coaster-basket": "https://drive.google.com/uc?export=download&id=1bpD13BV9t6IADtuJm2FwC8McOE4Q2Rb4",
   "swan-pair-table-centrepiece": "https://drive.google.com/uc?export=download&id=1R7Qt_lCHlRpXp53lsaHbvb-AVv9Ai7ZC",
   "poetcore-rose-brooch-lace-collar": "https://drive.google.com/uc?export=download&id=1f0TvKRhF9cAwqclbXqBt6hm_aVHhBYFP",
+  "celestial-moon-star-garland": "https://drive.google.com/uc?export=download&id=1iARJ119aVOHdDyBpCenWC5pcyZfTkg1_",
 };

@@ -721,4 +721,33 @@ export const BOOKS: Book[] = [
       "crochet choker pattern",
     ],
   },
+  {
+    id: "celestial-moon-star-garland",
+    title: "Celestial Moon & Star Garland Crochet Pattern PDF",
+    subtitle: "8-page step-by-step PDF — four cream moons and five gold stars on a burgundy cord, approx 140 cm, instant PDF download",
+    category: "Crochet",
+    price: 5.99,
+    originalPrice: 5.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/celestial-moon-star-garland/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD — PDF CROCHET PATTERN, NOT A FINISHED ITEM. Four cream crescent moons and five gold stars alternating on a burgundy cord, approx 140 cm — for a nursery, reading nook, Ramadan/Eid corner or celestial party backdrop. 8-page step-by-step PDF with stitch counts and spacing chart, DK cotton, 3.5 mm hook. Decoration only, not a toy: hang out of reach of children (cord/beads). Please note: cover is concept artwork and this pattern is not yet physically test-crocheted; counts are calculated and cross-checked, real sample still to be made and photographed.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "crochet moon star garland",
+      "celestial nursery decor",
+      "ramadan garland crochet",
+      "eid decor pattern",
+      "moon bunting pdf",
+      "baby shower crochet",
+    ],
+  },
 ];
