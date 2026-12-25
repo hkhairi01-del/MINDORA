@@ -30,4 +30,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "poetcore-rose-brooch-lace-collar": "https://drive.google.com/uc?export=download&id=1f0TvKRhF9cAwqclbXqBt6hm_aVHhBYFP",
   "celestial-moon-star-garland": "https://drive.google.com/uc?export=download&id=1iARJ119aVOHdDyBpCenWC5pcyZfTkg1_",
   "mushroom-cottage-keychain-trio": "https://drive.google.com/uc?export=download&id=1dZ9DiVOfbyhawW-bwTkUqick5kGSTjBl",
+  "glacier-jellyfish-fidget-duo-crochet-pattern": "https://drive.google.com/uc?export=download&id=184UEDMZjFlFvUYPudUWAHMg1bLXP4GdQ",
 };

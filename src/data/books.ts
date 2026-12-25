@@ -779,4 +779,37 @@ export const BOOKS: Book[] = [
       "market make crochet",
     ],
   },
+  {
+    id: "glacier-jellyfish-fidget-duo-crochet-pattern",
+    title: "Glacier Jellyfish Fidget Duo Crochet Pattern PDF — No-Bead Pocket Jellyfish, Large & Small, Spiral Tentacles",
+    subtitle: "No-Bead Pocket Jellyfish, Large & Small, Spiral Tentacles — instant PDF download",
+    category: "Crochet",
+    price: 5.99,
+    originalPrice: 5.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/glacier-jellyfish-fidget-duo-crochet-pattern/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD — PDF CROCHET PATTERN — NOT A FINISHED ITEM. Two calm pocket jellyfish (large approx. 15-17 cm tall incl. tentacles, small approx. 12-13 cm) with domed bells, scalloped rims and springy spiral tentacles crocheted straight onto the rim — no beads, no sewing tentacles on. Embroidered faces, optional hanging loop/keyring. Confident beginner, US terms, DK cotton, 3.5 mm hook, 8-page PDF with materials, gauge, abbreviations, round-by-round counts, finishing, troubleshooting and checklist. IMPORTANT: cover image is concept artwork, not a photograph of a finished sample. This pattern has NOT been physically test-crocheted yet; counts are cross-checked from the stated gauge.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "jellyfish crochet pattern",
+      "fidget toy crochet",
+      "sensory crochet pattern",
+      "pocket jellyfish",
+      "no sew amigurumi",
+      "spiral tentacles",
+      "bag charm crochet",
+      "nursery decor crochet",
+      "stress toy pattern",
+      "ocean amigurumi",
+    ],
+  },
 ];
