@@ -31,4 +31,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "celestial-moon-star-garland": "https://drive.google.com/uc?export=download&id=1iARJ119aVOHdDyBpCenWC5pcyZfTkg1_",
   "mushroom-cottage-keychain-trio": "https://drive.google.com/uc?export=download&id=1dZ9DiVOfbyhawW-bwTkUqick5kGSTjBl",
   "glacier-jellyfish-fidget-duo-crochet-pattern": "https://drive.google.com/uc?export=download&id=184UEDMZjFlFvUYPudUWAHMg1bLXP4GdQ",
+  "lace-kerchief-crochet-pattern": "https://drive.google.com/uc?export=download&id=1o-tYdt4IoYb_lohOI0ycIuzhnHZxH6t-",
 };

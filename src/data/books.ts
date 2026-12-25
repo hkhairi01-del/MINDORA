@@ -812,4 +812,37 @@ export const BOOKS: Book[] = [
       "ocean amigurumi",
     ],
   },
+  {
+    id: "lace-kerchief-crochet-pattern",
+    title: "Lace Kerchief Crochet Pattern PDF — Triangle Headscarf, Neckerchief & Bag Tie, Adult & Child Sizes",
+    subtitle: "Triangle Headscarf, Neckerchief & Bag Tie, Adult & Child Sizes — instant PDF download",
+    category: "Crochet",
+    price: 4.99,
+    originalPrice: 4.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/lace-kerchief-crochet-pattern/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD — PDF CROCHET PATTERN — NOT A FINISHED ITEM. Cream lace triangle kerchief with burgundy scallop edging and tassel ties, worn three ways: headscarf, neckerchief or bag tie. Adult approx. 41 x 19 cm, child approx. 32 x 15 cm, ties approx. 30 cm each. Solid and mesh eyelet rows, scallops all round (33 adult / 26 child shells). Easy-intermediate, US terms, worsted cotton, 4.5 mm hook, 8-page PDF with row-by-row counts, sizing, edging, tassels, styling and troubleshooting. IMPORTANT: cover image is concept artwork, not a photograph of a finished sample; brooch shown is a styling prop, not included. NOT physically test-crocheted yet; counts cross-checked from stated gauge.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "lace kerchief crochet",
+      "bandana crochet pattern",
+      "headscarf crochet pattern",
+      "neckerchief pattern",
+      "triangle scarf crochet",
+      "cottagecore headscarf",
+      "doily lace crochet",
+      "hair scarf pattern",
+      "festival bandana",
+      "crochet hair accessory",
+    ],
+  },
 ];
