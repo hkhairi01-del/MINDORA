@@ -845,4 +845,36 @@ export const BOOKS: Book[] = [
       "crochet hair accessory",
     ],
   },
+  {
+    id: "valentine-frog-crochet-pattern",
+    title: "Valentine Frog Crochet Pattern PDF — Amigurumi Frog with Heart Pocket for a Love Note, 2 Sizes",
+    subtitle: "Amigurumi Frog with Heart Pocket for a Love Note, 2 Sizes — instant PDF download",
+    category: "Crochet",
+    price: 5.99,
+    originalPrice: 5.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/valentine-frog-crochet-pattern/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD — PDF CROCHET PATTERN — NOT A FINISHED ITEM. Squat sage-green amigurumi frog with cream belly, eye bumps and a burgundy heart pocket on its belly for a love note or gift card. Two sizes from same counts: large approx. 13 cm tall (worsted, 4 mm), small approx. 10 cm (DK, 3.5 mm). Easy-intermediate, US terms, 8-page PDF with body, belly, eyes, arms, feet, flat heart pocket, assembly, troubleshooting and checklist. Safety eyes are small parts (not under 3s; embroider instead). Paper note not crocheted. IMPORTANT: cover image is concept artwork, not a photograph of a finished sample. NOT physically test-crocheted yet; counts cross-checked from stated gauge.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "valentine frog crochet",
+      "frog amigurumi pattern",
+      "heart pocket frog",
+      "love note frog",
+      "anniversary crochet gift",
+      "frog plush pattern",
+      "valentines crochet pattern",
+      "cute frog pattern",
+      "gift card holder crochet",
+    ],
+  },
 ];
