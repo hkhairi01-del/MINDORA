@@ -910,4 +910,37 @@ export const BOOKS: Book[] = [
       "floral wreath pattern",
     ],
   },
+  {
+    id: "daisy-meadow-lamb-lovey",
+    title: "Daisy Lamb Lovey Crochet Pattern PDF — Baby Security Blanket, Embroidered Face No Small Parts, 2 Sizes",
+    subtitle: "Baby Security Blanket, Embroidered Face No Small Parts, 2 Sizes — instant PDF download",
+    category: "Crochet",
+    price: 6.99,
+    originalPrice: 6.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/daisy-meadow-lamb-lovey/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD — PDF CROCHET PATTERN — NOT A FINISHED ITEM. Sleepy cream lamb with floppy ears and bobble wool cap holding a daisy-meadow granny-square security blanket with burgundy scallop edge. Fully embroidered face — no safety eyes, buttons or beads. Two blanket sizes: standard 9 squares approx. 33 cm, large 16 squares approx. 44 cm. Easy-intermediate, US terms, washable DK yarn, 3.5 mm hook, 8-page PDF with squares, daisy appliqués, scallop edge counts (34/44 scallops), lamb head/ears/arms, embroidery, assembly, safety and care. Supervised cuddle use only; never for infant sleep. IMPORTANT: cover image is concept artwork, not a photograph of a finished sample; props not included. This pattern has NOT been physically test-crocheted yet; counts are cross-checked from the stated gauge.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "lamb lovey crochet pattern",
+      "baby security blanket crochet",
+      "crochet lovey pdf",
+      "sheep lovey pattern",
+      "baby shower crochet gift",
+      "daisy blanket crochet",
+      "granny square lovey",
+      "embroidered face lovey",
+      "easter lamb crochet",
+      "nursery crochet pattern",
+    ],
+  },
 ];
