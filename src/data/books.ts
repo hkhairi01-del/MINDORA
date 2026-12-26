@@ -877,4 +877,37 @@ export const BOOKS: Book[] = [
       "gift card holder crochet",
     ],
   },
+  {
+    id: "spring-meadow-wreath",
+    title: "Spring Meadow Wreath Crochet Pattern PDF — Interchangeable Seasonal Wreath, Daisies & Tulips, 3 Toppers, 2 Sizes",
+    subtitle: "Interchangeable Seasonal Wreath, Daisies & Tulips, 3 Toppers, 2 Sizes — instant PDF download",
+    category: "Crochet",
+    price: 6.99,
+    originalPrice: 6.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/spring-meadow-wreath/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD — PDF CROCHET PATTERN — NOT A FINISHED ITEM. Cream crochet-covered wreath ring with white daisies, burgundy tulips, sage leaves and buds, plus 3 tie-on seasonal toppers: burgundy heart bow (Valentine's), pastel Easter eggs, and daisy bow (Mother's Day/spring). Two ring sizes: 25 cm (approx. 140 sc cover) and 30 cm (approx. 168 sc), clock-face placement map included. Easy-intermediate, US terms, DK yarn, 3.5 mm hook, 8-page PDF with materials, gauge, abbreviations, flower/topper instructions with counts, placement map, assembly and troubleshooting. Foam ring and ribbon are not crocheted. IMPORTANT: cover image is concept artwork, not a photograph of a finished sample. This pattern has NOT been physically test-crocheted yet; counts are cross-checked from the stated gauge. Real sample photos will replace concept artwork after testing.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "spring wreath crochet pattern",
+      "crochet wreath pdf",
+      "daisy wreath pattern",
+      "tulip crochet pattern",
+      "easter wreath crochet",
+      "mothers day crochet",
+      "valentine wreath",
+      "interchangeable wreath",
+      "door wreath crochet",
+      "floral wreath pattern",
+    ],
+  },
 ];

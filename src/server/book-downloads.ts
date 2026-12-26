@@ -33,4 +33,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "glacier-jellyfish-fidget-duo-crochet-pattern": "https://drive.google.com/uc?export=download&id=184UEDMZjFlFvUYPudUWAHMg1bLXP4GdQ",
   "lace-kerchief-crochet-pattern": "https://drive.google.com/uc?export=download&id=1o-tYdt4IoYb_lohOI0ycIuzhnHZxH6t-",
   "valentine-frog-crochet-pattern": "https://drive.google.com/uc?export=download&id=1r3ZQOzWpEwTS91qBDawUGV32KPDLLI1c",
+  "spring-meadow-wreath": "https://drive.google.com/uc?export=download&id=1aavzPOUpSkZr2JS0ZBzolU_z4ZYtSLyE",
 };
