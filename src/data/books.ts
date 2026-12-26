@@ -224,8 +224,8 @@ export const BOOKS: Book[] = [
     category: "Crochet",
     price: 5.99,
     originalPrice: 5.99,
+    format: "Printable PDF • 8.5\" x 11\"",
     pagesCount: 8,
-    format: FMT,
     accent: "#5C0E1E",
     coverImage: "/books/santa-christmas-cat/cover.svg",
     previewPages: [
@@ -233,24 +233,8 @@ export const BOOKS: Book[] = [
       "/books/santa-christmas-cat/page-2.svg"
     ],
     description: "Crochet your own Santa Christmas Cat with this cute amigurumi crochet pattern PDF from MindoraCraft! This Christmas cat crochet pattern guides you step by step through every part — head, ears, body, arms, legs, tail, Santa hat, beard and Santa's gift sack — so you can make an adorable holiday plush for Christmas decor, handmade gifts, craft fairs or your own festive collection.\n\nWHAT'S INCLUDED\n• 8-page crochet pattern PDF (instant download, no physical item shipped)\n• Full materials list and stitch abbreviations (US terms: MR, SC, INC, DEC, DC, FLO, picot)\n• Round-by-round instructions for arms, legs, body, tail, head, ears, beard, Santa's sack and Santa hat\n• Assembly guidance (eye placement, ear/hat/arm positioning)\n\nMATERIALS YOU'LL NEED (not included)\n• Sport / Fine (2) yarn in white, brown, red, beige, pink and black\n• 2.5mm (C) crochet hook\n• 12–15mm safety eyes, stitch marker, sewing needle, scissors\n• Fiberfill stuffing, hot glue gun, 10–15mm white pompom for the hat\n\nSKILL LEVEL\nConfident beginner to intermediate: you should be comfortable with magic ring, single crochet, increases/decreases and basic sewing/assembly. Finished size is not stated in the pattern and depends on your yarn and tension.\n\nHOW IT WORKS\nPurchase, download the PDF instantly, print it at home or follow along on your tablet/iPad, and start stitching your Santa cat today.\n\nThis is a digital crochet pattern (PDF) only — not a finished toy. Colours may vary slightly by screen. Please respect the designer's work: do not share, copy or resell this pattern.",
-    highlights: [
-      "8-page step-by-step amigurumi pattern PDF",
-      "Santa hat, beard & gift sack included",
-      "Instant download – print or use on iPad",
-      "Materials & abbreviations included",
-    ],
-    keywords: [
-      "santa cat crochet pattern",
-      "christmas cat amigurumi",
-      "amigurumi crochet pattern pdf",
-      "christmas crochet pattern",
-      "holiday plush crochet tutorial",
-      "cute cat crochet pattern",
-      "santa amigurumi pattern",
-      "christmas gift handmade crochet",
-      "instant download crochet pdf",
-      "MindoraCraft",
-    ],
+    highlights: ["8-page step-by-step amigurumi pattern PDF","Santa hat, beard & gift sack included","Instant download – print or use on iPad","Materials & abbreviations included"],
+    keywords: ["santa cat crochet pattern","christmas cat amigurumi","amigurumi crochet pattern pdf","christmas crochet pattern","holiday plush crochet tutorial","cute cat crochet pattern","santa amigurumi pattern","christmas gift handmade crochet","instant download crochet pdf"],
   },
   {
     id: "christmas-tree-cat",
