@@ -943,4 +943,37 @@ export const BOOKS: Book[] = [
       "nursery crochet pattern",
     ],
   },
+  {
+    id: "daisy-granny-bucket-hat",
+    title: "Daisy Granny Bucket Hat Crochet Pattern PDF — Cotton Summer Hat, 3 Sizes, Adjustable Fit, 2 Brims",
+    subtitle: "Cotton Summer Hat, 3 Sizes, Adjustable Fit, 2 Brims — instant PDF download",
+    category: "Crochet",
+    price: 5.99,
+    originalPrice: 5.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/daisy-granny-bucket-hat/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD — PDF CROCHET PATTERN — NOT A FINISHED ITEM. Cotton bucket hat from daisy granny squares alternating with burgundy squares, sage band, smooth dc crown and adjustable inner drawstring band. Three sizes: child 47-50 cm (5 squares, crown 66 sts), adult 54-57 cm (6 squares, 78 sts), large 58-61 cm (6 squares, 84 sts). Two brims: classic bucket approx. 6 cm or wider sun brim approx. 9 cm, brim counts for every size. Easy-intermediate, US terms, worsted cotton, 4.5/5 mm hook, 8-page PDF with sizing table, gauge, squares, crown, brim, adjustable band and troubleshooting. IMPORTANT: cover image is concept artwork, not a photograph of a finished sample; stand and props not included. This pattern has NOT been physically test-crocheted yet; counts are cross-checked from the stated gauge — measure head circumference before starting.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "bucket hat crochet pattern",
+      "granny square hat",
+      "daisy hat crochet",
+      "crochet summer hat pdf",
+      "cotton bucket hat pattern",
+      "festival hat crochet",
+      "adjustable crochet hat",
+      "child bucket hat pattern",
+      "sun hat crochet pattern",
+      "cottagecore hat",
+    ],
+  },
 ];

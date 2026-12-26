@@ -35,4 +35,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "valentine-frog-crochet-pattern": "https://drive.google.com/uc?export=download&id=1r3ZQOzWpEwTS91qBDawUGV32KPDLLI1c",
   "spring-meadow-wreath": "https://drive.google.com/uc?export=download&id=1aavzPOUpSkZr2JS0ZBzolU_z4ZYtSLyE",
   "daisy-meadow-lamb-lovey": "https://drive.google.com/uc?export=download&id=15dhp-cAWxggHyVQkLo-_DXQCoTOhaRO4",
+  "daisy-granny-bucket-hat": "https://drive.google.com/uc?export=download&id=1RobK-5_7jSVJVk_mgVRKwrVedxI0RV9P",
 };
