@@ -121,6 +121,18 @@ export async function POST(req: Request) {
     const event = JSON.parse(rawBody);
     if (event?.type === "payment_intent.succeeded") {
       const pi = event.data?.object ?? {};
+      // Idempotency: Stripe retries must not double-count sales or re-send emails.
+      if (REDIS_URL && REDIS_TOKEN && pi.id) {
+        const claim = await fetch(
+          `${REDIS_URL}/set/${encodeURIComponent(`mindora:webhook:pi:${pi.id}`)}/1/NX/EX/2592000`,
+          { headers: { Authorization: `Bearer ${REDIS_TOKEN}` } }
+        )
+          .then((r) => r.json())
+          .catch(() => null);
+        if (claim && claim.result === null) {
+          return NextResponse.json({ received: true, duplicate: true });
+        }
+      }
       const email =
         pi.receipt_email ||
         pi.charges?.data?.[0]?.billing_details?.email ||

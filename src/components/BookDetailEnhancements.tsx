@@ -86,7 +86,7 @@ export default function BookDetailEnhancements({
 
         <div className="mt-4 flex flex-wrap items-center gap-2.5">
           <a
-            href={`/?buy=${book.id}#checkout`}
+            href={`/?buy=${book.id}#pay`}
             onClick={handleCheckoutClick}
             className="rounded-full bg-burgundy px-5 py-2.5 text-sm font-semibold text-cream transition hover:opacity-90"
           >

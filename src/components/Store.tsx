@@ -88,9 +88,9 @@ export default function Store() {
         trackPixel("InitiateCheckout", { value: buyBook.price, currency: "USD", num_items: 1, content_ids: [buyBook.id] });
         const url = new URL(window.location.href);
         url.searchParams.delete("buy");
-        url.hash = "checkout";
+        url.hash = "pay";
         window.history.replaceState({}, "", url.toString());
-        setTimeout(() => document.getElementById("checkout")?.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
+        setTimeout(() => (document.getElementById("pay") ?? document.getElementById("checkout"))?.scrollIntoView({ behavior: "smooth", block: "start" }), 500);
       }
     }
     const id = params.get("book");
@@ -192,7 +192,14 @@ export default function Store() {
         content_ids: [book.id],
       });
     }
-    document.getElementById("checkout")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(
+      () =>
+        (document.getElementById("pay") ?? document.getElementById("checkout"))?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        }),
+      350
+    );
   };
 
   return (
