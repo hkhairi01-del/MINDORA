@@ -36,4 +36,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "spring-meadow-wreath": "https://drive.google.com/uc?export=download&id=1aavzPOUpSkZr2JS0ZBzolU_z4ZYtSLyE",
   "daisy-meadow-lamb-lovey": "https://drive.google.com/uc?export=download&id=15dhp-cAWxggHyVQkLo-_DXQCoTOhaRO4",
   "daisy-granny-bucket-hat": "https://drive.google.com/uc?export=download&id=1RobK-5_7jSVJVk_mgVRKwrVedxI0RV9P",
+  "cozy-craft-room-bold-easy-coloring-book": "https://drive.google.com/uc?export=download&id=1C7YSWnjOVMusXEIPYmJCUCiWd2KDcuQb",
 };

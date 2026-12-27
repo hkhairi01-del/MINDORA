@@ -960,4 +960,35 @@ export const BOOKS: Book[] = [
       "cottagecore hat",
     ],
   },
+  {
+    id: "cozy-craft-room-bold-easy-coloring-book",
+    title: "Cozy Craft Room: Bold and Easy Coloring Book for Adults and Teens",
+    subtitle: "50 Cute Cozy Crafting Scenes — Instant PDF in Letter + A4",
+    category: "Coloring",
+    price: 5.49,
+    originalPrice: 5.49,
+    pagesCount: 50,
+    format: FMT,
+    accent: "#C2410C",
+    coverImage: "/books/cozy-craft-room-bold-easy-coloring-book/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "Settle into a cozy craft room with 50 cute, bold and easy coloring pages for adults and teens. Enjoy relaxing scenes filled with yarn, crochet, sewing, fabric, craft supplies and charming creative corners. The thick, simple outlines make each page approachable and enjoyable to colour with markers, coloured pencils or gel pens.\n\nThis is a digital product. You will receive instant PDF files in both US Letter and A4 sizes, ready to print at home or use with a compatible digital coloring app.\n\nAI-assisted artwork disclosure: The artwork in this coloring book was created with AI assistance and prepared for publication by Mindora Books.",
+    highlights: [
+      "50 cute cozy crafting scenes",
+      "Bold and easy designs for adults and teens",
+      "Instant PDF download in US Letter and A4",
+      "Yarn, crochet, sewing and craft room themes",
+      "Relaxing printable coloring pages",
+    ],
+    keywords: [
+      "cozy coloring book",
+      "bold and easy coloring book",
+      "craft room coloring pages",
+      "printable coloring book adults teens",
+      "relaxing coloring pages",
+      "yarn crochet sewing coloring",
+    ],
+  },
 ];
