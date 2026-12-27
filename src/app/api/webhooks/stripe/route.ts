@@ -4,6 +4,7 @@ import { BOOKS } from "@/data/books";
 import { sendDownloadEmail } from "@/server/email";
 import { BOOK_DOWNLOADS } from "@/server/book-downloads";
 import { casablancaDay } from "@/lib/analytics-periods";
+import { isCrochetCategory } from "@/lib/categories";
 
 export const runtime = "nodejs";
 
@@ -207,6 +208,7 @@ export async function POST(req: Request) {
         customerEmail: email ? String(email) : undefined,
       });
 
+      let downloadSent = false;
       if (email && booksForEmail.length > 0) {
         await sendDownloadEmail({
           to: String(email),
@@ -214,6 +216,37 @@ export async function POST(req: Request) {
           books: booksForEmail,
           origin,
         });
+        downloadSent = true;
+      }
+
+      // Order record for panel Orders section (future orders only).
+      if (REDIS_URL && REDIS_TOKEN) {
+        const order = {
+          id: String(pi.id || ""),
+          date: new Date().toISOString(),
+          email: email ? String(email) : "",
+          name: name ? String(name) : "",
+          amountCents,
+          country,
+          downloadSent,
+          items: parsedItems.map((it) => {
+            const b = BOOKS.find((bk) => bk.id === it.id);
+            return {
+              id: it.id,
+              title: b?.title || it.id,
+              qty: it.qty,
+              kind: b && isCrochetCategory(b.category) ? "crochet" : "books",
+            };
+          }),
+        };
+        await fetch(`${REDIS_URL}/pipeline`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${REDIS_TOKEN}`, "Content-Type": "application/json" },
+          body: JSON.stringify([
+            ["LPUSH", "mindora:orders", JSON.stringify(order)],
+            ["LTRIM", "mindora:orders", 0, 499],
+          ]),
+        }).catch(() => {});
       }
     }
 

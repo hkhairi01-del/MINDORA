@@ -40,6 +40,7 @@ export default function PageTracker() {
 
   useEffect(() => {
     if (!pathname || pathname.startsWith("/admin")) return;
+    try { if (localStorage.getItem("mindora_admin") === "1") return; } catch {}
 
     const pathMatch = pathname.match(/^\/book\/([^/]+)/);
     const queryBook = searchParams?.get("book") || "";
@@ -78,13 +79,35 @@ export default function PageTracker() {
       }
     }, 3500);
 
+    let hbTimer: ReturnType<typeof setInterval> | undefined;
     const cleanup = () => {
       clearTimeout(timer);
+      clearInterval(hbTimer);
       window.removeEventListener("scroll", onInteract);
       window.removeEventListener("pointerdown", onInteract);
       window.removeEventListener("touchstart", onInteract);
       window.removeEventListener("keydown", onInteract);
     };
+
+    let visitorId = "";
+    try {
+      visitorId = sessionStorage.getItem("mindora_vid") || "";
+      if (!visitorId) {
+        visitorId = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        sessionStorage.setItem("mindora_vid", visitorId);
+      }
+    } catch {}
+    const heartbeat = () => {
+      if (document.visibilityState !== "visible") return;
+      fetch("/api/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ event: "heartbeat", path: pathname, bookId, visitorId }),
+        keepalive: true,
+      }).catch(() => {});
+    };
+    heartbeat();
+    hbTimer = setInterval(heartbeat, 20000);
 
     window.addEventListener("scroll", onInteract, { passive: true });
     window.addEventListener("pointerdown", onInteract, { passive: true });

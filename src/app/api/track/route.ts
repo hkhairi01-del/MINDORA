@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { casablancaDay } from "@/lib/analytics-periods";
+import { BOOKS } from "@/data/books";
+import { isCrochetCategory } from "@/lib/categories";
 
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -42,8 +44,29 @@ export async function POST(req: NextRequest) {
     const rawSource = typeof body.source === "string" ? body.source.trim().slice(0, 40) : "Direct";
     const source = rawSource || "Direct";
 
-    if (path.startsWith("/admin")) {
+    if (path.startsWith("/admin") || body.isAdmin === true) {
       return NextResponse.json({ ok: true, skipped: true });
+    }
+
+    if (event === "heartbeat") {
+      const visitorId = String(body.visitorId || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
+      if (!visitorId || detectBot(req)) return NextResponse.json({ ok: true, skipped: true });
+      const country = (req.headers.get("x-vercel-ip-country") || req.headers.get("cf-ipcountry") || "").toUpperCase().slice(0, 2);
+      let city = "";
+      try { city = decodeURIComponent(req.headers.get("x-vercel-ip-city") || ""); } catch { city = ""; }
+      const lat = req.headers.get("x-vercel-ip-latitude") || "";
+      const lng = req.headers.get("x-vercel-ip-longitude") || "";
+      const book = bookId ? BOOKS.find((b) => b.id === bookId) : undefined;
+      const kind = book ? (isCrochetCategory(book.category) ? "crochet" : "books") : "site";
+      const now = Date.now();
+      await redisPipeline([
+        ["ZADD", "mindora:live", now, visitorId],
+        ["ZREMRANGEBYSCORE", "mindora:live", 0, now - 90000],
+        ["HSET", `mindora:live:${visitorId}`, "country", country, "city", city.slice(0, 60),
+         "lat", lat, "lng", lng, "path", path, "kind", kind, "lastSeen", String(now)],
+        ["EXPIRE", `mindora:live:${visitorId}`, 120],
+      ]);
+      return NextResponse.json({ ok: true, event: "heartbeat" });
     }
 
     const isBot = detectBot(req);

@@ -140,6 +140,43 @@ export async function POST(req: NextRequest) {
 
     const periods = buildAllPeriods(daily);
 
+    // Live visitors (heartbeat, 90s window) + recorded orders.
+    const now = Date.now();
+    const liveRes = await fetch(`${REDIS_URL}/pipeline`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${REDIS_TOKEN}`, "Content-Type": "application/json" },
+      body: JSON.stringify([
+        ["ZREMRANGEBYSCORE", "mindora:live", 0, now - 90000],
+        ["ZRANGE", "mindora:live", 0, -1],
+        ["LRANGE", "mindora:orders", 0, 99],
+      ]),
+    }).then((r) => r.json()).catch(() => null);
+    const liveIds: string[] = Array.isArray(liveRes?.[1]?.result) ? liveRes[1].result : [];
+    let liveVisitors: unknown[] = [];
+    if (liveIds.length) {
+      const hashes = await fetch(`${REDIS_URL}/pipeline`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${REDIS_TOKEN}`, "Content-Type": "application/json" },
+        body: JSON.stringify(liveIds.map((id) => ["HGETALL", `mindora:live:${id}`])),
+      }).then((r) => r.json()).catch(() => null);
+      liveVisitors = liveIds.map((id, i) => {
+        const arr: string[] = hashes?.[i]?.result ?? [];
+        const h: Record<string, string> = {};
+        for (let k = 0; k < arr.length; k += 2) h[arr[k]] = arr[k + 1];
+        const lat = parseFloat(h.lat), lng = parseFloat(h.lng);
+        return {
+          id, country: h.country || "", city: h.city || "",
+          lat: Number.isFinite(lat) ? lat : null,
+          lng: Number.isFinite(lng) ? lng : null,
+          path: h.path || "/", kind: h.kind || "site",
+          lastSeen: Number(h.lastSeen || 0),
+        };
+      }).filter((v) => now - v.lastSeen < 90000);
+    }
+    const orders = (Array.isArray(liveRes?.[2]?.result) ? liveRes[2].result : [])
+      .map((raw: string) => { try { return JSON.parse(raw); } catch { return null; } })
+      .filter(Boolean);
+
     return NextResponse.json({
       timeZone: ANALYTICS_TIME_ZONE,
       today,
@@ -150,6 +187,8 @@ export async function POST(req: NextRequest) {
         "Period breakdowns use per-day data recorded from the latest analytics update onward; earlier visits remain in the separate all-time totals.",
       periods,
       allTime,
+      liveVisitors,
+      orders,
       // Legacy top-level fields (dashboard summary only; always all-time
       // except todayViews, which is today's Casablanca day).
       totalViews: allTime.views,

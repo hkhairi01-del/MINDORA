@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { BOOKS, type Book } from "@/data/books";
+import LiveMap, { type LiveVisitor } from "@/components/LiveMap";
 import { CROCHET_CATEGORY, DEFAULT_BOOK_CATEGORIES, DEFAULT_CATEGORIES, categorySlug, isCrochetCategory, normalizeCategory, sameCategory, uniqueCategories } from "@/lib/categories";
 
 type FormMode = "books" | "crochet";
-type AdminSection = "dashboard" | "books" | "crochet" | "categories" | "category" | "add" | "seo" | "analytics";
+type AdminSection = "dashboard" | "books" | "crochet" | "categories" | "category" | "add" | "seo" | "analytics" | "orders" | "settings";
 
 const inp =
   "w-full min-w-0 rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm outline-none focus:border-gold";
@@ -62,6 +63,12 @@ type AllTimeStats = {
   pages: NamedCount[];
 };
 
+type OrderRecord = {
+  id: string; date: string; email: string; name: string;
+  amountCents: number; country: string; downloadSent: boolean;
+  items: { id: string; title: string; qty: number; kind: "books" | "crochet" }[];
+};
+
 type AnalyticsData = {
   totalViews: number;
   todayViews: number;
@@ -82,6 +89,8 @@ type AnalyticsData = {
   today?: string;
   breakdownNote?: string;
   allTime?: AllTimeStats;
+  liveVisitors?: LiveVisitor[];
+  orders?: OrderRecord[];
   periods?: {
     today: PeriodStats;
     yesterday: PeriodStats;
@@ -477,13 +486,27 @@ export default function AdminPage() {
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [loadingAnalytics, setLoadingAnalytics] = useState(false);
   const [period, setPeriod] = useState<"today" | "yesterday" | "sevenDays" | "oneMonth">("today");
+  const [kindFilter, setKindFilter] = useState<"all" | "books" | "crochet">("all");
+
+  // Admin's own visits never count in stats/map.
+  useEffect(() => {
+    if (password) { try { localStorage.setItem("mindora_admin", "1"); } catch {} }
+  }, [password]);
+
+  // Live refresh while panel data sections are open.
+  useEffect(() => {
+    if (!password || !["dashboard", "analytics", "orders"].includes(activeTab)) return;
+    const t = setInterval(() => { fetchAnalytics(); }, 15000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [password, activeTab]);
 
   useEffect(() => {
     setBooksList(BOOKS);
     const readUrl = () => {
       const q = new URLSearchParams(window.location.search);
       const sec = q.get("section") as AdminSection | null;
-      const valid: AdminSection[] = ["dashboard","books","crochet","categories","category","add","seo","analytics"];
+      const valid: AdminSection[] = ["dashboard","books","crochet","categories","category","add","seo","analytics","orders","settings"];
       if (sec && valid.includes(sec)) setActiveTab(sec);
       setSectionCategory(q.get("category") ?? "");
       const cat = q.get("addCategory");
@@ -528,7 +551,7 @@ export default function AdminPage() {
     if (section === "add" && addParam) q.set("addCategory", addParam);
     window.history.pushState(null, "", `/admin?${q.toString()}`);
     window.scrollTo({ top: 0, behavior: "smooth" });
-    if (section === "analytics" && password && !analytics) fetchAnalytics();
+    if ((section === "analytics" || section === "dashboard" || section === "orders") && password && !analytics) fetchAnalytics();
   }
 
   // Defaults (incl. Crochet) + every category already used by a listing.
@@ -1045,18 +1068,50 @@ export default function AdminPage() {
   );
   const auditFor = (list: Book[]) => catalogAudit.filter(({ book }) => list.some((b) => b.id === book.id));
 
+  const kindOf = (bookId: string) => {
+    const b = booksList.find((x) => x.id === bookId);
+    return b && isCrochetCategory(b.category) ? "crochet" : "books";
+  };
+  const filterNamed = (list: NamedCount[]) =>
+    kindFilter === "all" ? list : list.filter((x) => kindOf(x.name) === kindFilter);
+  const sumNamed = (list: NamedCount[]) => filterNamed(list).reduce((a, x) => a + x.count, 0);
+  const liveFiltered = (analytics?.liveVisitors ?? []).filter(
+    (v) => kindFilter === "all" || v.kind === kindFilter || v.kind === "site"
+  );
+  const ordersFiltered = (analytics?.orders ?? []).filter(
+    (o) => kindFilter === "all" || o.items.some((i) => i.kind === kindFilter)
+  );
+  const periodPills = (
+    <div className="grid grid-cols-4 gap-1 rounded-xl bg-ink/5 p-1 text-[11px] font-semibold">
+      {([["today","Today"],["yesterday","Yesterday"],["sevenDays","7 Days"],["oneMonth","1 Month"]] as const).map(([k,label]) => (
+        <button key={k} type="button" onClick={() => setPeriod(k)}
+          className={`rounded-lg py-1.5 ${period === k ? "bg-burgundy text-white" : "text-ink/70"}`}>{label}</button>
+      ))}
+    </div>
+  );
+  const kindPills = (
+    <div className="grid grid-cols-3 gap-1 rounded-xl bg-ink/5 p-1 text-[11px] font-semibold">
+      {([["all","All"],["books","Books"],["crochet","Crochet"]] as const).map(([k,label]) => (
+        <button key={k} type="button" onClick={() => setKindFilter(k)}
+          className={`rounded-lg py-1.5 ${kindFilter === k ? "bg-gold text-burgundy" : "text-ink/70"}`}>{label}</button>
+      ))}
+    </div>
+  );
+
   const navItems: { section: AdminSection; label: string; count?: number }[] = [
     { section: "dashboard", label: "Dashboard" },
     { section: "books", label: "Books", count: bookListings.length },
     { section: "crochet", label: "Crochet", count: crochetListings.length },
     { section: "categories", label: "Categories", count: usedCategories.length },
     { section: "add", label: editingId ? "Edit listing" : "Add listing" },
+    { section: "orders", label: "Orders", count: analytics?.orders?.length },
     { section: "seo", label: `SEO ${liveSeo.score}%` },
     { section: "analytics", label: "Analytics" },
+    { section: "settings", label: "Settings" },
   ];
 
   return (
-    <main className="mx-auto grid w-full max-w-6xl gap-5 overflow-x-hidden px-4 py-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:py-10">
+    <main className="mx-auto grid w-full max-w-6xl gap-5 overflow-x-hidden px-4 py-6 pb-24 lg:grid-cols-[240px_minmax(0,1fr)] lg:py-10 lg:pb-10">
       <aside className="overflow-hidden rounded-3xl bg-burgundy text-cream shadow-xl lg:sticky lg:top-6 lg:self-start">
         <div className="flex items-center gap-3 border-b border-gold/30 p-4">
           <img src="/brand/mindoracraft-logo.svg" alt="MindoraCraft logo" className="h-12 w-12 rounded-full border border-gold object-cover" />
@@ -1148,31 +1203,60 @@ export default function AdminPage() {
 
       {activeTab === "dashboard" && (
         <section className="mt-4 space-y-4">
+          <div className="glass space-y-2 rounded-3xl p-4">
+            {periodPills}
+            {kindPills}
+            {!analytics && (
+              <button type="button" disabled={loadingAnalytics || !password} onClick={fetchAnalytics} className="btn w-full">
+                {loadingAnalytics ? "Loading..." : password ? "Load live data" : "Dkhel Admin Password lfou9"}
+              </button>
+            )}
+          </div>
+          <LiveMap visitors={liveFiltered} />
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {[
-              { label: "Books listings", value: bookListings.length, href: "/admin?section=books", sec: "books" as AdminSection },
-              { label: "Crochet listings", value: crochetListings.length, href: "/admin?section=crochet", sec: "crochet" as AdminSection },
-              { label: "Categories", value: usedCategories.length, href: "/admin?section=categories", sec: "categories" as AdminSection },
-              { label: "Total listings", value: booksList.length, href: "/admin?section=categories", sec: "categories" as AdminSection },
+              { label: "Revenue", value: `$${activePeriodStats.revenue.toFixed(2)}` },
+              { label: "Sales", value: String(kindFilter === "all" ? activePeriodStats.sales : sumNamed(activePeriodStats.saleBooks)) },
+              { label: "Buy clicks", value: String(kindFilter === "all" ? activePeriodStats.checkouts : sumNamed(activePeriodStats.checkoutBooks)) },
+              { label: "Views", value: String(kindFilter === "all" ? activePeriodStats.views : sumNamed(activePeriodStats.humanBooks)) },
             ].map((c) => (
-              <a key={c.label} href={c.href} onClick={(e) => { e.preventDefault(); navigate(c.sec); }} className="glass book-card rounded-3xl p-4">
+              <div key={c.label} className="glass rounded-3xl p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-gold">{c.label} · {periodLabel}</p>
+                <p className="mt-1 font-display text-3xl font-bold text-burgundy">{analytics ? c.value : "—"}</p>
+              </div>
+            ))}
+          </div>
+          <div className="glass rounded-3xl p-5">
+            <h2 className="font-display text-xl text-burgundy">Top products · {periodLabel}</h2>
+            {filterNamed(activePeriodStats.humanBooks).length === 0 ? (
+              <p className="mt-2 text-sm text-ink/60">—</p>
+            ) : (
+              <ul className="mt-2 space-y-1.5 text-sm">
+                {filterNamed(activePeriodStats.humanBooks).slice(0, 8).map((x) => (
+                  <li key={x.name} className="flex justify-between gap-2">
+                    <span className="truncate">{booksList.find((b) => b.id === x.name)?.title ?? x.name}</span>
+                    <strong>{x.count}</strong>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {[
+              { label: "Books", value: bookListings.length, sec: "books" as AdminSection },
+              { label: "Crochet", value: crochetListings.length, sec: "crochet" as AdminSection },
+              { label: "Orders", value: analytics?.orders?.length ?? 0, sec: "orders" as AdminSection },
+              { label: "Categories", value: usedCategories.length, sec: "categories" as AdminSection },
+            ].map((c) => (
+              <a key={c.label} href={`/admin?section=${c.sec}`} onClick={(e) => { e.preventDefault(); navigate(c.sec); }} className="glass book-card rounded-3xl p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-widest text-gold">{c.label}</p>
                 <p className="mt-1 font-display text-3xl font-bold text-burgundy">{c.value}</p>
               </a>
             ))}
           </div>
-          <div className="glass rounded-3xl p-5">
-            <h2 className="font-display text-xl text-burgundy">Visitors & sales</h2>
-            {analytics ? (
-              <p className="mt-2 text-sm text-ink/70">All-time views <strong>{analytics.totalViews}</strong> · Today (Casablanca) <strong>{analytics.todayViews}</strong> · All-time sales <strong>{analytics.totalSales ?? 0}</strong> — details b lmoda f Analytics.</p>
-            ) : (
-              <p className="mt-2 text-sm text-ink/70">Dkhel Admin Password w ftah Analytics bach tchouf chhal men wahed dkhol site. Ma kayn ta ra9m inventé.</p>
-            )}
-            <a href="/admin?section=analytics" onClick={(e) => { e.preventDefault(); navigate("analytics"); }} className="btn mt-3">Open Analytics</a>
-          </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <a href="/admin?section=add&addCategory=books" onClick={(e) => { e.preventDefault(); navigate("add", { formMode: "books" }); }} className="glass book-card rounded-3xl p-5"><h3 className="font-display text-lg text-burgundy">+ Add a Book</h3><p className="text-sm text-ink/60">Listing jdid f Books.</p></a>
-            <a href="/admin?section=add&addCategory=crochet" onClick={(e) => { e.preventDefault(); navigate("add", { addCategory: CROCHET_CATEGORY }); }} className="glass book-card rounded-3xl p-5"><h3 className="font-display text-lg text-burgundy">+ Add Crochet</h3><p className="text-sm text-ink/60">Category Crochet m3ammra automatiquement.</p></a>
+            <a href="/admin?section=add&addCategory=books" onClick={(e) => { e.preventDefault(); navigate("add", { formMode: "books" }); }} className="glass book-card rounded-3xl p-5"><h3 className="font-display text-lg text-burgundy">+ Add a Book</h3></a>
+            <a href="/admin?section=add&addCategory=crochet" onClick={(e) => { e.preventDefault(); navigate("add", { addCategory: CROCHET_CATEGORY }); }} className="glass book-card rounded-3xl p-5"><h3 className="font-display text-lg text-burgundy">+ Add Crochet</h3></a>
           </div>
         </section>
       )}
@@ -1559,6 +1643,63 @@ export default function AdminPage() {
         </section>
       )}
 
+      {activeTab === "orders" && (
+        <section className="mt-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-2xl text-burgundy">Orders</h2>
+            <button type="button" disabled={loadingAnalytics} onClick={fetchAnalytics} className="btn !px-4 !py-2 text-xs">{loadingAnalytics ? "Loading..." : "Refresh"}</button>
+          </div>
+          {kindPills}
+          {!analytics ? (
+            <p className="glass rounded-3xl p-6 text-sm">Dkhel Admin Password w Refresh.</p>
+          ) : ordersFiltered.length === 0 ? (
+            <p className="glass rounded-3xl p-6 text-sm">0 orders recorded daba. Orders jdad ghadi ybanou hna automatiquement.</p>
+          ) : ordersFiltered.map((o) => (
+            <article key={o.id} className="glass rounded-2xl p-4 text-sm">
+              <div className="flex justify-between gap-2">
+                <strong className="text-burgundy">${(o.amountCents / 100).toFixed(2)}</strong>
+                <span className="text-xs text-ink/55">{new Date(o.date).toLocaleString("fr-MA", { timeZone: "Africa/Casablanca" })}</span>
+              </div>
+              <ul className="mt-1 space-y-0.5">
+                {o.items.map((i) => (
+                  <li key={i.id} className="flex justify-between gap-2">
+                    <span className="truncate">{i.title} ×{i.qty}</span>
+                    <span className="shrink-0 rounded-full bg-gold/25 px-2 py-0.5 text-[10px] font-bold uppercase text-burgundy">{i.kind}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1 truncate text-xs text-ink/60">{o.email}{o.country ? ` · ${o.country}` : ""} · Download {o.downloadSent ? "✓ sent" : "—"}</p>
+            </article>
+          ))}
+        </section>
+      )}
+
+      {activeTab === "settings" && (
+        <section className="mt-4 space-y-3">
+          <h2 className="font-display text-2xl text-burgundy">Settings</h2>
+          <div className="glass space-y-1 rounded-3xl p-5 text-sm">
+            {[
+              ["Site", "https://mindora.premium-product.com"],
+              ["Gumroad Books", "https://mindorabooksofficial.gumroad.com"],
+              ["Pinterest Books", "https://www.pinterest.com/MINDORABOOK/"],
+              ["Pinterest Crochet", "https://www.pinterest.com/mindoracraftt/"],
+              ["Stripe", "https://dashboard.stripe.com/payments"],
+              ["KDP", "https://kdp.amazon.com/bookshelf"],
+            ].map(([label, href]) => (
+              <a key={label} href={href} target="_blank" rel="noreferrer" className="flex justify-between rounded-xl px-3 py-2.5 font-medium hover:bg-cream">
+                <span>{label}</span><span className="text-gold">↗</span>
+              </a>
+            ))}
+          </div>
+          <div className="glass rounded-3xl p-5 text-sm">
+            <p className="flex justify-between py-1"><span>Analytics / Redis</span><strong>{analytics ? "✓" : "—"}</strong></p>
+            <p className="flex justify-between py-1"><span>Live map</span><strong>{analytics ? `${analytics.liveVisitors?.length ?? 0} live` : "—"}</strong></p>
+            <p className="flex justify-between py-1"><span>Orders recorded</span><strong>{analytics?.orders?.length ?? "—"}</strong></p>
+            <button type="button" disabled={loadingAnalytics || !password} onClick={fetchAnalytics} className="btn mt-3 w-full">{loadingAnalytics ? "Loading..." : "Refresh status"}</button>
+          </div>
+        </section>
+      )}
+
       {/* TAB 4: REAL-TIME ANALYTICS */}
       {activeTab === "analytics" && (
         <section className="glass mt-4 space-y-4 rounded-3xl p-5">
@@ -1577,6 +1718,7 @@ export default function AdminPage() {
             </button>
           </div>
 
+          {analytics && <>{kindPills}<LiveMap visitors={liveFiltered} /></>}
           {!analytics ? (
             <p className="rounded-2xl bg-white/80 p-4 text-xs text-ink/70">
               Kteb Admin Password lfoq w wrrek 3la <strong>Refresh</strong> bach t-chouf z-ziyarat,
@@ -1804,6 +1946,12 @@ export default function AdminPage() {
         </section>
       )}
       </div>
+      <nav aria-label="Panel" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-gold/40 bg-burgundy text-cream lg:hidden">
+        {([["dashboard","Home"],["books","Books"],["crochet","Crochet"],["orders","Orders"],["seo","SEO"],["settings","Settings"]] as [AdminSection,string][]).map(([sec,label]) => (
+          <a key={sec} href={`/admin?section=${sec}`} onClick={(e) => { e.preventDefault(); navigate(sec); }}
+            className={`py-3 text-center text-[11px] font-semibold ${activeTab === sec ? "bg-gold text-burgundy" : ""}`}>{label}</a>
+        ))}
+      </nav>
     </main>
   );
 }
