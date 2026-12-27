@@ -12,7 +12,7 @@ export default function Book3D({ book, w = 170, onClick, float }: { book: B; w?:
   const dark = `linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.3)), ${book.accent}`;
   return (
     <motion.div
-      role={onClick ? "button" : undefined} aria-label={`Open ${book.title}`} tabIndex={onClick ? 0 : undefined}
+      role={onClick ? "button" : "img"} aria-label={onClick ? `Open ${book.title}` : `${book.title} cover`} tabIndex={onClick ? 0 : undefined}
       onKeyDown={(e) => e.key === "Enter" && onClick?.()}
       animate={float ? { y: [0, -12, 0] } : undefined} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
       className="relative cursor-pointer" style={{ perspective: 1000, width: w, height: h }}

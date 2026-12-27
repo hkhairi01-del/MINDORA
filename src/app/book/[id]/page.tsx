@@ -92,7 +92,14 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: SITE },
-      { "@type": "ListItem", position: 2, name: book.category, item: SITE },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: book.category,
+        // Real category views on the home page (Store.tsx: #crochet / #books),
+        // keeping Books and Crochet separate instead of duplicating Home.
+        item: `${SITE}/#${book.category === "Crochet" ? "crochet" : "books"}`,
+      },
       { "@type": "ListItem", position: 3, name: book.title, item: `${SITE}/book/${book.id}` },
     ],
   };

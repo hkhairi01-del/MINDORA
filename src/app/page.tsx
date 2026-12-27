@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Store from "@/components/Store";
 import { BOOKS } from "@/data/books";
+import { FAQ_BOOKS } from "@/lib/faq";
 
 const SITE_URL = "https://mindora.premium-product.com";
 
@@ -27,9 +28,27 @@ export const metadata: Metadata = {
   },
 };
 
+// FAQPage schema for the FAQ actually rendered on this page. The default
+// (server-rendered) view shows the Books FAQ; the Crochet FAQ only appears
+// after switching to the #crochet view, so it is deliberately not claimed
+// here. Copy is shared with Store.tsx via src/lib/faq.ts.
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQ_BOOKS.map(([question, answer]) => ({
+    "@type": "Question",
+    name: question,
+    acceptedAnswer: { "@type": "Answer", text: answer },
+  })),
+};
+
 export default function Page() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       <Store />
       {/* Server-rendered catalog links: the crochet view is client-side, so
           without this Google sees no internal link to crochet products. */}

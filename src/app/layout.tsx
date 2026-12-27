@@ -115,6 +115,45 @@ const catalogJsonLd = {
   })),
 };
 
+// Organization + WebSite identity. No SearchAction: the store has no
+// search UI or search query parameter (only ?buy= / ?book=), so claiming
+// one would point Google at a URL that does not search anything.
+// Logo/socials/email are the ones already shown in the site footer.
+const siteJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "MindoraCraft",
+      alternateName: "MINDORA BOOKS",
+      url: SITE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/brand/mindoracraft-logo.svg`,
+        width: 512,
+        height: 512,
+      },
+      email: "mindoracraft@premium-product.com",
+      sameAs: [
+        "https://www.facebook.com/Mindoracraft",
+        "https://www.instagram.com/mindoracraft_",
+        "https://www.tiktok.com/@mindoracraft",
+        "https://www.pinterest.com/mindoracraftt",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "MindoraCraft",
+      alternateName: "MINDORA BOOKS",
+      url: SITE_URL,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html suppressHydrationWarning lang="en">
@@ -147,6 +186,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(catalogJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
         />
         <Suspense fallback={null}>
           <PageTracker />

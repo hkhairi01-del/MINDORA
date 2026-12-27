@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { BOOKS, type Book } from "@/data/books";
 import { priceOrder } from "@/lib/pricing";
 import { CROCHET_CATEGORY, isCrochetCategory, normalizeCategory, sameCategory, uniqueCategories } from "@/lib/categories";
+import { FAQ_BOOKS, FAQ_CROCHET } from "@/lib/faq";
 import Book3D from "./Book3D";
 import BooksArchiveHero from "./BooksArchiveHero";
 import CrochetScrollFilm, { CrochetCatalogThread } from "./CrochetScrollFilm";
@@ -45,19 +46,6 @@ const LEGAL: Record<string, { title: string; body: string }> = {
 };
 
 const reveal = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" }, transition: { duration: 0.6 } };
-const FAQ_BOOKS = [
-  ["How fast do I get my PDF?", "Right away. Your download page unlocks the moment payment succeeds."],
-  ["Can I print it at home?", "Yes. Print as many copies as you like for personal and classroom use."],
-  ["Does it work on an iPad?", "Yes. Open the PDF in GoodNotes, Notability or any PDF app and use an Apple Pencil."],
-  ["What if something goes wrong?", "Email support@premium-product.com within 14 days if a file won't open or isn't as described, and we'll refund you."],
-];
-const FAQ_CROCHET = [
-  ["How do I receive my crochet pattern?", "Crochet patterns are digital PDF downloads. When a pattern is available and your payment succeeds, your download page unlocks right away — no physical item is shipped."],
-  ["What skill level do I need?", "Each pattern listing states its skill level before you buy, so you can check whether it suits you. If you are unsure, email us and we will help you decide."],
-  ["What materials do I need?", "The materials list (yarn, hook size and notions) is shown on each pattern listing. Materials are not included with the digital pattern."],
-  ["Can I print the pattern or use it on iPad?", "Yes. Print the PDF at home for personal use, or open it on an iPad or tablet in any PDF app and tick off rows as you go."],
-  ["What if I get stuck or the file will not open?", "Email mindoracraft@premium-product.com and we will help. If a file will not open, is damaged, or is not as described, contact us within 14 days and we will fix it or refund you."],
-];
 const HOW = [
   { t: "Print at home", d: 'Every book is laid out for US Letter (8.5" x 11"). Print unlimited copies for your family or classroom.',
     art: <svg viewBox="0 0 120 90" fill="none" strokeWidth="2" strokeLinejoin="round"><rect x="30" y="8" width="60" height="30" rx="3" fill="#fff" stroke="#2B211C" /><rect x="12" y="34" width="96" height="36" rx="8" fill="#F3E3CE" stroke="#2B211C" /><rect x="28" y="58" width="64" height="26" rx="3" fill="#fff" stroke="#5C0E1E" /><path d="M38 68h44M38 75h30" stroke="#5C0E1E" strokeLinecap="round" /></svg> },

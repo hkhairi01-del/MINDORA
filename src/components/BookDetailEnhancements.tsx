@@ -28,16 +28,19 @@ export default function BookDetailEnhancements({
     bookUrl
   )}&media=${encodeURIComponent(coverUrl)}&description=${pinDescription}`;
 
-  const relatedBooks = useMemo(() => {
-    const others = allBooks.filter((b) => b.id !== book.id);
-    const sameCategory = others.filter(
-      (b) => b.category?.toLowerCase() === book.category?.toLowerCase()
-    );
-    const rest = others.filter(
-      (b) => b.category?.toLowerCase() !== book.category?.toLowerCase()
-    );
-    return [...sameCategory, ...rest].slice(0, 3);
-  }, [allBooks, book.id, book.category]);
+  // Same category only: never mix Books into a Crochet pattern page (or
+  // vice versa) just to fill the row.
+  const relatedBooks = useMemo(
+    () =>
+      allBooks
+        .filter(
+          (b) =>
+            b.id !== book.id &&
+            b.category?.toLowerCase() === book.category?.toLowerCase()
+        )
+        .slice(0, 3),
+    [allBooks, book.id, book.category]
+  );
 
   function handleCopyLink() {
     navigator.clipboard?.writeText(bookUrl);
