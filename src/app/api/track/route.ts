@@ -61,9 +61,28 @@ export async function POST(req: NextRequest) {
       if (!isBot) {
         commands.push(["INCR", "mindora:human_checkouts:total"]);
         commands.push(["INCR", `mindora:human_checkouts:day:${today}`]);
+        if (bookId) {
+          commands.push(["ZINCRBY", "mindora:human_checkout_books", 1, bookId]);
+          commands.push(["ZINCRBY", `mindora:human_checkout_books:day:${today}`, 1, bookId]);
+        }
       }
       await redisPipeline(commands);
       return NextResponse.json({ ok: true, event: "checkout_click", isBot });
+    }
+
+    if (
+      event === "payment_form_shown" ||
+      event === "pay_clicked" ||
+      event === "payment_error"
+    ) {
+      if (isBot) {
+        return NextResponse.json({ ok: true, event, ignoredBot: true });
+      }
+      await redisPipeline([
+        ["INCR", `mindora:funnel:${event}:total`],
+        ["INCR", `mindora:funnel:${event}:day:${today}`],
+      ]);
+      return NextResponse.json({ ok: true, event });
     }
 
     if (event === "engaged") {

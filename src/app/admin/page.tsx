@@ -1635,7 +1635,7 @@ export default function AdminPage() {
                   { label: `${periodLabel} views`, value: String(activePeriodStats.views), cls: "text-ink" },
                   { label: `${periodLabel} human engaged`, value: String(activePeriodStats.humans), cls: "text-emerald-700" },
                   { label: `${periodLabel} suspected bots`, value: String(activePeriodStats.bots), cls: "text-red-700" },
-                  { label: `${periodLabel} checkouts`, value: String(activePeriodStats.checkouts), cls: "text-amber-700" },
+                  { label: `${periodLabel} buy-button clicks`, value: String(activePeriodStats.checkouts), cls: "text-amber-700" },
                   { label: `${periodLabel} sales`, value: String(activePeriodStats.sales), cls: "text-emerald-700" },
                   { label: `${periodLabel} revenue`, value: `$${activePeriodStats.revenue.toFixed(2)}`, cls: "text-ink" },
                 ].map((card) => (
@@ -1741,9 +1741,9 @@ export default function AdminPage() {
               </div>
 
               <div className="rounded-2xl bg-white/90 p-4 text-xs">
-                <p className="mb-2 font-semibold">Top Checkout Products — {periodLabel}</p>
+                <p className="mb-2 font-semibold">Top Buy-Click Products — {periodLabel}</p>
                 {activePeriodStats.checkoutBooks.length === 0 ? (
-                  <p className="text-ink/50">No checkout clicks in this period yet.</p>
+                  <p className="text-ink/50">No buy-button clicks in this period yet.</p>
                 ) : (
                   <div className="space-y-1.5">
                     {activePeriodStats.checkoutBooks.map((b) => {
@@ -1794,7 +1794,7 @@ export default function AdminPage() {
                   <p className="mb-1 font-semibold text-ink/70">All-time totals (separate — machi dyal lmoda lmkhtara)</p>
                   <p className="leading-relaxed text-ink/60">
                     Views <strong>{analytics.allTime.views}</strong> · Human engaged <strong>{analytics.allTime.humans}</strong> ·
-                    Bots <strong>{analytics.allTime.bots}</strong> · Checkouts <strong>{analytics.allTime.checkouts}</strong> ·
+                    Bots <strong>{analytics.allTime.bots}</strong> · Buy-button clicks (human) <strong>{analytics.allTime.checkouts}</strong> ·
                     Sales <strong>{analytics.allTime.sales}</strong> · Revenue <strong>${analytics.allTime.revenue.toFixed(2)}</strong>
                   </p>
                 </div>

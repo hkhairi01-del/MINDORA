@@ -32,7 +32,7 @@ const ZSET_DIMENSIONS = [
   ["humanSourcesByDay", "mindora:human_sources"],
   ["booksByDay", "mindora:books"],
   ["humanBooksByDay", "mindora:human_books"],
-  ["checkoutBooksByDay", "mindora:checkout_books"],
+  ["checkoutBooksByDay", "mindora:human_checkout_books"],
   ["saleBooksByDay", "mindora:sale_books"],
   ["pagesByDay", "mindora:pages"],
 ] as const;
@@ -41,7 +41,7 @@ const COUNTER_DIMENSIONS = [
   ["viewsByDay", "mindora:views"],
   ["humansByDay", "mindora:humans"],
   ["botsByDay", "mindora:bots"],
-  ["checkoutsByDay", "mindora:checkouts"],
+  ["checkoutsByDay", "mindora:human_checkouts"],
   ["salesByDay", "mindora:sales"],
   ["revenueCentsByDay", "mindora:sales:revenue_cents"],
 ] as const;
@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
       ["GET", "mindora:views:total"],
       ["GET", "mindora:humans:total"],
       ["GET", "mindora:bots:total"],
-      ["GET", "mindora:checkouts:total"],
+      ["GET", "mindora:human_checkouts:total"],
       ["GET", "mindora:sales:total"],
       ["GET", "mindora:sales:revenue_cents"],
       ["ZREVRANGE", "mindora:countries", 0, 9, "WITHSCORES"],
@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
       ["ZREVRANGE", "mindora:human_sources", 0, 9, "WITHSCORES"],
       ["ZREVRANGE", "mindora:books", 0, 9, "WITHSCORES"],
       ["ZREVRANGE", "mindora:human_books", 0, 9, "WITHSCORES"],
-      ["ZREVRANGE", "mindora:checkout_books", 0, 9, "WITHSCORES"],
+      ["ZREVRANGE", "mindora:human_checkout_books", 0, 9, "WITHSCORES"],
       ["ZREVRANGE", "mindora:sale_books", 0, 9, "WITHSCORES"],
       ["ZREVRANGE", "mindora:pages", 0, 9, "WITHSCORES"],
     ];

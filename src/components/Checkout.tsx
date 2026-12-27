@@ -1,11 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { loadStripe } from "@stripe/stripe-js";
-import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
-import { BOOKS } from "@/data/books";
-import { isCrochetCategory } from "@/lib/categories";
+import {
+  Elements,
+  ExpressCheckoutElement,
+  PaymentElement,
+  useElements,
+  useStripe,
+} from "@stripe/react-stripe-js";
 import { priceOrder, type CartItem } from "@/lib/pricing";
 
 const pk = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
@@ -42,6 +45,15 @@ function trackInitiateCheckout(meta: CheckoutMeta) {
   }
 }
 
+function trackFunnel(event: "payment_form_shown" | "pay_clicked" | "payment_error") {
+  fetch("/api/track", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ event, path: "/" }),
+    keepalive: true,
+  }).catch(() => {});
+}
+
 const Row = ({
   l,
   v,
@@ -63,87 +75,6 @@ const Row = ({
   </div>
 );
 
-function Bundle({ count }: { count: number }) {
-  const on = count >= 2;
-  return (
-    <div className="rounded-2xl border border-gold/25 bg-white/80 p-4">
-      <motion.p
-        key={String(on)}
-        initial={{ scale: 0.96, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        className={`mb-1 text-sm font-semibold ${on ? "text-terra" : ""}`}
-      >
-        {on
-          ? "🎉 VIP Bonus Unlocked: 15% OFF Today + 20% OFF Your Next Order!"
-          : "🎁 Add 1 more item: Save 15% Today + Unlock a 20% OFF Bonus for Your Next Order!"}
-      </motion.p>
-      <p className="mb-2.5 text-xs text-ink/60">
-        {on
-          ? "Your VIP code MINDORA20 (20% OFF) will be waiting on your Thank You page."
-          : "Pick a companion item below in 1 tap to unlock both rewards."}
-      </p>
-      <div className="h-2 overflow-hidden rounded-full bg-ink/10">
-        <motion.div
-          className="h-full rounded-full"
-          style={{ background: "linear-gradient(90deg,#B08A4F,#5C0E1E)" }}
-          initial={false}
-          animate={{ width: on ? "100%" : "50%" }}
-          transition={{ type: "spring", stiffness: 80, damping: 14 }}
-        />
-      </div>
-    </div>
-  );
-}
-
-function UpsellSuggestions({
-  inCartIds,
-  onAdd,
-  view,
-}: {
-  inCartIds: Set<string>;
-  onAdd: (id: string) => void;
-  view: "books" | "crochet";
-}) {
-  const suggestions = BOOKS.filter(
-    (b) => !inCartIds.has(b.id) && isCrochetCategory(b.category) === (view === "crochet")
-  ).slice(0, 2);
-  if (!suggestions.length) return null;
-  return (
-    <div className="rounded-2xl border border-dashed border-gold/45 bg-amber-50/50 p-3.5 sm:p-4">
-      <p className="text-xs font-semibold uppercase tracking-wider text-terra">
-        ✨ Complete Your Bundle — Unlock 20% OFF Next Time
-      </p>
-      <div className="mt-3 space-y-2.5">
-        {suggestions.map((b) => (
-          <div
-            key={b.id}
-            className="flex items-center gap-2.5 rounded-xl bg-white/90 p-2.5 shadow-sm"
-          >
-            <img
-              src={b.coverImage}
-              alt={b.title}
-              className="h-14 w-11 shrink-0 rounded object-cover"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{b.title}</p>
-              <p className="text-xs text-ink/60">
-                {b.pagesCount} pages · {money(b.price)}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onAdd(b.id)}
-              className="shrink-0 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-terra"
-            >
-              + Add {money(b.price)}
-            </button>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function StripePay({
   buyer,
   total,
@@ -158,15 +89,20 @@ function StripePay({
     router = useRouter();
   const [busy, setBusy] = useState(false),
     [err, setErr] = useState("");
+  const [expressAvailable, setExpressAvailable] = useState(false);
   const firedRef = useRef(false);
 
-  async function pay(e: React.FormEvent) {
-    e.preventDefault();
+  useEffect(() => {
+    trackFunnel("payment_form_shown");
+  }, []);
+
+  async function confirm() {
     if (!stripe || !elements) return;
     if (!firedRef.current) {
       firedRef.current = true;
       trackInitiateCheckout(checkoutMeta);
     }
+    trackFunnel("pay_clicked");
     setBusy(true);
     setErr("");
     const { error, paymentIntent } = await stripe.confirmPayment({
@@ -174,14 +110,18 @@ function StripePay({
       redirect: "if_required",
       confirmParams: {
         return_url: `${location.origin}/download`,
-        receipt_email: buyer.email,
+        ...(buyer.email ? { receipt_email: buyer.email } : {}),
         payment_method_data: {
-          billing_details: { name: buyer.name, email: buyer.email },
+          billing_details: {
+            ...(buyer.name ? { name: buyer.name } : {}),
+            ...(buyer.email ? { email: buyer.email } : {}),
+          },
         },
       },
     });
     if (error) {
       firedRef.current = false;
+      trackFunnel("payment_error");
       setErr(error.message ?? "Payment failed. Check your details and try again.");
       setBusy(false);
     } else if (paymentIntent?.status === "succeeded") {
@@ -189,10 +129,34 @@ function StripePay({
     }
   }
 
+  async function pay(e: React.FormEvent) {
+    e.preventDefault();
+    await confirm();
+  }
+
   return (
     <form onSubmit={pay} className="w-full min-w-0 space-y-4">
+      <div className={expressAvailable ? "" : "hidden"}>
+        <ExpressCheckoutElement
+          options={{
+            buttonType: { applePay: "buy", googlePay: "buy" },
+            paymentMethods: { applePay: "auto", googlePay: "auto" },
+          }}
+          onReady={({ availablePaymentMethods }) =>
+            setExpressAvailable(Boolean(availablePaymentMethods))
+          }
+          onConfirm={() => void confirm()}
+          onCancel={() => setBusy(false)}
+        />
+        {expressAvailable && (
+          <p className="my-3 text-center text-xs text-ink/50">or pay by card</p>
+        )}
+      </div>
       <PaymentElement
-        options={{ fields: { billingDetails: { name: "never", email: "never" } } }}
+        options={{
+          fields: { billingDetails: { name: "never", email: "never" } },
+          wallets: { applePay: "auto", googlePay: "auto" },
+        }}
       />
       {err && (
         <p role="alert" className="text-sm text-terra">
@@ -201,7 +165,7 @@ function StripePay({
       )}
       <button
         className="btn w-full"
-        disabled={!stripe || busy || !buyer.name || !buyer.email}
+        disabled={!stripe || busy || !buyer.email}
       >
         {busy ? "Processing…" : `Pay ${money(total)}`}
       </button>
@@ -253,7 +217,7 @@ function DemoPay({
         <input className={inp} defaultValue="12 / 34" aria-label="Expiry" />
         <input className={inp} defaultValue="123" aria-label="CVC" />
       </div>
-      <button className="btn w-full" disabled={busy || !buyer.name || !buyer.email}>
+      <button className="btn w-full" disabled={busy || !buyer.email}>
         {busy ? "Processing…" : `Pay ${money(total)}`}
       </button>
     </form>
@@ -264,7 +228,7 @@ export default function Checkout({
   items,
   setQty,
   onRate,
-  view = "books",
+  view: _view = "books",
 }: {
   items: CartItem[];
   setQty: (id: string, q: number) => void;
@@ -329,7 +293,6 @@ export default function Checkout({
   return (
     <div className="grid w-full gap-6 lg:grid-cols-2">
       <div className="min-w-0 space-y-3">
-        <Bundle count={order.count} />
         {order.lines.map(({ book, qty }) => (
           <div
             key={book.id}
@@ -369,11 +332,6 @@ export default function Checkout({
             </div>
           </div>
         ))}
-        <UpsellSuggestions
-          inCartIds={new Set(items.map((i) => i.id))}
-          onAdd={(id) => setQty(id, 1)}
-          view={view}
-        />
         <div className="space-y-1 rounded-2xl bg-white/70 p-4 text-sm">
           <Row l="Subtotal" v={money(order.subtotal)} />
           {order.bundle > 0 && (
@@ -388,8 +346,12 @@ export default function Checkout({
           )}
           <Row l="Total" v={money(order.total)} big />
         </div>
+        <details className="rounded-2xl bg-white/70 p-4">
+          <summary className="cursor-pointer text-sm font-medium text-ink/70">
+            Have a promo code?
+          </summary>
         <form
-          className="flex w-full gap-2"
+          className="mt-3 flex w-full gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             setApplied(promoInput.trim());
@@ -405,10 +367,11 @@ export default function Checkout({
           <button className="btn shrink-0 !px-5">Apply</button>
         </form>
         {promoErr && (
-          <p role="alert" className="text-sm text-terra">
+          <p role="alert" className="mt-2 text-sm text-terra">
             {promoErr}
           </p>
         )}
+        </details>
       </div>
       <div
         id="pay"
@@ -416,7 +379,7 @@ export default function Checkout({
       >
         <input
           className={inp}
-          placeholder="Full name"
+          placeholder="Full name (optional)"
           autoComplete="name"
           value={buyer.name}
           onChange={(e) => setBuyer({ ...buyer, name: e.target.value })}
@@ -429,6 +392,9 @@ export default function Checkout({
           value={buyer.email}
           onChange={(e) => setBuyer({ ...buyer, email: e.target.value })}
         />
+        <p className="text-center text-xs font-medium text-ink/60">
+          Instant PDF download · Secure payment by Stripe · 14-day guarantee
+        </p>
         {demo ? (
           <DemoPay
             buyer={buyer}
