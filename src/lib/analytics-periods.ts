@@ -106,11 +106,13 @@ export function buildPeriod(days: string[], daily: DailyAnalytics): PeriodBreakd
     countries: mergeNamedCounts(days, daily.countriesByDay),
     sources: mergeNamedCounts(days, daily.sourcesByDay),
     humanSources: mergeNamedCounts(days, daily.humanSourcesByDay),
-    books: mergeNamedCounts(days, daily.booksByDay),
-    humanBooks: mergeNamedCounts(days, daily.humanBooksByDay),
-    checkoutBooks: mergeNamedCounts(days, daily.checkoutBooksByDay),
-    saleBooks: mergeNamedCounts(days, daily.saleBooksByDay),
-    pages: mergeNamedCounts(days, daily.pagesByDay),
+    // Product/page lists are summed for KPI cards, so they must not be
+    // truncated to a top-10 (that made Books + Crochet != All).
+    books: mergeNamedCounts(days, daily.booksByDay, 500),
+    humanBooks: mergeNamedCounts(days, daily.humanBooksByDay, 500),
+    checkoutBooks: mergeNamedCounts(days, daily.checkoutBooksByDay, 500),
+    saleBooks: mergeNamedCounts(days, daily.saleBooksByDay, 500),
+    pages: mergeNamedCounts(days, daily.pagesByDay, 500),
   };
 }
 
