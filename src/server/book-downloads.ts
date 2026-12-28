@@ -39,4 +39,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "cozy-craft-room-bold-easy-coloring-book": "https://drive.google.com/uc?export=download&id=1C7YSWnjOVMusXEIPYmJCUCiWd2KDcuQb",
   "the-giggle-lab": "https://drive.google.com/uc?export=download&id=1bIxKp9D680MYS11kBVA3_mysPsyh8-b0",
   "sweetheart-cafe-valentine-coloring-book": "https://drive.google.com/uc?export=download&id=1iW1gMhj1zrUTXHjj7_bYXpFlHQutf3h2",
+  "large-print-calm-garden-coloring-book": "https://drive.google.com/uc?export=download&id=1e--efnLmR3JOl8f9n5s2C5W_Y-9nLwsO",
 };
