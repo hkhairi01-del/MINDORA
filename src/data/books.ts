@@ -1006,7 +1006,7 @@ export const BOOKS: Book[] = [
     accent: "#C2410C",
     coverImage: "/books/sweetheart-cafe-valentine-coloring-book/cover.jpg",
     backCoverImage: "/books/sweetheart-cafe-valentine-coloring-book/back-cover.jpg",
-    previewPages: ["/books/sweetheart-cafe-valentine-coloring-book/page-1.jpg","/books/sweetheart-cafe-valentine-coloring-book/page-2.jpg","/books/sweetheart-cafe-valentine-coloring-book/page-3.jpg"],
+    previewPages: ["/books/sweetheart-cafe-valentine-coloring-book/page-1.jpg","/books/sweetheart-cafe-valentine-coloring-book/page-2.jpg","/books/sweetheart-cafe-valentine-coloring-book/page-3.jpg","/books/sweetheart-cafe-valentine-coloring-book/page-4.jpg"],
     description: "Sweetheart Cafe is a bold and easy Valentine coloring book with 50 cute, cozy cafe designs to colour and relax. Enjoy sweet treats, warm drinks, hearts and charming cafe scenes with thick, easy lines for adults, teens and beginners. Instant download with printable US Letter and A4 PDF files — print at home or colour on a tablet.",
     highlights: ["50 bold and easy Valentine cafe designs","Cute cozy scenes with thick, easy lines","Printable US Letter and A4 PDF files included","Print at home or colour on a tablet"],
     keywords: ["valentine coloring book","cozy coloring book","bold and easy coloring pages","cute cafe coloring","valentine coloring pages printable","cozy cafe coloring book","letter tracing printable pdf","coloring printable pdf 8.5 x 11","printable coloring book pdf"],
