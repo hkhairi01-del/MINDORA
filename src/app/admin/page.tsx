@@ -1,4 +1,5 @@
 "use client";
+import OrderNotifications from "@/components/OrderNotifications";
 import { useEffect, useMemo, useState } from "react";
 import { BOOKS, type Book } from "@/data/books";
 import LiveMap, { type LiveVisitor } from "@/components/LiveMap";
@@ -1274,6 +1275,8 @@ export default function AdminPage() {
           </div>
         </section>
       )}
+
+      {activeTab === "orders" && <OrderNotifications password={password} />}
 
       {activeTab === "books" && (
         <section className="mt-4 space-y-5">

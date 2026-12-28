@@ -5,6 +5,7 @@ import { sendDownloadEmail } from "@/server/email";
 import { BOOK_DOWNLOADS } from "@/server/book-downloads";
 import { casablancaDay } from "@/lib/analytics-periods";
 import { isCrochetCategory } from "@/lib/categories";
+import { sendAdminPush, claimOnce } from "@/server/push";
 
 export const runtime = "nodejs";
 
@@ -90,10 +91,10 @@ async function sendEtsyStyleOwnerAlert(params: {
     body: JSON.stringify({
       from: EMAIL_FROM,
       to: [ALERT_EMAIL_TO],
-      subject: `New Sale on MINDORA BOOKS — $${params.amountDollars.toFixed(2)}`,
+      subject: `💰 New Sale on MINDORA — $${params.amountDollars.toFixed(2)}`,
       html: `
         <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #111;">
-          <h2>New Confirmed Sale — MINDORA BOOKS</h2>
+          <img src="https://mindora.premium-product.com/api/icon?size=512" alt="MINDORA" width="120" height="120" style="border:2px solid #B08A4F;border-radius:16px" /><h2>New Confirmed Sale — MINDORA</h2>
           <p><strong>Items:</strong> ${params.bookSummary || "Digital Book Order"}</p>
           <p><strong>Amount:</strong> $${params.amountDollars.toFixed(2)} USD</p>
           <p><strong>Country:</strong> ${params.country}</p>
@@ -201,12 +202,16 @@ export async function POST(req: Request) {
           ? booksForEmail.map((b) => `${b.title} (x${b.qty})`).join(", ")
           : parsedItems.map((i) => `${i.id} (x${i.qty})`).join(", ");
 
-      await sendEtsyStyleOwnerAlert({
-        bookSummary,
-        amountDollars,
-        country,
-        customerEmail: email ? String(email) : undefined,
-      });
+      const firstTime = await claimOnce(String(pi.id || event.id || Date.now()));
+      if (firstTime) {
+        await sendEtsyStyleOwnerAlert({ bookSummary, amountDollars, country, customerEmail: email ? String(email) : undefined });
+        await sendAdminPush({
+          title: `💰 New order — $${amountDollars.toFixed(2)}`,
+          body: bookSummary || "New paid order on MINDORA",
+          url: "/admin?section=orders",
+          tag: `order-${pi.id || Date.now()}`,
+        });
+      }
 
       let downloadSent = false;
       if (email && booksForEmail.length > 0) {

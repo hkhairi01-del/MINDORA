@@ -46,6 +46,9 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   keywords: ALL_KEYWORDS,
   alternates: { canonical: SITE_URL },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "MINDORA", statusBarStyle: "default" },
+  icons: { apple: [{ url: "/api/icon?size=180", sizes: "180x180", type: "image/png" }] },
   robots: {
     index: true,
     follow: true,
