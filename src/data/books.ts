@@ -1023,7 +1023,7 @@ export const BOOKS: Book[] = [
     accent: "#C2410C",
     coverImage: "/books/large-print-calm-garden-coloring-book/cover.jpg",
     backCoverImage: "/books/large-print-calm-garden-coloring-book/back-cover.jpg",
-    previewPages: ["/books/large-print-calm-garden-coloring-book/page-1.jpg","/books/large-print-calm-garden-coloring-book/page-2.jpg","/books/large-print-calm-garden-coloring-book/page-3.jpg"],
+    previewPages: ["/books/large-print-calm-garden-coloring-book/page-1.jpg","/books/large-print-calm-garden-coloring-book/page-2.jpg","/books/large-print-calm-garden-coloring-book/page-3.jpg","/books/large-print-calm-garden-coloring-book/page-4.jpg"],
     description: "Large Print Calm Garden is a relaxing coloring book for seniors and beginners with 50 easy garden designs and clear, large print lines. Enjoy flowers, leaves and peaceful garden scenes at a gentle pace. Instant download with printable US Letter and A4 PDF files — print at home or colour on a tablet.",
     highlights: ["50 easy garden designs for seniors and beginners","Large print, clear lines that are easy to see","Printable US Letter and A4 PDF files included","Print at home or colour on a tablet"],
     keywords: ["large print coloring book","coloring book for seniors","easy garden coloring pages","relaxing coloring book","large print coloring pages printable","garden coloring book for adults","large print printable pdf","letter tracing printable pdf","coloring printable pdf 8.5 x 11"],
