@@ -989,7 +989,7 @@ export const BOOKS: Book[] = [
     accent: "#C2410C",
     coverImage: "/books/the-giggle-lab/cover.jpg",
     backCoverImage: "/books/the-giggle-lab/back-cover.jpg",
-    previewPages: ["/books/the-giggle-lab/page-1.jpg","/books/the-giggle-lab/page-2.jpg"],
+    previewPages: ["/books/the-giggle-lab/page-1.jpg","/books/the-giggle-lab/page-2.jpg","/books/the-giggle-lab/page-3.jpg","/books/the-giggle-lab/page-4.jpg"],
     description: "The Giggle Lab is a 50-page printable joke book for kids ages 7-12 with 300 clean jokes, knock-knock jokes, animal jokes, school jokes, riddles, would-you-rather questions and tongue twisters. Join Professor Hoot for screen-free family fun, classroom laughs and road-trip giggles, and finish with a certificate page. Instant download in PDF and EPUB.",
     highlights: ["300 clean jokes and riddles for kids ages 7-12","Knock-knock, animal and school jokes","Would-you-rather questions and tongue twisters","50 pages — PDF and EPUB included","Certificate page with Professor Hoot"],
     keywords: ["jokes for kids","riddle book for kids","would you rather kids","funny kids book ages 7-12","knock knock jokes for kids","clean jokes for kids","kids joke book printable"],
