@@ -1075,6 +1075,14 @@ export default function AdminPage() {
   const filterNamed = (list: NamedCount[]) =>
     kindFilter === "all" ? list : list.filter((x) => kindOf(x.name) === kindFilter);
   const sumNamed = (list: NamedCount[]) => filterNamed(list).reduce((a, x) => a + x.count, 0);
+  // Views reconciliation: "views" counts every pageview (home, category,
+  // product, bots included). Product views are the subset with a bookId.
+  // Books + Crochet + other pages must equal page views.
+  const sumKind = (list: NamedCount[], kind: "books" | "crochet") =>
+    list.filter((x) => kindOf(x.name) === kind).reduce((a, x) => a + x.count, 0);
+  const bookProductViews = sumKind(activePeriodStats.books, "books");
+  const crochetProductViews = sumKind(activePeriodStats.books, "crochet");
+  const otherPageViews = Math.max(0, activePeriodStats.views - bookProductViews - crochetProductViews);
   const liveFiltered = (analytics?.liveVisitors ?? []).filter(
     (v) => kindFilter === "all" || v.kind === kindFilter || v.kind === "site"
   );
@@ -1215,10 +1223,10 @@ export default function AdminPage() {
           <LiveMap visitors={liveFiltered} />
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {[
-              { label: "Revenue", value: `$${activePeriodStats.revenue.toFixed(2)}` },
+              { label: kindFilter === "all" ? "Revenue" : "Revenue (all)", value: `$${activePeriodStats.revenue.toFixed(2)}` },
               { label: "Sales", value: String(kindFilter === "all" ? activePeriodStats.sales : sumNamed(activePeriodStats.saleBooks)) },
               { label: "Buy clicks", value: String(kindFilter === "all" ? activePeriodStats.checkouts : sumNamed(activePeriodStats.checkoutBooks)) },
-              { label: "Views", value: String(kindFilter === "all" ? activePeriodStats.views : sumNamed(activePeriodStats.humanBooks)) },
+              { label: kindFilter === "all" ? "Page views" : kindFilter === "books" ? "Book views" : "Crochet views", value: String(kindFilter === "all" ? activePeriodStats.views : sumNamed(activePeriodStats.books)) },
             ].map((c) => (
               <div key={c.label} className="glass rounded-3xl p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-widest text-gold">{c.label} · {periodLabel}</p>
@@ -1226,6 +1234,12 @@ export default function AdminPage() {
               </div>
             ))}
           </div>
+          {analytics && (
+            <p className="px-1 text-xs leading-relaxed text-ink/60">
+              Page views {activePeriodStats.views} = Books {bookProductViews} + Crochet {crochetProductViews} + other pages {otherPageViews} (home/category).
+              Book/Crochet views count product pages only.
+            </p>
+          )}
           <div className="glass rounded-3xl p-5">
             <h2 className="font-display text-xl text-burgundy">Top products · {periodLabel}</h2>
             {filterNamed(activePeriodStats.humanBooks).length === 0 ? (
@@ -1235,7 +1249,7 @@ export default function AdminPage() {
                 {filterNamed(activePeriodStats.humanBooks).slice(0, 8).map((x) => (
                   <li key={x.name} className="flex justify-between gap-2">
                     <span className="truncate">{booksList.find((b) => b.id === x.name)?.title ?? x.name}</span>
-                    <strong>{x.count}</strong>
+                    <strong>{x.count} engaged</strong>
                   </li>
                 ))}
               </ul>
@@ -1774,7 +1788,7 @@ export default function AdminPage() {
 
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                 {[
-                  { label: `${periodLabel} views`, value: String(activePeriodStats.views), cls: "text-ink" },
+                  { label: `${periodLabel} page views`, value: String(activePeriodStats.views), cls: "text-ink" },
                   { label: `${periodLabel} human engaged`, value: String(activePeriodStats.humans), cls: "text-emerald-700" },
                   { label: `${periodLabel} suspected bots`, value: String(activePeriodStats.bots), cls: "text-red-700" },
                   { label: `${periodLabel} buy-button clicks`, value: String(activePeriodStats.checkouts), cls: "text-amber-700" },
@@ -1842,7 +1856,7 @@ export default function AdminPage() {
                   <p className="text-ink/50">No engaged product views in this period yet.</p>
                 ) : (
                   <div className="space-y-1.5">
-                    {activePeriodStats.humanBooks.map((b) => {
+                    {activePeriodStats.humanBooks.slice(0, 10).map((b) => {
                       const found = booksList.find((item) => item.id === b.name);
                       return (
                         <div
@@ -1866,7 +1880,7 @@ export default function AdminPage() {
                   <p className="text-ink/50">No product views in this period yet.</p>
                 ) : (
                   <div className="space-y-1.5">
-                    {activePeriodStats.books.map((b) => {
+                    {activePeriodStats.books.slice(0, 10).map((b) => {
                       const found = booksList.find((item) => item.id === b.name);
                       return (
                         <div
@@ -1888,7 +1902,7 @@ export default function AdminPage() {
                   <p className="text-ink/50">No buy-button clicks in this period yet.</p>
                 ) : (
                   <div className="space-y-1.5">
-                    {activePeriodStats.checkoutBooks.map((b) => {
+                    {activePeriodStats.checkoutBooks.slice(0, 10).map((b) => {
                       const found = booksList.find((item) => item.id === b.name);
                       return (
                         <div
@@ -1908,7 +1922,7 @@ export default function AdminPage() {
                 <div className="rounded-2xl bg-white/90 p-4 text-xs">
                   <p className="mb-2 font-semibold">Top Sold Products — {periodLabel}</p>
                   <div className="space-y-1.5">
-                    {activePeriodStats.saleBooks.map((b) => {
+                    {activePeriodStats.saleBooks.slice(0, 10).map((b) => {
                       const found = booksList.find((item) => item.id === b.name);
                       return (
                         <div
