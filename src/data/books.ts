@@ -974,8 +974,8 @@ export const BOOKS: Book[] = [
     backCoverImage: "/books/cozy-craft-room-bold-easy-coloring-book/back-cover.jpg",
     previewPages: ["/books/cozy-craft-room-bold-easy-coloring-book/page-1.jpg","/books/cozy-craft-room-bold-easy-coloring-book/page-2.jpg","/books/cozy-craft-room-bold-easy-coloring-book/page-3.jpg","/books/cozy-craft-room-bold-easy-coloring-book/page-4.jpg","/books/cozy-craft-room-bold-easy-coloring-book/page-5.jpg"],
     description: "Settle into a cozy craft room with 50 cute, bold and easy coloring pages for adults and teens. Enjoy relaxing scenes filled with yarn, crochet, sewing, fabric, craft supplies and charming creative corners. The thick, simple outlines make each page approachable and enjoyable to colour with markers, coloured pencils or gel pens.\n\nThis is a digital product. You will receive instant PDF files in both US Letter and A4 sizes, ready to print at home or use with a compatible digital coloring app.\n\nOriginal artwork created for Mindora Books.",
-    highlights: ["50 cute cozy crafting scenes","Bold and easy designs for adults and teens","Instant PDF download in US Letter and A4","Yarn, crochet, sewing and craft room themes","Relaxing printable coloring pages"],
-    keywords: ["cozy coloring book","bold and easy coloring book","craft room coloring pages","printable coloring book adults teens","relaxing coloring pages","yarn crochet sewing coloring"],
+    highlights: ["50 cute cozy crafting scenes","Bold and easy designs for adults and teens","Instant PDF download in US Letter and A4","Yarn, crochet, sewing and craft room themes"],
+    keywords: ["cozy coloring book","bold and easy coloring book","craft room coloring pages","printable coloring book adults teens","relaxing coloring pages","yarn crochet sewing coloring","letter tracing printable pdf","coloring printable pdf 8.5 x 11","printable coloring book pdf"],
   },
   {
     id: "the-giggle-lab",
