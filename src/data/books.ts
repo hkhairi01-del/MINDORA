@@ -1371,4 +1371,35 @@ export const BOOKS: Book[] = [
       "intermediate bag pattern",
     ],
   },
+  {
+    id: "dragonfly-curtain-tieback-crochet-pattern",
+    title: "Dragonfly Curtain Tieback Crochet Pattern PDF — Matched Pair with Layered Openwork Wings, 2 Curtain Sizes + Mini Garland Option",
+    subtitle: "Matched pair with layered openwork wings — 2 curtain sizes plus mini garland option, instant PDF download",
+    category: "Crochet",
+    price: 5.99,
+    originalPrice: 5.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/dragonfly-curtain-tieback-crochet-pattern/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD — PDF CROCHET PATTERN — NOT A FINISHED ITEM. Matched pair burgundy dragonfly tiebacks approx 14.5cm, 20cm wingspan, layered cream/gold openwork wings, flat band one button. Light loop approx 45cm, Heavy approx 60cm, 3 buttonholes, optional 5 mini dragonfly garland approx 120cm. Intermediate US terms DK cotton 3.5mm 8pp A4 counts checked. NOT physically test-crocheted; cover concept artwork. Decor only not toy, buttons/cords away from young children. Contact mindoracraft@premium-product.com.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "dragonfly crochet pattern",
+      "curtain tieback pattern",
+      "crochet dragonfly decor",
+      "curtain holder crochet",
+      "dragonfly garland",
+      "lace wing dragonfly",
+      "spring home decor crochet",
+      "cottagecore curtain tiebacks",
+    ],
+  },
 ];
