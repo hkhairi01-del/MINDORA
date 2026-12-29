@@ -49,4 +49,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "ramadan-lantern-eid-eidi-pouch-duo-crochet-pattern": "https://drive.google.com/uc?export=download&id=1FK7stOJTW6p8o0lbAubxZj7zMnCPEqMx",
   "cozy-ocean-sea-life-coloring-book": "https://drive.google.com/uc?export=download&id=1W2zI3aZ8kNqSwcOCwIBExxe6QC4dfd7t",
   "cute-animals-kids-coloring-book": "https://drive.google.com/uc?export=download&id=1O0vRZfoCoweCubKJScotSNLs_noGawPX",
+  "retro-sunburst-baby-play-mat-crochet-pattern": "https://drive.google.com/uc?export=download&id=1a2IBvmW2Q-8M20STkidZaEenM7bPvTeP",
 };

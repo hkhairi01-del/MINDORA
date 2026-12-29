@@ -1310,4 +1310,35 @@ export const BOOKS: Book[] = [
       "preschool coloring",
     ],
   },
+  {
+    id: "retro-sunburst-baby-play-mat-crochet-pattern",
+    title: "Retro Sunburst Baby Play Mat Crochet Pattern PDF — Round Tummy Time Mat, Texture Rings & Scalloped Edge, 2 Sizes 80 + 100 cm",
+    subtitle: "Round tummy time mat with texture rings and scalloped edge — 2 sizes 80 and 100 cm, instant PDF download",
+    category: "Crochet",
+    price: 7.99,
+    originalPrice: 7.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/retro-sunburst-baby-play-mat-crochet-pattern/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD — PDF CROCHET PATTERN — NOT A FINISHED ITEM. Round 1970s sunburst baby play mat, gold sun centre, flat embroidered rays, texture rings cream/blush/sage/burgundy, gold scalloped edge. 2 sizes approx 80cm (216 sts) and 100cm (272 sts), +8 sts every round counts checked. Easy-intermediate US terms chunky yarn 8mm hook 8pp A4. No detachable parts. Safety: supervised floor play/tummy time only, never sleep/crib/pram/bedding. NOT physically test-crocheted yet; cover concept artwork (fewer wider rings than pattern). Contact mindoracraft@premium-product.com for corrections.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "crochet baby play mat pattern",
+      "sunburst play mat pdf",
+      "tummy time mat crochet",
+      "round nursery rug pattern",
+      "retro baby crochet",
+      "chunky crochet mat",
+      "scalloped edge baby mat",
+      "baby shower crochet gift",
+    ],
+  },
 ];
