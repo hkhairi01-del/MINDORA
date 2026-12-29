@@ -1028,4 +1028,32 @@ export const BOOKS: Book[] = [
     highlights: ["50 easy garden designs for seniors and beginners","Large print, clear lines that are easy to see","Printable US Letter and A4 PDF files included","Print at home or colour on a tablet"],
     keywords: ["large print coloring book","coloring book for seniors","easy garden coloring pages","relaxing coloring book","large print coloring pages printable","garden coloring book for adults","large print printable pdf","letter tracing printable pdf","coloring printable pdf 8.5 x 11"],
   },
+  {
+    id: "spa-day-capybara-crochet-pattern",
+    title: "Spa Day Capybara Crochet Pattern PDF, Low-Sew Amigurumi with Towel Turban, Orange Slice Cushion and Cucumber Slices, DK and Chunky",
+    subtitle: "Low-sew amigurumi pattern with towel turban, orange-slice cushion and cucumber slices — DK and chunky options, instant PDF download",
+    category: "Crochet",
+    price: 5.99,
+    originalPrice: 5.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/spa-day-capybara-crochet-pattern/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD – PDF CROCHET PATTERN – NOT A FINISHED ITEM. Cover is concept artwork; pattern count-checked but not yet physically test-crocheted. Caramel capybara with cream towel turban, orange-slice cushion and cucumber slices. Two yarn weights same counts: DK approx. 15 cm, chunky chenille approx. 21 cm. Easy-intermediate, embroidered eyes recommended (safety eyes not for under 3). You may sell finished items you make in small quantities with credit; do not copy/share/resell pattern.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "capybara crochet pattern",
+      "low sew amigurumi",
+      "spa capybara plush",
+      "crochet animal pattern pdf",
+      "chunky chenille pattern",
+    ],
+  },
 ];
