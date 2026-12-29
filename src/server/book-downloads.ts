@@ -42,4 +42,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "large-print-calm-garden-coloring-book": "https://drive.google.com/uc?export=download&id=1e--efnLmR3JOl8f9n5s2C5W_Y-9nLwsO",
   "spa-day-capybara-crochet-pattern": "https://drive.google.com/uc?export=download&id=1VkxTxExVng0hC6mXyu2fHx1x2RWp5kdn",
   "hooded-cowl-crochet-pattern": "https://drive.google.com/uc?export=download&id=10GiSiNH_SIJzYx6wDSEI-wzymxHRbABL",
+  "crochet-kitchen-set-pattern": "https://drive.google.com/uc?export=download&id=1zi_x4_IddhcL4l0k4dlqatZYOwPkvSes",
 };

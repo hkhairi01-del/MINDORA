@@ -1084,4 +1084,32 @@ export const BOOKS: Book[] = [
       "crochet cowl pdf",
     ],
   },
+  {
+    id: "crochet-kitchen-set-pattern",
+    title: "Crochet Kitchen Set Pattern PDF, Double Thick Potholder 2 Sizes, Hot Pad Trivet, Dishcloth and Towel Holder, Cotton",
+    subtitle: "Double-thick potholder in 2 sizes, hot pad trivet, dishcloth and towel holder in cotton — instant PDF download",
+    category: "Crochet",
+    price: 6.99,
+    originalPrice: 6.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/crochet-kitchen-set-pattern/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD – PDF CROCHET PATTERN – NOT A FINISHED ITEM. Concept artwork; not yet physically test-crocheted. Double-thick striped potholder 2 sizes with daisy motif, round hot pad, moss-stitch dishcloth, buttoned towel holder. 100% COTTON ONLY — never acrylic/synthetics (melt risk); use potholder dry, away from flame, not a substitute for oven gloves with heavy pans. Easy-intermediate, worsted cotton, 4.5 mm. Sell finished items you make with credit; do not copy/share/resell pattern.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "crochet potholder pattern",
+      "kitchen set crochet",
+      "hot pad trivet pattern",
+      "crochet dishcloth pattern",
+      "towel holder crochet",
+    ],
+  },
 ];
