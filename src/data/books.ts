@@ -1112,4 +1112,35 @@ export const BOOKS: Book[] = [
       "towel holder crochet",
     ],
   },
+  {
+    id: "cherry-bow-mini-shoulder-bag-crochet-pattern",
+    title: "Cherry Bow Mini Shoulder Bag Crochet Pattern PDF — Structured Bag, Cherry Appliqué, Bow & Removable Cherry Charm, 2 Strap Options",
+    subtitle: "Structured mini shoulder bag with cherry appliqué, bow and removable cherry charm — 2 strap options, instant PDF download",
+    category: "Crochet",
+    price: 6.99,
+    originalPrice: 6.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/cherry-bow-mini-shoulder-bag-crochet-pattern/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD — PDF CROCHET PATTERN — NOT A FINISHED ITEM. A structured cream mini shoulder bag (approx. 24 x 18 x 7 cm) with flat reinforced oval base, straight walls, burgundy top band, interior card slip pocket with two slots, burgundy cherry appliqué with stems and leaves, a small bow, and a removable stuffed cherry-pair charm on a lobster clasp. Two strap options: short shoulder (approx. 56 cm) or long crossbody (approx. 110 cm), optional D-rings. Easy-intermediate, US terms, worsted cotton, 4.5 mm hook, 8-page A4 PDF with exact stitch counts, optional lining, assembly order, safety and care notes. Honest disclosure: NOT physically test-crocheted yet, cover is concept artwork not a finished sample. Counts calculated and cross-checked from stated gauge. Contact mindoracraft@premium-product.com for corrections. Light everyday items only.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "cherry crochet bag pattern",
+      "mini shoulder bag pdf",
+      "bow bag crochet",
+      "cherry bag charm",
+      "crossbody bag pattern",
+      "coquette crochet bag",
+      "cotton mini bag",
+      "cherry applique pattern",
+    ],
+  },
 ];

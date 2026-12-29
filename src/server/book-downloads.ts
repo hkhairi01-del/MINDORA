@@ -43,4 +43,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "spa-day-capybara-crochet-pattern": "https://drive.google.com/uc?export=download&id=1VkxTxExVng0hC6mXyu2fHx1x2RWp5kdn",
   "hooded-cowl-crochet-pattern": "https://drive.google.com/uc?export=download&id=10GiSiNH_SIJzYx6wDSEI-wzymxHRbABL",
   "crochet-kitchen-set-pattern": "https://drive.google.com/uc?export=download&id=1zi_x4_IddhcL4l0k4dlqatZYOwPkvSes",
+  "cherry-bow-mini-shoulder-bag-crochet-pattern": "https://drive.google.com/uc?export=download&id=1q3zY0d1jFjGJcA-ciJJE6SNB7Yk15b4j",
 };
