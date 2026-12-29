@@ -1056,4 +1056,32 @@ export const BOOKS: Book[] = [
       "chunky chenille pattern",
     ],
   },
+  {
+    id: "hooded-cowl-crochet-pattern",
+    title: "Hooded Cowl Crochet Pattern PDF, Split Bib Hood Scarf, 3 Sizes S M L, Winter Hood Pattern",
+    subtitle: "Split bib hood scarf in 3 sizes S/M/L — winter hooded cowl, instant PDF download",
+    category: "Crochet",
+    price: 6.99,
+    originalPrice: 6.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/hooded-cowl-crochet-pattern/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD – PDF CROCHET PATTERN – NOT A FINISHED ITEM. Concept artwork; not yet physically test-crocheted. Burgundy hooded cowl, cream ribbed face frame, split front bib flat under coat, back panel, gold stripe; hood up or resting down. 3 sizes S/M/L, worsted yarn, 5 mm hook, easy-intermediate. Sell finished items you make with credit; do not copy/share/resell pattern.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "hooded cowl crochet pattern",
+      "hood scarf pattern",
+      "split bib cowl",
+      "winter crochet hood",
+      "crochet cowl pdf",
+    ],
+  },
 ];

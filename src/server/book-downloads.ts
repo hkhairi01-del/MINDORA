@@ -41,4 +41,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "sweetheart-cafe-valentine-coloring-book": "https://drive.google.com/uc?export=download&id=1iW1gMhj1zrUTXHjj7_bYXpFlHQutf3h2",
   "large-print-calm-garden-coloring-book": "https://drive.google.com/uc?export=download&id=1e--efnLmR3JOl8f9n5s2C5W_Y-9nLwsO",
   "spa-day-capybara-crochet-pattern": "https://drive.google.com/uc?export=download&id=1VkxTxExVng0hC6mXyu2fHx1x2RWp5kdn",
+  "hooded-cowl-crochet-pattern": "https://drive.google.com/uc?export=download&id=10GiSiNH_SIJzYx6wDSEI-wzymxHRbABL",
 };
