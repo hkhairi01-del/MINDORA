@@ -47,4 +47,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "laced-up-doily-phone-crossbody-crochet-pattern": "https://drive.google.com/uc?export=download&id=1YIIW5K5CtjghFLTjzKuTANWcts_noP41",
   "cozy-winter-cabin-coloring-book": "https://drive.google.com/uc?export=download&id=1Dj1l1Py5DsYqICRdzAFPsip1K_jsydNI",
   "ramadan-lantern-eid-eidi-pouch-duo-crochet-pattern": "https://drive.google.com/uc?export=download&id=1FK7stOJTW6p8o0lbAubxZj7zMnCPEqMx",
+  "cozy-ocean-sea-life-coloring-book": "https://drive.google.com/uc?export=download&id=1W2zI3aZ8kNqSwcOCwIBExxe6QC4dfd7t",
 };
