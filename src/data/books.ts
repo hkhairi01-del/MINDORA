@@ -1143,4 +1143,34 @@ export const BOOKS: Book[] = [
       "cherry applique pattern",
     ],
   },
+  {
+    id: "laced-up-doily-phone-crossbody-crochet-pattern",
+    title: "Laced-Up Doily Phone Crossbody Crochet Pattern PDF — 2 Sizes, Card Pocket, Adjustable Strap",
+    subtitle: "Phone crossbody with lace doily flap, card pocket and adjustable strap — 2 sizes, instant PDF download",
+    category: "Crochet",
+    price: 5.99,
+    originalPrice: 5.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/laced-up-doily-phone-crossbody-crochet-pattern/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD — PDF CROCHET PATTERN — NOT A FINISHED ITEM. Cream solid-stitch phone crossbody with burgundy lace doily flap, flat front card pocket and adjustable strap. Two sizes: Standard approx. 10.5 x 17 cm internal, Large approx. 11.5 x 19 cm internal. 8-page A4 PDF, intermediate, US terms, DK cotton 4 mm hook, exact counts both sizes, button-loop or magnetic-snap closure, optional bow and lining. Disclosure: not yet physically test-crocheted; counts calculated/cross-checked; images concept artwork. Phone/cards not included. Small parts keep away from under 3s.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "crochet phone bag pattern",
+      "phone crossbody pdf",
+      "doily flap bag",
+      "card pocket phone bag",
+      "large phone crochet bag",
+      "adjustable strap crochet bag",
+      "lace phone purse pattern",
+    ],
+  },
 ];
