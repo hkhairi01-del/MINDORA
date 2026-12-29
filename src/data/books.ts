@@ -1209,4 +1209,34 @@ export const BOOKS: Book[] = [
       "teen coloring",
     ],
   },
+  {
+    id: "ramadan-lantern-eid-eidi-pouch-duo-crochet-pattern",
+    title: "Ramadan Lantern & Eid Eidi Pouch Duo — Crochet Pattern PDF",
+    subtitle: "Diamond-window lantern in 2 heights plus crescent-and-star Eidi pouch — instant PDF download",
+    category: "Crochet",
+    price: 6.99,
+    originalPrice: 6.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/ramadan-lantern-eid-eidi-pouch-duo-crochet-pattern/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD — PDF CROCHET PATTERN — NOT A FINISHED ITEM. Diamond-window Ramadan lantern in two heights (approx. 18 cm and 24 cm) for a battery LED tea light, plus crescent-and-star drawstring Eidi pouch (approx. 12 x 14 cm). Worsted cotton, 4 mm hook, confident beginner-intermediate, US terms, 8-page PDF exact counts. HONEST DISCLOSURE: NOT physically test-crocheted yet; images concept artwork, concept lantern more ornate than written simpler geometric design. SAFETY BATTERY LED ONLY never real candle/flame. Pouch cord strangulation hazard, not for under 3. Ramadan expected around 8 February 2027, Eid al-Fitr around 9-10 March 2027 subject to moon sighting.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "ramadan lantern crochet pattern",
+      "eid eidi pouch pattern",
+      "crochet lantern pdf",
+      "crescent star pouch",
+      "led lantern pattern",
+      "ramadan decor diy",
+      "drawstring pouch crochet",
+    ],
+  },
 ];
