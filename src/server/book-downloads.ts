@@ -45,4 +45,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "crochet-kitchen-set-pattern": "https://drive.google.com/uc?export=download&id=1zi_x4_IddhcL4l0k4dlqatZYOwPkvSes",
   "cherry-bow-mini-shoulder-bag-crochet-pattern": "https://drive.google.com/uc?export=download&id=1q3zY0d1jFjGJcA-ciJJE6SNB7Yk15b4j",
   "laced-up-doily-phone-crossbody-crochet-pattern": "https://drive.google.com/uc?export=download&id=1YIIW5K5CtjghFLTjzKuTANWcts_noP41",
+  "cozy-winter-cabin-coloring-book": "https://drive.google.com/uc?export=download&id=1Dj1l1Py5DsYqICRdzAFPsip1K_jsydNI",
 };
