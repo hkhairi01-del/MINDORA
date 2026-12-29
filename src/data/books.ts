@@ -1341,4 +1341,34 @@ export const BOOKS: Book[] = [
       "baby shower crochet gift",
     ],
   },
+  {
+    id: "filet-diamond-japanese-knot-bag-crochet-pattern",
+    title: "Filet Diamond Japanese Knot Bag Crochet Pattern PDF — 2 Sizes, Burgundy Filet Diamond Panel, Flat Base & Interior Pocket",
+    subtitle: "Japanese knot bag with filet diamond panel, flat base and interior pocket — 2 sizes, instant PDF download",
+    category: "Crochet",
+    price: 6.99,
+    originalPrice: 6.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/filet-diamond-japanese-knot-bag-crochet-pattern/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD — PDF CROCHET PATTERN — NOT A FINISHED ITEM. Cream Japanese knot bag, burgundy filet diamond panel, flat reinforced base, interior pocket, asymmetric knot closure. Small approx 28x24cm, Large 34x30cm, exact handle maths, optional lining. Intermediate US terms worsted cotton 4.5mm 8pp A4 filet row by row both sizes counts checked. NOT physically test-crocheted; cover concept artwork. Light items only. Contact mindoracraft@premium-product.com.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "japanese knot bag crochet pattern",
+      "filet crochet bag pdf",
+      "diamond filet pattern",
+      "knot bag pdf",
+      "cotton tote bag crochet",
+      "lined crochet bag",
+      "intermediate bag pattern",
+    ],
+  },
 ];
