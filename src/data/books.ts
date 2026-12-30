@@ -1435,4 +1435,37 @@ export const BOOKS: Book[] = [
       "MindoraCraft",
     ],
   },
+  {
+    id: "burgundy-patchwork-granny-vest",
+    title: "Burgundy Patchwork Granny Vest Crochet Pattern PDF - Tie Front XS to 3XL",
+    subtitle: "",
+    category: "Crochet",
+    price: 8.99,
+    originalPrice: 8.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/burgundy-patchwork-granny-vest/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD / PDF CROCHET PATTERN / NOT A FINISHED ITEM. Crochet a burgundy, cream and matte-gold patchwork granny-square vest with tie front and optional raised flowers, sizes XS to 3XL. Confident beginner, US terms, 8-page PDF with square pattern and counts, size/layout table, joining, edging and ties. Cover image is concept artwork, not a real sample. This pattern has not yet been physically test-crocheted; a real sample and real photos are required before commercial release claims.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "granny square vest pattern",
+      "patchwork vest crochet",
+      "crochet waistcoat pdf",
+      "tie front vest",
+      "boho crochet vest",
+      "xs to 3xl crochet",
+      "raised flower square",
+      "burgundy vest pattern",
+      "beginner crochet garment",
+      "MindoraCraft",
+    ],
+  },
 ];
