@@ -1402,4 +1402,37 @@ export const BOOKS: Book[] = [
       "cottagecore curtain tiebacks",
     ],
   },
+  {
+    id: "rosewood-lace-table-runner",
+    title: "Rosewood Lace Table Runner Crochet Pattern PDF - Filet Diamond Runner 2 Lengths",
+    subtitle: "",
+    category: "Crochet",
+    price: 7.99,
+    originalPrice: 7.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/rosewood-lace-table-runner/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD / PDF CROCHET PATTERN / NOT A FINISHED ITEM. Crochet an elegant cream filet-diamond lace table runner with a burgundy picot border in two lengths (Short approx 34 x 88 cm, Long approx 34 x 124 cm after blocking). Intermediate, US terms, 8-page PDF with materials, gauge, row-by-row diamond repeat with stitch counts, border and blocking guide. Cover image is concept artwork, not a real sample. This pattern has not yet been physically test-crocheted; a real sample and real photos are required before commercial release claims.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "crochet table runner pattern",
+      "lace runner pdf",
+      "filet crochet pattern",
+      "dining table decor crochet",
+      "picot border runner",
+      "vintage lace crochet",
+      "home decor pattern",
+      "burgundy cream runner",
+      "intermediate crochet pdf",
+      "MindoraCraft",
+    ],
+  },
 ];

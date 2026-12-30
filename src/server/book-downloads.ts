@@ -52,4 +52,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "retro-sunburst-baby-play-mat-crochet-pattern": "https://drive.google.com/uc?export=download&id=1a2IBvmW2Q-8M20STkidZaEenM7bPvTeP",
   "filet-diamond-japanese-knot-bag-crochet-pattern": "https://drive.google.com/uc?export=download&id=1sVeC1YMb8Ou2Sk_V9eOK0RqbSrn8Tl00",
   "dragonfly-curtain-tieback-crochet-pattern": "https://drive.google.com/uc?export=download&id=1HwOywFJl_my5Gnecb4606osTpBSjpc7q",
+  "rosewood-lace-table-runner": "https://drive.google.com/uc?export=download&id=1E-RP2-KIYEjGoGOtxGeTrQxZzh7vjH7D",
 };
