@@ -1468,4 +1468,37 @@ export const BOOKS: Book[] = [
       "MindoraCraft",
     ],
   },
+  {
+    id: "sunny-pocket-pals-trio",
+    title: "Sunny Pocket Pals Trio Crochet Pattern PDF - Lemon Daisy Teacup Bag Charms",
+    subtitle: "",
+    category: "Crochet",
+    price: 5.99,
+    originalPrice: 5.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/sunny-pocket-pals-trio/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD / PDF CROCHET PATTERN / NOT A FINISHED ITEM. Crochet three low-sew pocket pal bag charms: lemon slice, daisy and teacup, each approx 6-7 cm with embroidered faces and hanging loop for a keyring clasp. Beginner, US terms, 8-page PDF with round-by-round counts for all three charms. Cover image is concept artwork, not a real sample. This pattern has not yet been physically test-crocheted; a real sample and real photos are required before commercial release claims.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "crochet bag charm pattern",
+      "pocket pal crochet",
+      "lemon slice amigurumi",
+      "daisy keychain crochet",
+      "teacup crochet pattern",
+      "low sew amigurumi pdf",
+      "beginner crochet charm",
+      "emotional support crochet",
+      "keyring pattern",
+      "MindoraCraft",
+    ],
+  },
 ];

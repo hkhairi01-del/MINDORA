@@ -54,4 +54,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "dragonfly-curtain-tieback-crochet-pattern": "https://drive.google.com/uc?export=download&id=1HwOywFJl_my5Gnecb4606osTpBSjpc7q",
   "rosewood-lace-table-runner": "https://drive.google.com/uc?export=download&id=1E-RP2-KIYEjGoGOtxGeTrQxZzh7vjH7D",
   "burgundy-patchwork-granny-vest": "https://drive.google.com/uc?export=download&id=1j4lv41O9XPwjTneHj8ms3hv9gO3P8wCg",
+  "sunny-pocket-pals-trio": "https://drive.google.com/uc?export=download&id=1q7y7xOAdYkkLNkl2dHritSW1xhlT4MbD",
 };
