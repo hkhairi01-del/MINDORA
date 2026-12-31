@@ -1616,4 +1616,32 @@ export const BOOKS: Book[] = [
       "baby dinosaur",
     ],
   },
+  {
+    id: "trailing-vine-hanging-basket-duo",
+    title: "Trailing Vine Hanging Basket Duo Crochet Pattern",
+    subtitle: "8-page PDF crochet pattern in Mini and Home sizes — instant PDF download",
+    category: "Crochet",
+    price: 5.99,
+    originalPrice: 5.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/trailing-vine-hanging-basket-duo/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD - PDF CROCHET PATTERN - NOT A FINISHED ITEM. Trailing Vine Hanging Basket Duo: burgundy crochet basket with matte gold rim and cascading green vines, in Mini (car/desk) and Home (window) sizes. 8-page PDF, US terms, confident beginner. Mini basket approx 6 x 5 cm, Home approx 8 x 7 cm, vines 18-36 cm. Cover is concept artwork, not a real sample. NOT physically test-crocheted yet; a real sample and real photos are required before commercial release claims.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "crochet hanging plant pattern",
+      "trailing vine basket",
+      "car hanging plant",
+      "desk plant crochet",
+      "home decor crochet pattern",
+    ],
+  },
 ];
