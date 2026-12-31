@@ -61,4 +61,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "trailing-vine-hanging-basket-duo": "https://drive.google.com/uc?export=download&id=1fYS0Myfy7Kih9vDPFQdl-6eVG_EWLcbo",
   "rosewood-ribbed-balaclava-hood": "https://drive.google.com/uc?export=download&id=13x9eDjCBHv-SSIcIzopFgz6A-MYTakK5",
   "moonlight-whale-family-trio": "https://drive.google.com/uc?export=download&id=1EFhUoU8TTMEoPRoEilwmimYOXYjFUVHD",
+  "cozy-dogs-coloring-book": "https://drive.google.com/uc?export=download&id=1TmN70cac4SKP_3h6BKHJftg_uhaiZSrp",
 };
