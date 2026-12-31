@@ -1706,7 +1706,7 @@ export const BOOKS: Book[] = [
     subtitle: "50 Cute and Cozy Dog Scenes to Color and Relax — Home Moments, Gardens, Walks and Sleepy Friends",
     category: "Coloring",
     price: 4.99,
-    originalPrice: 14.99,
+    originalPrice: 4.99,
     format: "Printable PDF • 8.5\" x 11\"",
     pagesCount: 50,
     accent: "#C2410C",
