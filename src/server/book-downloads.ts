@@ -60,4 +60,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "cute-dinosaurs-kids-coloring-book": "https://drive.google.com/uc?export=download&id=1PtVb92lk-iBF26fcmXYPD-QaQAwzlm2W",
   "trailing-vine-hanging-basket-duo": "https://drive.google.com/uc?export=download&id=1fYS0Myfy7Kih9vDPFQdl-6eVG_EWLcbo",
   "rosewood-ribbed-balaclava-hood": "https://drive.google.com/uc?export=download&id=13x9eDjCBHv-SSIcIzopFgz6A-MYTakK5",
+  "moonlight-whale-family-trio": "https://drive.google.com/uc?export=download&id=1EFhUoU8TTMEoPRoEilwmimYOXYjFUVHD",
 };

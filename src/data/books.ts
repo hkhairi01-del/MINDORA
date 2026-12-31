@@ -1672,4 +1672,32 @@ export const BOOKS: Book[] = [
       "hooded scarf crochet",
     ],
   },
+  {
+    id: "moonlight-whale-family-trio",
+    title: "Moonlight Whale Family Trio Crochet Pattern",
+    subtitle: "8-page PDF low-sew amigurumi pattern in 3 sizes — instant PDF download",
+    category: "Crochet",
+    price: 5.99,
+    originalPrice: 5.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/moonlight-whale-family-trio/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD - PDF CROCHET PATTERN - NOT A FINISHED ITEM. Moonlight Whale Family Trio: low-sew amigurumi whales in 3 sizes from one pattern (approx 11 cm, 14 cm and 19 cm by yarn and hook), embroidered eyes, pink cheeks and cream water spout. 8-page PDF, US terms, beginner. Cover is concept artwork, not a real sample. NOT physically test-crocheted yet; a real sample and real photos are required before commercial release claims.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "crochet whale amigurumi pattern",
+      "low sew whale",
+      "whale family trio",
+      "ocean plush crochet",
+      "beginner amigurumi pattern",
+    ],
+  },
 ];
