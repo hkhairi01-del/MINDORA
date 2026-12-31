@@ -63,4 +63,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "moonlight-whale-family-trio": "https://drive.google.com/uc?export=download&id=1EFhUoU8TTMEoPRoEilwmimYOXYjFUVHD",
   "cozy-dogs-coloring-book": "https://drive.google.com/uc?export=download&id=1TmN70cac4SKP_3h6BKHJftg_uhaiZSrp",
   "big-trucks-diggers-kids-coloring-book": "https://drive.google.com/uc?export=download&id=1op5BEmu6_susB9YqJBJOidTU1sgKUnbn",
+  "cozy-spring-cottage-coloring-book": "https://drive.google.com/uc?export=download&id=1LoLFE4R2g2TNvJHYeNyENvyrZQqa8hl4",
 };
