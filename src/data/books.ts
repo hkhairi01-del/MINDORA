@@ -1644,4 +1644,32 @@ export const BOOKS: Book[] = [
       "home decor crochet pattern",
     ],
   },
+  {
+    id: "rosewood-ribbed-balaclava-hood",
+    title: "Rosewood Ribbed Balaclava Hood Crochet Pattern",
+    subtitle: "8-page PDF crochet pattern in 2 adult sizes — instant PDF download",
+    category: "Crochet",
+    price: 6.99,
+    originalPrice: 6.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/rosewood-ribbed-balaclava-hood/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD - PDF CROCHET PATTERN - NOT A FINISHED ITEM. Rosewood Ribbed Balaclava Hood: burgundy ribbed hood and cowl in one with cream face frame and matte gold stripe, 2 adult sizes S/M (head 54-58 cm) and L/XL (59-63 cm). 8-page PDF, US terms, confident beginner. Cover is concept artwork, not a real sample. NOT physically test-crocheted yet; a real sample and real photos are required before commercial release claims.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "crochet balaclava pattern",
+      "ribbed hood cowl",
+      "neck warmer crochet",
+      "winter hood pattern",
+      "hooded scarf crochet",
+    ],
+  },
 ];
