@@ -1795,4 +1795,33 @@ export const BOOKS: Book[] = [
       "valentines crochet gift",
     ],
   },
+  {
+    id: "rosewood-heart-cuff-gloves-leg-warmers-co-ord",
+    title: "Rosewood Heart-Cuff Gloves + Leg Warmers Co-ord - Crochet Pattern PDF",
+    subtitle: "",
+    category: "Crochet",
+    price: 7.99,
+    originalPrice: 7.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/rosewood-heart-cuff-gloves-leg-warmers-co-ord/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD - PDF CROCHET PATTERN - NOT A FINISHED ITEM. Ribbed burgundy fingerless gloves with cream cuffs and gold heart detail, plus matching leg warmers with cream and gold striped cuffs. 3 sizes S M L. Confident beginner, US terms with UK note, 8-page PDF, worsted yarn, 5mm hook. Concept artwork shown - not a real sample. This pattern is not yet physically test-crocheted; a real sample and real photos are required before commercial release claims.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "fingerless gloves crochet pattern",
+      "leg warmers crochet pattern",
+      "winter co-ord set",
+      "ribbed gloves",
+      "heart cuff",
+      "boot cuffs",
+    ],
+  },
 ];
