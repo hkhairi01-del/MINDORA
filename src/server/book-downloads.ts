@@ -64,4 +64,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "cozy-dogs-coloring-book": "https://drive.google.com/uc?export=download&id=1TmN70cac4SKP_3h6BKHJftg_uhaiZSrp",
   "big-trucks-diggers-kids-coloring-book": "https://drive.google.com/uc?export=download&id=1op5BEmu6_susB9YqJBJOidTU1sgKUnbn",
   "cozy-spring-cottage-coloring-book": "https://drive.google.com/uc?export=download&id=1LoLFE4R2g2TNvJHYeNyENvyrZQqa8hl4",
+  "honeyheart-valentine-bee-duo": "https://drive.google.com/uc?export=download&id=1X_Rp7kLZNAj8hG8_CgNGQYw1F1x_-jh8",
 };

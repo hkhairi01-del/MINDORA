@@ -1766,4 +1766,33 @@ export const BOOKS: Book[] = [
     highlights: ["50 original cozy spring cottage designs","Bold and easy extra-thick lines","Letter + A4 printable PDFs, instant download"],
     keywords: ["spring coloring book","cottagecore coloring book","bold and easy coloring book","cozy cottage coloring pages","bunny coloring book","flower garden coloring","stress relief coloring"],
   },
+  {
+    id: "honeyheart-valentine-bee-duo",
+    title: "Honeyheart Valentine Bee Duo - Low-Sew Crochet Pattern PDF",
+    subtitle: "",
+    category: "Crochet",
+    price: 5.99,
+    originalPrice: 5.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/honeyheart-valentine-bee-duo/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD - PDF CROCHET PATTERN - NOT A FINISHED ITEM. Make a large low-sew amigurumi bee (approx 10 x 8 cm) with burgundy heart wings plus a mini keychain bee (approx 6 x 5 cm) in gold and cream stripes. Confident beginner, US terms with UK note, 8-page PDF, worsted and DK yarn, 4mm and 3mm hooks. Concept artwork shown - not a real sample. This pattern is not yet physically test-crocheted; a real sample and real photos are required before commercial release claims.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "valentine bee crochet pattern",
+      "amigurumi bee pdf",
+      "low sew bee",
+      "heart wings",
+      "mini bee keychain",
+      "valentines crochet gift",
+    ],
+  },
 ];
