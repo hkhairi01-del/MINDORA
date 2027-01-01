@@ -1824,4 +1824,33 @@ export const BOOKS: Book[] = [
       "boot cuffs",
     ],
   },
+  {
+    id: "royalberry-bow-bag-charm-pouch-duo",
+    title: "Royalberry Bow Bag Charm Pouch Duo - Crochet Pattern PDF",
+    subtitle: "",
+    category: "Crochet",
+    price: 5.99,
+    originalPrice: 5.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/royalberry-bow-bag-charm-pouch-duo/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD - PDF CROCHET PATTERN - NOT A FINISHED ITEM. Burgundy bow pouch (approx 16 cm wide) with cream centre band, gold edge, swallowtail tails and cream heart charm; two pockets for earbuds or lip balm. Confident beginner, US terms with UK note, 8-page PDF, DK cotton yarn, 3.5mm hook. Concept artwork shown - not a real sample; tote bag not included. This pattern is not yet physically test-crocheted; a real sample and real photos are required before commercial release claims.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "bow bag charm crochet pattern",
+      "bow pouch pdf",
+      "earbud pouch",
+      "heart charm",
+      "coquette bow",
+      "purse charm",
+    ],
+  },
 ];

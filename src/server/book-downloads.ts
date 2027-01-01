@@ -66,4 +66,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "cozy-spring-cottage-coloring-book": "https://drive.google.com/uc?export=download&id=1LoLFE4R2g2TNvJHYeNyENvyrZQqa8hl4",
   "honeyheart-valentine-bee-duo": "https://drive.google.com/uc?export=download&id=1X_Rp7kLZNAj8hG8_CgNGQYw1F1x_-jh8",
   "rosewood-heart-cuff-gloves-leg-warmers-co-ord": "https://drive.google.com/uc?export=download&id=1nG0mdxg23qaPSlRlSjXNXvWO9fe129th",
+  "royalberry-bow-bag-charm-pouch-duo": "https://drive.google.com/uc?export=download&id=1uMKN0XMQAAi-GNfD67tZVxf6weayuY63",
 };
