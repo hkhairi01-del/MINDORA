@@ -73,4 +73,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "initial-medallion-market-tote": "https://drive.google.com/uc?export=download&id=1fMuCgXISV8mbnCikwY2okUy6TmixOxEq",
   "heartplate-stegosaurus": "https://drive.google.com/uc?export=download&id=1sj5liElOl0dHNBFEVTJWsV3d6w4NIkcX",
   "pixiedust-lace-tie-front-shrug": "https://drive.google.com/uc?export=download&id=1BnKRXsQVCvWE8JLIWA3VXZXO7gHvJC7J",
+  "cozy-woodland-animals-coloring-book": "https://drive.google.com/uc?export=download&id=1r0Y2M7sBUcc-ydm0_EsJXy5IlB2iQvlg",
 };
