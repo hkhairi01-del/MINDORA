@@ -75,4 +75,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "pixiedust-lace-tie-front-shrug": "https://drive.google.com/uc?export=download&id=1BnKRXsQVCvWE8JLIWA3VXZXO7gHvJC7J",
   "cozy-woodland-animals-coloring-book": "https://drive.google.com/uc?export=download&id=1r0Y2M7sBUcc-ydm0_EsJXy5IlB2iQvlg",
   "cute-mermaid-kids-coloring-book": "https://drive.google.com/uc?export=download&id=1DRVNQY42QfgqYa6yQKn0mdsfcjPdGrty",
+  "cozy-self-care-spa-day-coloring-book": "https://drive.google.com/uc?export=download&id=1BWD07mAi6TGLZoJXcxD194SEm9zbJg10",
 };
