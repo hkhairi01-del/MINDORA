@@ -1962,4 +1962,34 @@ export const BOOKS: Book[] = [
       "teen coloring book",
     ],
   },
+  {
+    id: "initial-medallion-market-tote",
+    title: "Initial Medallion Market Tote Crochet Pattern",
+    subtitle: "Personalised Initial Crochet Tote Bag Pattern PDF | Monogram Medallion Market Bag | Any Letter A-Z",
+    category: "Crochet",
+    price: 6.99,
+    originalPrice: 6.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/initial-medallion-market-tote/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD - PDF CROCHET PATTERN - NOT A FINISHED ITEM. Cream mesh market tote approx 38 x 30 x 11cm with burgundy gussets, straps and a round medallion pocket personalised with any initial A to Z using the included 5x7 grid method. Confident beginner, US terms, 8-page PDF. Concept artwork shown; not yet physically test-crocheted - a real sample and real photos are required before commercial release claims.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "crochet tote pattern",
+      "monogram bag",
+      "initial tote",
+      "personalised crochet",
+      "market bag pattern",
+      "mesh tote",
+      "medallion pocket",
+    ],
+  },
 ];

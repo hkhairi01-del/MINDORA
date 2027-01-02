@@ -70,4 +70,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "cozy-bookshop-coloring-book": "https://drive.google.com/uc?export=download&id=1Mv-q6cnEHEDI1vQver13_DS8AnL21-Pu",
   "cute-space-adventure-kids-coloring-book": "https://drive.google.com/uc?export=download&id=1aCHHfZCkPJ6xIptNrSK1HcC3BIf3Ln7R",
   "cozy-flower-market-coloring-book": "https://drive.google.com/uc?export=download&id=1i3u2b5B96tH5NJ0bMYjsyT_ZzsxUpSAP",
+  "initial-medallion-market-tote": "https://drive.google.com/uc?export=download&id=1fMuCgXISV8mbnCikwY2okUy6TmixOxEq",
 };
