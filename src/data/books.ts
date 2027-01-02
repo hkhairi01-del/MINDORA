@@ -2020,4 +2020,32 @@ export const BOOKS: Book[] = [
       "crochet dinosaur pdf",
     ],
   },
+  {
+    id: "pixiedust-lace-tie-front-shrug",
+    title: "Pixiedust Lace Tie-Front Shrug Crochet Pattern",
+    subtitle: "Lace Shrug Crochet Pattern PDF | Tie Front Bolero 3 Sizes | Openwork Spring Cardigan",
+    category: "Crochet",
+    price: 6.99,
+    originalPrice: 6.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/pixiedust-lace-tie-front-shrug/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD - PDF CROCHET PATTERN - NOT A FINISHED ITEM. Openwork cream shrug with burgundy scallop edge and front ties, sizes S M L to fit bust approx 84 (96, 108)cm. Confident beginner, US terms, 8-page PDF. Concept artwork shown (image lace is floral; pattern stitch is mesh); not yet physically test-crocheted.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "lace shrug pattern",
+      "crochet bolero",
+      "tie front cardigan",
+      "openwork shrug",
+      "spring crochet top",
+    ],
+  },
 ];
