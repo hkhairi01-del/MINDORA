@@ -1992,4 +1992,32 @@ export const BOOKS: Book[] = [
       "medallion pocket",
     ],
   },
+  {
+    id: "heartplate-stegosaurus",
+    title: "Heartplate Stegosaurus Crochet Pattern",
+    subtitle: "Heart Stegosaurus Crochet Pattern PDF | Valentine Dinosaur Amigurumi | Stuffed Heart Plates",
+    category: "Crochet",
+    price: 5.99,
+    originalPrice: 5.99,
+    pagesCount: 8,
+    format: FMT,
+    accent: "#5C0E1E",
+    coverImage: "/books/heartplate-stegosaurus/cover.jpg",
+    previewPages: [
+
+    ],
+    description: "DIGITAL DOWNLOAD - PDF CROCHET PATTERN - NOT A FINISHED ITEM. Cream amigurumi stegosaurus approx 20cm long with five burgundy stuffed heart plates, gold belly patch and tail spikes. Confident beginner, US terms, 8-page PDF. Concept artwork shown (image shows six plates; pattern makes five); not yet physically test-crocheted.",
+    highlights: [
+      "8 printable pages",
+      "Printable 8.5\" x 11\" PDF",
+      "Print unlimited copies",
+    ],
+    keywords: [
+      "stegosaurus crochet pattern",
+      "valentine dinosaur",
+      "heart amigurumi",
+      "dino plush pattern",
+      "crochet dinosaur pdf",
+    ],
+  },
 ];

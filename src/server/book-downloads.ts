@@ -71,4 +71,5 @@ export const BOOK_DOWNLOADS: Record<string, string> = {
   "cute-space-adventure-kids-coloring-book": "https://drive.google.com/uc?export=download&id=1aCHHfZCkPJ6xIptNrSK1HcC3BIf3Ln7R",
   "cozy-flower-market-coloring-book": "https://drive.google.com/uc?export=download&id=1i3u2b5B96tH5NJ0bMYjsyT_ZzsxUpSAP",
   "initial-medallion-market-tote": "https://drive.google.com/uc?export=download&id=1fMuCgXISV8mbnCikwY2okUy6TmixOxEq",
+  "heartplate-stegosaurus": "https://drive.google.com/uc?export=download&id=1sj5liElOl0dHNBFEVTJWsV3d6w4NIkcX",
 };
